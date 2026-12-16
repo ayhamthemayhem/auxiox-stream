@@ -316,7 +316,13 @@ enabled = false
             let f = jail.directory().join("spec.toml");
             let (c, used) = Config::load(Some(&f)).map_err(|e| e.to_string())?;
             assert_eq!(used.as_deref(), Some(f.as_path()));
-            assert_eq!(c.library.paths, vec![abs("/mnt/music")]);
+            // On Windows "/mnt/music" has no drive and takes the config file's.
+            assert_eq!(c.library.paths.len(), 1);
+            assert!(
+                c.library.paths[0].is_absolute() && c.library.paths[0].ends_with("mnt/music"),
+                "{:?}",
+                c.library.paths
+            );
             assert_eq!(c.full_rescan_interval(), Some(Duration::from_secs(12 * 3600)));
             assert!(c.metadata.offline);
             assert_eq!(c.transcode.ffmpeg_path, "ffmpeg");
