@@ -230,7 +230,7 @@ pub struct AlbumDetail {
     pub overrides: Vec<OverrideInfo>,
 }
 
-#[derive(Debug, Serialize, ToSchema)]
+#[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct FileInfo {
     pub id: String,
     pub container: String,
@@ -244,6 +244,31 @@ pub struct FileInfo {
     pub duration_ms: i64,
     pub size: i64,
     pub quality: String,
+}
+
+impl From<auxiox_db::browse::FileTech> for FileInfo {
+    fn from(f: auxiox_db::browse::FileTech) -> Self {
+        let q = auxiox_core::quality::FileQuality {
+            lossless: f.is_lossless,
+            dsd_rate: f.dsd_rate.filter(|_| f.is_dsd).map(|v| v as u32),
+            sample_rate: f.sample_rate.map(|v| v as u32),
+            bit_depth: f.bit_depth.map(|v| v as u32),
+        };
+        FileInfo {
+            id: f.id,
+            container: f.container,
+            codec: f.codec,
+            sample_rate: f.sample_rate,
+            bit_depth: f.bit_depth,
+            channels: f.channels,
+            bitrate: f.bitrate,
+            lossless: q.lossless,
+            dsd_rate: q.dsd_rate.map(i64::from),
+            duration_ms: f.duration_ms,
+            size: f.size,
+            quality: auxiox_core::quality::file_label(&q),
+        }
+    }
 }
 
 #[derive(Debug, Serialize, ToSchema)]

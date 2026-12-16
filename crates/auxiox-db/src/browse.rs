@@ -617,6 +617,35 @@ pub async fn file(db: &Db, id: &str) -> Result<Option<FileRow>> {
     .await?)
 }
 
+/// Format details of one live file: what "now playing" shows about the stream.
+#[derive(Debug, Clone)]
+pub struct FileTech {
+    pub id: String,
+    pub container: String,
+    pub codec: Option<String>,
+    pub sample_rate: Option<i64>,
+    pub bit_depth: Option<i64>,
+    pub channels: Option<i64>,
+    pub bitrate: Option<i64>,
+    pub is_lossless: bool,
+    pub is_dsd: bool,
+    pub dsd_rate: Option<i64>,
+    pub duration_ms: i64,
+    pub size: i64,
+}
+
+pub async fn file_tech(db: &Db, id: &str) -> Result<Option<FileTech>> {
+    Ok(sqlx::query_as!(
+        FileTech,
+        r#"SELECT id, container, codec, sample_rate, bit_depth, channels, bitrate,
+                  is_lossless AS "is_lossless: bool", is_dsd AS "is_dsd: bool", dsd_rate, duration_ms, size
+           FROM audio_file WHERE id = ?1 AND deleted_at IS NULL"#,
+        id
+    )
+    .fetch_optional(&db.pool)
+    .await?)
+}
+
 /// The album (release group) and edition a track belongs to: where a track search hit leads.
 pub async fn track_album(db: &Db, track_id: &str) -> Result<Option<(String, String)>> {
     Ok(sqlx::query!(

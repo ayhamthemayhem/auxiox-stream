@@ -551,6 +551,10 @@ pub(crate) async fn playable(state: &AppState, rows: Vec<credits::CreditedTrack>
             releases.insert(t.release_id.clone(), auxiox_db::browse::release(&state.db, &t.release_id).await?);
         }
         let release = releases.get(&t.release_id).and_then(Option::as_ref);
+        let file = match &t.audio_file_id {
+            Some(id) => auxiox_db::browse::file_tech(&state.db, id).await?.map(crate::dto::FileInfo::from),
+            None => None,
+        };
         out.push(PlayableTrack {
             album_id: release.map(|r| r.release_group_id.clone()).unwrap_or_default(),
             release_title: release.map(|r| r.title.clone()).unwrap_or_default(),
@@ -563,6 +567,7 @@ pub(crate) async fn playable(state: &AppState, rows: Vec<credits::CreditedTrack>
             position: t.position,
             length_ms: t.length_ms,
             file_id: t.audio_file_id,
+            file,
         });
     }
     Ok(out)

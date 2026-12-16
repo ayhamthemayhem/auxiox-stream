@@ -1629,6 +1629,7 @@ export interface components {
             cover_image_id?: string | null;
             /** Format: int64 */
             disc: number;
+            file?: components["schemas"]["FileInfo"] | null;
             /** @description The best local file for the track. */
             file_id?: string | null;
             /** Format: int64 */

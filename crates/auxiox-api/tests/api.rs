@@ -299,9 +299,12 @@ async fn person_credits_play_all() {
         api.get(&format!("/api/v1/library/artists/{id}/credits/tracks?role=performer&instrument=bass%20guitar")).await;
     assert_eq!(names(&bass, "title"), ["Tidewater", "Salt in the Lamps", "Breakwater Hymn"]);
     assert!(bass[0]["album_id"].as_str().is_some_and(|a| !a.is_empty()) && bass[0]["release_title"] == "Hollow Coast");
-    // Every track can be played.
+    // Every track can be played, and says what its file is (the player's quality line).
     for t in bass.as_array().unwrap() {
         let file = t["file_id"].as_str().expect("playable");
+        assert_eq!(t["file"]["id"], file);
+        assert_eq!((t["file"]["codec"].as_str(), t["file"]["lossless"].as_bool()), (Some("flac"), Some(true)));
+        assert!(t["file"]["sample_rate"].as_i64().is_some_and(|r| r > 0), "{t}");
         let r = api.send(Method::GET, &format!("/api/v1/stream/{file}"), None, &[("range", "bytes=0-3")]).await;
         assert_eq!(r.status, StatusCode::PARTIAL_CONTENT);
     }

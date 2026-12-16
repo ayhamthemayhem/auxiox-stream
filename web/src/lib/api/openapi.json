@@ -4703,6 +4703,17 @@
             "type": "integer",
             "format": "int64"
           },
+          "file": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FileInfo",
+                "description": "That file's format, for the player's quality line."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "file_id": {
             "type": [
               "string",

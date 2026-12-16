@@ -323,6 +323,8 @@ pub struct PlayableTrack {
     pub length_ms: Option<i64>,
     /// The best local file for the track.
     pub file_id: Option<String>,
+    /// That file's format, for the player's quality line.
+    pub file: Option<crate::dto::FileInfo>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
