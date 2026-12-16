@@ -10,6 +10,8 @@
   fixture. Without it, those files get an analysis error and the rest works.
 - **sqlx-cli** (only if you change SQL): `cargo install sqlx-cli --no-default-features --features sqlite`.
 - **cargo-deny** (optional, CI runs it): `cargo install cargo-deny`.
+- **cargo-about** (optional, CI and releases run it):
+  `cargo install cargo-about --locked --features cli`.
 
 ## Layout
 
@@ -75,6 +77,7 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 cargo deny check
+cargo about generate --locked --fail -m crates/auxiox-server/Cargo.toml about.hbs -o /dev/null
 
 cd web
 npm ci
@@ -145,6 +148,15 @@ date. `cargo run -p auxiox-server -- openapi` prints the document.
 [fixtures/README.md](../fixtures/README.md)). The scanner's integration test
 (`crates/auxiox-scanner/tests/fixture_library.rs`) generates its own copy in a temporary
 folder. Spec §0 rule 5: every metadata bug that gets fixed also gets a fixture.
+
+## Licences
+
+Auxiox is 0BSD. A new dependency must have a licence on the allow list in `deny.toml`
+(`about.toml` repeats it). `cargo deny check` enforces this, and CI also checks that
+`cargo-about` finds the licence text of every crate. `scripts/third-party-licenses.sh`
+builds the `THIRD-PARTY-LICENSES.txt` that ships with each release. The web part comes from
+`web/third-party-licenses.ts`, a Vite plugin that lists the npm packages in the client
+bundle.
 
 ## Releasing
 

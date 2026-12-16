@@ -5,6 +5,8 @@ RUN apk add --no-cache ffmpeg ca-certificates tzdata \
  && mkdir -p /data /music && chown auxiox /data
 ARG TARGETARCH
 COPY ${TARGETARCH}/auxiox /usr/local/bin/auxiox
+COPY LICENSE THIRD-PARTY-LICENSES.txt /usr/share/licenses/auxiox/
+LABEL org.opencontainers.image.licenses="0BSD"
 # Containers are updated by pulling a new image; the self-updater stays off.
 ENV AUXIOX_IN_DOCKER=1 \
     AUXIOX_SERVER__BIND=0.0.0.0:8420 \

@@ -96,6 +96,22 @@ jobs:
           name: web
           path: web/build
           if-no-files-found: error
+      # THIRD-PARTY-LICENSES.txt: the notices of the Rust crates and npm packages in a release.
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install cargo-about
+        run: |
+          v=0.9.3
+          f=cargo-about-$v-x86_64-unknown-linux-musl
+          curl -fsSLO "https://github.com/EmbarkStudios/cargo-about/releases/download/$v/$f.tar.gz"
+          echo "3ad1e94ea1e63d69d1961f4fb15ccbbe9575d906111f96d2cb4dce6df48f71b4  $f.tar.gz" | sha256sum -c -
+          tar -xzf "$f.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/$f" >> "$GITHUB_PATH"
+      - run: scripts/third-party-licenses.sh THIRD-PARTY-LICENSES.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: licenses
+          path: THIRD-PARTY-LICENSES.txt
+          if-no-files-found: error
 
   build:
     name: Build ${{ matrix.target }}
@@ -124,6 +140,10 @@ jobs:
         with:
           name: web
           path: web/build
+      - uses: actions/download-artifact@v4
+        with:
+          name: licenses
+          path: licenses-out
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -154,8 +174,8 @@ jobs:
           name="auxiox-$AUXIOX_BUILD_VERSION-$TARGET"
           bin=auxiox; [[ "$TARGET" == *windows* ]] && bin=auxiox.exe
           mkdir -p "dist/$name"
-          cp "target/$TARGET/release/$bin" README.md auxiox.example.toml "dist/$name/"
-          for f in LICENSE*; do if [ -e "$f" ]; then cp "$f" "dist/$name/"; fi; done
+          cp "target/$TARGET/release/$bin" README.md LICENSE licenses-out/THIRD-PARTY-LICENSES.txt \
+            auxiox.example.toml "dist/$name/"
           cd dist
           if [[ "$TARGET" == *windows* ]]; then
             7z a "$name.zip" "$name" >/dev/null
@@ -215,6 +235,7 @@ jobs:
             tar -xzf "dist/auxiox-$v-$triple.tar.gz" -C dist
             cp "dist/auxiox-$v-$triple/auxiox" "docker/context/$arch/auxiox"
           done
+          cp "dist/auxiox-$v-x86_64-unknown-linux-musl/"{LICENSE,THIRD-PARTY-LICENSES.txt} docker/context/
           echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3

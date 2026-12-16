@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { thirdPartyLicenses } from './third-party-licenses.ts';
 
 // The server (cargo run -p auxiox-server) listens on 8420; `npm run dev` proxies the API to it.
 const server = process.env.AUXIOX_DEV_SERVER ?? 'http://127.0.0.1:8420';
@@ -18,7 +19,8 @@ export default defineConfig({
 			adapter: adapter({ pages: 'build', assets: 'build', fallback: 'index.html', strict: false }),
 			// Long-open tabs notice a server update within five minutes.
 			version: { pollInterval: 5 * 60 * 1000 }
-		})
+		}),
+		thirdPartyLicenses()
 	],
 	server: {
 		proxy: {

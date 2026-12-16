@@ -17,3 +17,5 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+/THIRD-PARTY-LICENSES.txt
+/licenses-out

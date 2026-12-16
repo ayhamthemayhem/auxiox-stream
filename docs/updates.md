@@ -45,8 +45,12 @@ auxiox-1.2.3-x86_64-pc-windows-msvc.zip          Windows x86_64
 SHA256SUMS
 ```
 
-Every archive holds `auxiox` (or `auxiox.exe`), `README.md`, `LICENSE` and
-`auxiox.example.toml`. The web interface is built into the binary. The
+Every archive holds `auxiox` (or `auxiox.exe`), `README.md`, `LICENSE`,
+`THIRD-PARTY-LICENSES.txt` and `auxiox.example.toml`. `THIRD-PARTY-LICENSES.txt` reproduces
+the licences of everything in the binary that others wrote: the Rust standard library, musl
+(Linux builds), every Rust crate and every npm package in the web app. It is made by
+`scripts/third-party-licenses.sh`. The Docker image has both files in
+`/usr/share/licenses/auxiox/`. The web interface is built into the binary. The
 multi-architecture Docker image goes to `ghcr.io/<owner>/<repository>` (lower case), tagged
 with the version and `latest`. New GitHub packages can start out private. If `docker pull`
 asks for a login, open the package under the repository's *Packages* and make it public, or

@@ -151,3 +151,6 @@ rolling back, and turning updates off.
 
 [0BSD](LICENSE) (Zero-Clause BSD): use, copy, modify and distribute it for any purpose,
 with or without fee, with no conditions, not even attribution.
+
+Release builds also contain open-source libraries under their own licences. Every archive
+lists them in `THIRD-PARTY-LICENSES.txt`.

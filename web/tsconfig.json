@@ -9,6 +9,7 @@
 		"e2e",
 		"vite.config.ts",
 		"playwright.config.ts",
+		"third-party-licenses.ts",
 		"prettier.config.js",
 		"eslint.config.js"
 	]

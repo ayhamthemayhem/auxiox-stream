@@ -46,6 +46,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: EmbarkStudios/cargo-deny-action@v2
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install cargo-about
+        run: |
+          v=0.9.3
+          f=cargo-about-$v-x86_64-unknown-linux-musl
+          curl -fsSLO "https://github.com/EmbarkStudios/cargo-about/releases/download/$v/$f.tar.gz"
+          echo "3ad1e94ea1e63d69d1961f4fb15ccbbe9575d906111f96d2cb4dce6df48f71b4  $f.tar.gz" | sha256sum -c -
+          tar -xzf "$f.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/$f" >> "$GITHUB_PATH"
+      # Every crate's licence text must be found, or a release could not ship its notices.
+      - name: Third-party licence texts
+        run: cargo about generate --locked --fail -m crates/auxiox-server/Cargo.toml about.hbs -o /dev/null
 
   web:
     name: Web (lint, types, tests, build)
