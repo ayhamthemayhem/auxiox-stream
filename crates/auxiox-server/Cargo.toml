@@ -11,12 +11,20 @@ publish.workspace = true
 name = "auxiox"
 path = "src/main.rs"
 
+[features]
+# End-to-end tests: with AUXIOX_FIXTURE_WORLD=1 the metadata comes from the in-process
+# fixture world (auxiox-fixtures) instead of the internet. Never in release builds.
+fixture-world = ["dep:auxiox-fixtures"]
+
 [dependencies]
 anyhow.workspace = true
+auxiox-fixtures = { workspace = true, optional = true }
 auxiox-api.workspace = true
 axum.workspace = true
 auxiox-core.workspace = true
 auxiox-db.workspace = true
+auxiox-enrich.workspace = true
+auxiox-metadata.workspace = true
 auxiox-scanner.workspace = true
 clap.workspace = true
 dirs.workspace = true

@@ -13,12 +13,14 @@ pub struct ImageRow {
     pub hash: Option<String>,
     pub mime: Option<String>,
     pub updated_at: i64,
+    /// Remote images (Cover Art Archive, Commons): where to download them.
+    pub source_url: Option<String>,
 }
 
 pub async fn get(db: &Db, id: &str) -> Result<Option<ImageRow>> {
     Ok(sqlx::query_as!(
         ImageRow,
-        "SELECT id, entity_type, entity_id, kind, source, source_ref, hash, mime, updated_at FROM image WHERE id = ?1",
+        "SELECT id, entity_type, entity_id, kind, source, source_ref, hash, mime, updated_at, source_url FROM image WHERE id = ?1",
         id
     )
     .fetch_optional(&db.pool)

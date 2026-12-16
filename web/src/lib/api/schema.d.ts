@@ -20,6 +20,116 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/metadata": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/metadata/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fetches every artist, album, label and studio page again. The HTTP cache decides what is
+         *     downloaded again (SRC-004); overrides are kept (DM-001).
+         */
+        post: operations["refresh_all"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/metadata/rematch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Matches every album again (or only the ones not matched yet). User decisions are kept
+         *     (REV-006).
+         */
+        post: operations["rematch_all"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/metadata/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts the matcher and enrichment now. */
+        post: operations["run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/metadata/secrets/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Stores a token or key encrypted in the database (CFG-002); an empty value removes it.
+         *     The value is never returned.
+         */
+        put: operations["set_secret"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/metadata/sources/{source}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Switches a source on or off (SRC-001). */
+        put: operations["set_source"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/never-split": {
         parameters: {
             query?: never;
@@ -336,6 +446,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/library/artists/{id}/credits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every release in the library on which the person has a credit (PER-003 Credits tab). */
+        get: operations["artist_credits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/artists/{id}/credits/tracks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The tracks behind the person's credits, in release order: "play everything X
+         *     engineered" (PER-003). Only tracks with a file on disk.
+         */
+        get: operations["artist_credit_tracks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/artists/{id}/works": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Works the person wrote, with how many recordings of each are in the library (PER-003 Writing). */
+        get: operations["artist_works"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/credits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Hides or shows a credit (admin). */
+        patch: operations["patch_credit"];
+        trace?: never;
+    };
+    "/api/v1/library/labels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["label"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/overrides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets a field override (DM-001). Global overrides apply to everyone and need an admin. */
+        put: operations["set_override"];
+        post?: never;
+        delete: operations["delete_override"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/places/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["place"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/library/release-groups": {
         parameters: {
             query?: never;
@@ -370,6 +600,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/library/release-groups/{id}/preferred-edition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** ED-003: the edition "play the album" uses, for this user or (admin) for everyone. */
+        put: operations["set_preferred_edition"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/library/releases/{id}": {
         parameters: {
             query?: never;
@@ -381,6 +628,26 @@ export interface paths {
         get: operations["release"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/releases/{id}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * "Refresh metadata" on the album page: fetches the release again from the sources and
+         *     rebuilds it, keeping overrides, hidden credits and the user's links.
+         */
+        post: operations["refresh_release"];
         delete?: never;
         options?: never;
         head?: never;
@@ -411,6 +678,181 @@ export interface paths {
             cookie?: never;
         };
         get: operations["tracks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/works/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["work"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Albums that need a decision (REV-001), with the matching progress (SRC-002). */
+        get: operations["list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review/bulk-accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * REV-001 "accept all above": accepts the best candidate of every album in review whose
+         *     score is at least `min_score`.
+         */
+        post: operations["bulk_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_progress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accepts a candidate, optionally with the user's file ↔ track pairing (REV-002, REV-003). */
+        post: operations["accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review/{id}/not-on-musicbrainz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * "Not on MusicBrainz": keep the tag data, optionally with a Discogs release for credits
+         *     and facts (REV-005).
+         */
+        post: operations["not_on_musicbrainz"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review/{id}/rematch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hands the album back to automatic matching, at the front of the queue. */
+        post: operations["rematch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review/{id}/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Manual search by title, artist or barcode, or a pasted MusicBrainz/Discogs URL (REV-004).
+         *     The results are added to the album's candidates.
+         */
+        post: operations["search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search"];
         put?: never;
         post?: never;
         delete?: never;
@@ -471,6 +913,26 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcceptBody: {
+            /** @description The user's pairing (REV-003). Omit to keep the matcher's. */
+            assignments?: components["schemas"]["FileAssignment"][] | null;
+            candidate_id: string;
+        };
+        /**
+         * @description Album page sections that need the metadata sources: ED-004 other editions are in
+         *     `AlbumDetail.editions` with `in_library = false`.
+         */
+        AlbumAbout: {
+            /** @description Preferred language first. */
+            descriptions: components["schemas"]["Description"][];
+            /** @description MusicBrainz genres first, then Discogs styles and tag genres. */
+            genres: components["schemas"]["WeightedTag"][];
+            links: components["schemas"]["ExternalLink"][];
+            listeners: components["schemas"]["ListenerStat"][];
+            more_by_artist: components["schemas"]["AlbumCard"][];
+            /** @description Last.fm and ListenBrainz tags with weights. */
+            tags: components["schemas"]["WeightedTag"][];
+        };
         /** @description An album (release group) in lists. */
         AlbumCard: {
             added_at?: string | null;
@@ -492,13 +954,19 @@ export interface components {
             year?: number | null;
         };
         AlbumDetail: {
+            about: components["schemas"]["AlbumAbout"];
             artist_credit: components["schemas"]["CreditName"][];
             cover_image_id?: string | null;
+            disambiguation?: string | null;
             editions: components["schemas"]["Edition"][];
             first_release_date?: string | null;
             genres: string[];
             id: string;
             mbid?: string | null;
+            overrides: components["schemas"]["OverrideInfo"][];
+            /** @description The user's own choice of edition, and the admin's choice for everyone (ED-003). */
+            preferred_edition_choice?: string | null;
+            preferred_edition_global?: string | null;
             /** @description The edition "play the album" uses (ED-003). */
             preferred_edition_id?: string | null;
             primary_type?: string | null;
@@ -523,6 +991,49 @@ export interface components {
             /** Format: int64 */
             year?: number | null;
         };
+        Alias: {
+            locale?: string | null;
+            name: string;
+            primary: boolean;
+            sort_name?: string | null;
+            type?: string | null;
+        };
+        /**
+         * @description File ↔ track pairing proposed by the matcher (REV-003). Indices point into
+         *     `ReviewDetail.files` and `Candidate.tracks`.
+         */
+        AlignedPair: {
+            /** Format: int64 */
+            duration_diff_ms?: number | null;
+            file: number;
+            /** Format: double */
+            title_similarity: number;
+            track: number;
+        };
+        /** @description The parts of the person page that come from the metadata sources. */
+        ArtistAbout: {
+            aliases: components["schemas"]["Alias"][];
+            area?: string | null;
+            collaborators: components["schemas"]["Collaborator"][];
+            /** Format: int64 */
+            credit_count: number;
+            descriptions: components["schemas"]["Description"][];
+            /** @description Release groups as main artist that are not in the library. */
+            discography_elsewhere: components["schemas"]["DiscographyEntry"][];
+            ended: boolean;
+            /** @description When the sources were last read; `null` while waiting in the queue. */
+            fetched_at?: string | null;
+            gender?: string | null;
+            genres: components["schemas"]["WeightedTag"][];
+            image?: components["schemas"]["ImageInfo"] | null;
+            image_id?: string | null;
+            links: components["schemas"]["ExternalLink"][];
+            listeners: components["schemas"]["ListenerStat"][];
+            member_of: components["schemas"]["Membership"][];
+            members: components["schemas"]["Membership"][];
+            roles: components["schemas"]["RoleCount"][];
+            tags: components["schemas"]["WeightedTag"][];
+        };
         ArtistCard: {
             /** Format: int64 */
             album_count: number;
@@ -535,6 +1046,7 @@ export interface components {
             track_count: number;
         };
         ArtistDetail: {
+            about: components["schemas"]["ArtistAbout"];
             /** Format: int64 */
             album_count: number;
             /** @description Albums credited to the artist. */
@@ -548,6 +1060,7 @@ export interface components {
             id: string;
             mbid?: string | null;
             name: string;
+            overrides: components["schemas"]["OverrideInfo"][];
             sort_name: string;
             /** Format: int64 */
             track_count: number;
@@ -563,9 +1076,65 @@ export interface components {
             user?: components["schemas"]["Me"] | null;
             version: string;
         };
+        BulkAcceptBody: {
+            /** Format: double */
+            min_score: number;
+        };
+        Candidate: {
+            alignment: components["schemas"]["AlignedPair"][];
+            artist?: string | null;
+            barcode?: string | null;
+            country?: string | null;
+            cover_url?: string | null;
+            date?: string | null;
+            disambiguation?: string | null;
+            formats: string[];
+            /** @description `tag_mbid`, `discogs_id`, `search`, `fingerprint`, `manual`. */
+            found_by: string;
+            id: string;
+            /** @description "Label · cat. no." entries. */
+            labels: string[];
+            parts: components["schemas"]["ScorePart"][];
+            /** Format: double */
+            score: number;
+            /** @description `musicbrainz` or `discogs`. */
+            source: string;
+            source_id: string;
+            status?: string | null;
+            /** @description One line, e.g. "8/8 tracks aligned, lengths within 3 s, titles 98 % similar". */
+            summary?: string | null;
+            title: string;
+            /** Format: int64 */
+            track_count: number;
+            tracks: components["schemas"]["CandidateTrack"][];
+            url?: string | null;
+        };
+        /** @description One track of a candidate release. */
+        CandidateTrack: {
+            artist?: string | null;
+            /** Format: int64 */
+            disc: number;
+            /** Format: int64 */
+            length_ms?: number | null;
+            number: string;
+            title: string;
+        };
         ChangePassword: {
             current_password: string;
             new_password: string;
+        };
+        Collaborator: {
+            artist_id: string;
+            name: string;
+            /**
+             * Format: int64
+             * @description Releases on which both have a credit.
+             */
+            shared: number;
+        };
+        Count: {
+            /** Format: int64 */
+            count: number;
         };
         CreateUser: {
             display_name?: string | null;
@@ -574,12 +1143,60 @@ export interface components {
             role?: string | null;
             username: string;
         };
+        /** @description One credit on a release (§6.7 section 4). */
+        CreditEntry: {
+            /** @description One of artist, label or place is set. */
+            artist_id?: string | null;
+            /** @description `lead`, `additional`, `guest`, `solo`, `assistant`, `co`, `executive`, … */
+            attributes: string[];
+            /**
+             * @description `main_artists`, `writing`, `performance`, `production`, `engineering`, `studios`,
+             *     `artwork`, `business`, `other` (§6.3).
+             */
+            category: string;
+            category_label: string;
+            /** @description The name as printed on this release, when it differs. */
+            credited_as?: string | null;
+            /** @description Studio dates. */
+            date_begin?: string | null;
+            date_end?: string | null;
+            /** @description Hidden by an admin; only admins see hidden credits. */
+            hidden: boolean;
+            id: string;
+            instrument?: string | null;
+            label_id?: string | null;
+            name: string;
+            note?: string | null;
+            place_id?: string | null;
+            role: string;
+            role_label: string;
+            /** @description `musicbrainz`, `discogs`, `tags`, `user`. */
+            sources: string[];
+            /** @description Empty: the whole release. */
+            track_ids: string[];
+            /** @description The same tracks as printed ("2", "A1", "2-5" on multi-disc releases). */
+            track_numbers: string[];
+            /** @description A Discogs track range that matched no track (CR-004). */
+            unresolved_tracks?: string | null;
+        };
         /** @description One name in an artist credit, with the text that joins it to the next. */
         CreditName: {
             artist_id: string;
             credited_as: string;
             join_phrase: string;
             name: string;
+        };
+        CreditPatch: {
+            hidden: boolean;
+        };
+        /** @description A Wikipedia (or other) description with its source and licence line (§6.7 "About"). */
+        Description: {
+            fetched_at: string;
+            language: string;
+            license?: string | null;
+            source: string;
+            source_url?: string | null;
+            text: string;
         };
         Device: {
             created_at: string;
@@ -590,6 +1207,39 @@ export interface components {
             last_seen_at: string;
             name: string;
             user_agent?: string | null;
+        };
+        /** @description A release group of the artist that is not in the library (PER-003 toggle off). */
+        DiscographyEntry: {
+            first_release_date?: string | null;
+            id: string;
+            mbid?: string | null;
+            primary_type?: string | null;
+            secondary_types: string[];
+            title: string;
+        };
+        /**
+         * @description Discogs-only facts (CR-008): format descriptions, matrix/runout and other identifiers,
+         *     notes.
+         */
+        DiscogsExtras: {
+            fetched_at?: string | null;
+            formats: components["schemas"]["DiscogsFormat"][];
+            identifiers: components["schemas"]["DiscogsIdentifier"][];
+            notes?: string | null;
+            styles: string[];
+            url?: string | null;
+        };
+        DiscogsFormat: {
+            descriptions: string[];
+            name: string;
+            qty?: string | null;
+            text?: string | null;
+        };
+        DiscogsIdentifier: {
+            description?: string | null;
+            /** @description e.g. `Matrix / Runout`, `Rights Society`. */
+            type: string;
+            value: string;
         };
         Edition: {
             barcode?: string | null;
@@ -611,6 +1261,38 @@ export interface components {
             title: string;
             /** Format: int64 */
             track_count: number;
+        };
+        EntityRelease: {
+            album_id: string;
+            artist_credit?: string | null;
+            /** @description Label pages: the catalogue number. */
+            catalog_number?: string | null;
+            cover_image_id?: string | null;
+            date?: string | null;
+            in_library: boolean;
+            release_id: string;
+            /** @description Studio pages: recorded at, mixed at, … */
+            roles: string[];
+            title: string;
+        };
+        ExternalLink: {
+            /** @description `musicbrainz`, `discogs`, `wikipedia`, `wikidata`, `official`, `bandcamp`, … */
+            kind: string;
+            source: string;
+            url: string;
+        };
+        /** @description A local file of a matched album that fits no track of the release (MATCH-002). */
+        ExtraFile: {
+            /** Format: int64 */
+            duration_ms: number;
+            file_name: string;
+            id: string;
+            title?: string | null;
+        };
+        FileAssignment: {
+            file_id: string;
+            /** @description Index into the candidate's `tracks`; `null` marks the file as extra. */
+            track?: number | null;
         };
         FileInfo: {
             /** Format: int64 */
@@ -637,6 +1319,21 @@ export interface components {
             status: string;
             version: string;
         };
+        ImageInfo: {
+            attribution?: string | null;
+            comment?: string | null;
+            /** Format: int64 */
+            height?: number | null;
+            id: string;
+            /** @description `front`, `back`, `booklet`, `medium`, `photo`, … */
+            kind: string;
+            license?: string | null;
+            /** @description `folder`, `embedded`, `coverartarchive`, `commons`. */
+            source: string;
+            source_url?: string | null;
+            /** Format: int64 */
+            width?: number | null;
+        };
         Job: {
             /** Format: int64 */
             attempts: number;
@@ -657,6 +1354,21 @@ export interface components {
             started_at?: string | null;
             /** @description `queued`, `running`, `done`, `failed` or `cancelled`. */
             status: string;
+        };
+        LabelDetail: {
+            country?: string | null;
+            descriptions: components["schemas"]["Description"][];
+            disambiguation?: string | null;
+            /** Format: int64 */
+            discogs_id?: number | null;
+            id: string;
+            /** Format: int64 */
+            label_code?: number | null;
+            links: components["schemas"]["ExternalLink"][];
+            mbid?: string | null;
+            name: string;
+            releases: components["schemas"]["EntityRelease"][];
+            type?: string | null;
         };
         LabelRef: {
             catalog_number?: string | null;
@@ -687,6 +1399,27 @@ export interface components {
             /** Format: int64 */
             tracks: number;
         };
+        /** @description Global listener numbers from Last.fm or ListenBrainz, labelled with source and date. */
+        ListenerStat: {
+            fetched_at: string;
+            /** Format: int64 */
+            listeners?: number | null;
+            /** Format: int64 */
+            plays?: number | null;
+            source: string;
+        };
+        /** @description A local folder that plays this release, and how it was matched (admin "Fix match"). */
+        LocalMatch: {
+            by_user: boolean;
+            folder: string;
+            local_album_id: string;
+            /** Format: double */
+            score?: number | null;
+            /** @description `tag_mbid`, `discogs_id`, `search`, `fingerprint`, `user`. */
+            source?: string | null;
+            /** @description `matched`, `review`, `unmatched`, `not_on_musicbrainz`. */
+            status: string;
+        };
         LoginRequest: {
             /** @description Device name shown in the device list; defaults to one derived from the User-Agent. */
             device_name?: string | null;
@@ -698,6 +1431,40 @@ export interface components {
         LoginResponse: {
             token?: string | null;
             user: components["schemas"]["Me"];
+        };
+        /** @description "Matched 3,120 of 5,480 albums" (SRC-002). */
+        MatchProgress: {
+            /** Format: int64 */
+            checked: number;
+            /**
+             * Format: int64
+             * @description Artists and albums waiting for enrichment.
+             */
+            enrich_pending: number;
+            /** Format: int64 */
+            matched: number;
+            /** Format: int64 */
+            not_on_musicbrainz: number;
+            /**
+             * Format: int64
+             * @description Albums waiting for the matcher.
+             */
+            pending: number;
+            /** Format: int64 */
+            review: number;
+            text: string;
+            /** Format: int64 */
+            total: number;
+            /** Format: int64 */
+            unmatched: number;
+        };
+        MatchResult: {
+            album_id?: string | null;
+            release_id?: string | null;
+            /** Format: double */
+            score?: number | null;
+            /** @description `matched`, `review`, `unmatched`, `skipped`, `not_on_musicbrainz`. */
+            status: string;
         };
         Me: {
             /** @description Send as `X-CSRF-Token` on state-changing requests when using cookie auth. */
@@ -717,8 +1484,123 @@ export interface components {
             title?: string | null;
             tracks: components["schemas"]["Track"][];
         };
+        /** @description A group member (on a group's page) or a group (on a member's page) (PER-002). */
+        Membership: {
+            artist_id: string;
+            begin_date?: string | null;
+            end_date?: string | null;
+            ended: boolean;
+            name: string;
+            original: boolean;
+            /** @description Instruments and roles, e.g. "bass guitar, vocals". */
+            roles: string[];
+        };
+        MetadataAdmin: {
+            /** Format: double */
+            auto_accept_threshold: number;
+            offline: boolean;
+            progress: components["schemas"]["MatchProgress"];
+            /** Format: double */
+            review_threshold: number;
+            secrets: components["schemas"]["SecretInfo"][];
+            sources: components["schemas"]["SourceInfo"][];
+            unmapped_roles: components["schemas"]["UnmappedRole"][];
+        };
         NameBody: {
             name: string;
+        };
+        NotOnMusicBrainzBody: {
+            /**
+             * Format: int64
+             * @description Link this Discogs release for credits and facts (REV-005).
+             */
+            discogs_id?: number | null;
+        };
+        OverrideBody: {
+            entity_id: string;
+            /** @description `release`, `release_group`, `track`, `artist`. */
+            entity_type: string;
+            field: string;
+            /** @description For everyone (admins only) instead of just this user. */
+            global?: boolean;
+            value: string;
+        };
+        /**
+         * @description A field the user (or the admin, for everyone) changed (DM-001). The value shown in the
+         *     page already includes it.
+         */
+        OverrideInfo: {
+            entity_id: string;
+            entity_type: string;
+            field: string;
+            /** @description `user` or `global`. */
+            scope: string;
+            value: string;
+        };
+        /** @description One release on which the person has a credit (PER-003 Credits tab). */
+        PersonCredit: {
+            album_id: string;
+            artist_credit?: string | null;
+            attributes: string[];
+            category: string;
+            cover_image_id?: string | null;
+            credit_id: string;
+            credited_as?: string | null;
+            /**
+             * Format: int64
+             * @description Tracks of the release the credit covers, and how many of those are on disk.
+             */
+            credited_tracks: number;
+            date?: string | null;
+            instrument?: string | null;
+            /** Format: int64 */
+            local_track_count: number;
+            release_id: string;
+            release_title: string;
+            role: string;
+            role_label: string;
+            /** Format: int64 */
+            track_count: number;
+            /** @description True when the credit covers the whole release. */
+            whole_release: boolean;
+            /** Format: int64 */
+            year?: number | null;
+        };
+        PlaceDetail: {
+            address?: string | null;
+            area?: string | null;
+            begin_date?: string | null;
+            coordinates?: string | null;
+            descriptions: components["schemas"]["Description"][];
+            disambiguation?: string | null;
+            end_date?: string | null;
+            id: string;
+            links: components["schemas"]["ExternalLink"][];
+            mbid?: string | null;
+            name: string;
+            releases: components["schemas"]["EntityRelease"][];
+            type?: string | null;
+        };
+        /** @description A track that can be played: the result of "play all" lists. */
+        PlayableTrack: {
+            artist_credit?: string | null;
+            /** Format: int64 */
+            disc: number;
+            /** @description The best local file for the track. */
+            file_id?: string | null;
+            /** Format: int64 */
+            length_ms?: number | null;
+            /** Format: int64 */
+            position: number;
+            release_id: string;
+            title: string;
+            track_id: string;
+        };
+        PreferredEditionBody: {
+            /** @description The admin's choice for everyone (ED-003) instead of the user's own. */
+            global?: boolean;
+            /** @description `null` clears the choice. */
+            release_id?: string | null;
         };
         /** @description RFC 9457 problem details. */
         Problem: {
@@ -741,21 +1623,34 @@ export interface components {
             copyright?: string | null;
             country?: string | null;
             cover_image_id?: string | null;
+            /** @description Liner notes (§6.7 section 4), in display order. */
+            credits: components["schemas"]["CreditEntry"][];
             date?: string | null;
             disambiguation?: string | null;
+            discogs?: components["schemas"]["DiscogsExtras"] | null;
             /** Format: int64 */
             discogs_release_id?: number | null;
             /** Format: int64 */
             duration_ms: number;
+            /** @description Local files that fit no track of the release. */
+            extra_files: components["schemas"]["ExtraFile"][];
+            /** @description When MusicBrainz was last read for this release. */
+            fetched_at?: string | null;
             format?: string | null;
             genres: string[];
             id: string;
+            /** @description Cover gallery: front, back, booklet, medium (§6.7 header). */
+            images: components["schemas"]["ImageInfo"][];
             labels: components["schemas"]["LabelRef"][];
             language?: string | null;
+            links: components["schemas"]["ExternalLink"][];
             /** Format: int64 */
             local_track_count: number;
+            /** @description Local folders that play this release (admin "Fix match"). */
+            matches: components["schemas"]["LocalMatch"][];
             mbid?: string | null;
             media: components["schemas"]["Medium"][];
+            overrides: components["schemas"]["OverrideInfo"][];
             packaging?: string | null;
             quality?: string | null;
             script?: string | null;
@@ -766,17 +1661,151 @@ export interface components {
             /** Format: int64 */
             track_count: number;
         };
+        RematchAllBody: {
+            /** @description Only albums that are not matched yet. */
+            only_unmatched?: boolean;
+        };
         RenameDevice: {
             name: string;
+        };
+        ReviewDetail: {
+            /** @description The match decision was made by a user (REV-006). */
+            by_user: boolean;
+            candidates: components["schemas"]["Candidate"][];
+            files: components["schemas"]["ReviewFile"][];
+            item: components["schemas"]["ReviewItem"];
+            source?: string | null;
+        };
+        /** @description A local file in the review view (left side). */
+        ReviewFile: {
+            /** Format: int64 */
+            disc?: number | null;
+            /** Format: int64 */
+            duration_ms: number;
+            file_name: string;
+            id: string;
+            quality: string;
+            title?: string | null;
+            /** Format: int64 */
+            track_number?: number | null;
+        };
+        ReviewItem: {
+            added_at: string;
+            artist?: string | null;
+            /** Format: int64 */
+            candidate_count: number;
+            cover_image_id?: string | null;
+            error?: string | null;
+            /** Format: int64 */
+            file_count: number;
+            folder: string;
+            id: string;
+            release_id?: string | null;
+            /** Format: double */
+            score?: number | null;
+            status: string;
+            title?: string | null;
+            /** Format: int64 */
+            year?: number | null;
+        };
+        ReviewPage: {
+            items: components["schemas"]["ReviewItem"][];
+            progress: components["schemas"]["MatchProgress"];
+        };
+        ReviewSearch: {
+            artist?: string | null;
+            barcode?: string | null;
+            title?: string | null;
+            /** @description A pasted MusicBrainz or Discogs URL (REV-004). */
+            url?: string | null;
+        };
+        /** @description "Producer — 34 albums", "Bass — 112 tracks" (PER-003 Credits). */
+        RoleCount: {
+            category: string;
+            instrument?: string | null;
+            /** Format: int64 */
+            releases: number;
+            role: string;
+            role_label: string;
+            /** Format: int64 */
+            tracks: number;
         };
         ScanRequest: {
             /** @description Re-read every file and rebuild every album. */
             force?: boolean;
         };
+        /** @description Score breakdown (REV-002 "score with explanation"). */
+        ScorePart: {
+            /** @description E.g. "8 of 8 within 3 s". */
+            detail: string;
+            /**
+             * @description `track_count`, `durations`, `track_titles`, `album_title`, `album_artist`,
+             *     `identifiers`, `year`, `format`, `disc_count`, `fingerprints`.
+             */
+            key: string;
+            /** @description E.g. "Track lengths". */
+            label: string;
+            /**
+             * Format: double
+             * @description 0..1.
+             */
+            value: number;
+            /**
+             * Format: double
+             * @description Effective weight; 0 for a part without data.
+             */
+            weight: number;
+        };
+        SearchGroup: {
+            hits: components["schemas"]["SearchHit"][];
+            /** @description `artist`, `person`, `release_group`, `track`, `work`, `label`, `place`. */
+            type: string;
+        };
+        SearchHit: {
+            id: string;
+            image_id?: string | null;
+            name: string;
+            /** Format: double */
+            score: number;
+            subtitle?: string | null;
+        };
+        SearchResults: {
+            /** @description Best group first. */
+            groups: components["schemas"]["SearchGroup"][];
+        };
+        SecretBody: {
+            /** @description Empty or `null` removes the stored value (the config file's applies again). */
+            value?: string | null;
+        };
+        SecretInfo: {
+            config_key: string;
+            name: string;
+            /** @description `settings` (set here, stored encrypted), `config` or `unset`. */
+            origin: string;
+            updated_at?: string | null;
+        };
         SetupRequest: {
             display_name?: string | null;
             password: string;
             username: string;
+        };
+        SourceBody: {
+            enabled: boolean;
+        };
+        SourceInfo: {
+            /** Format: int64 */
+            cache_hits: number;
+            enabled: boolean;
+            last_error?: string | null;
+            last_error_at?: string | null;
+            /** @description Switched off in the config file. */
+            off_in_config: boolean;
+            reason?: string | null;
+            /** Format: int64 */
+            requests: number;
+            source: string;
+            /** @description Switched off in the admin UI (can be switched back on there). */
+            switched_off: boolean;
         };
         Track: {
             /** @description Empty when the track artist is the album artist. */
@@ -812,6 +1841,14 @@ export interface components {
             items: components["schemas"]["TrackItem"][];
             next_cursor?: string | null;
         };
+        UnmappedRole: {
+            /** Format: int64 */
+            count: number;
+            example?: string | null;
+            last_seen: string;
+            role_raw: string;
+            source: string;
+        };
         /** @description State of the self-updater (docs/updates.md). */
         UpdateStatus: {
             auto_install: boolean;
@@ -843,6 +1880,40 @@ export interface components {
             role: string;
             username: string;
         };
+        WeightedTag: {
+            name: string;
+            /** @description `musicbrainz`, `discogs`, `tags`, `lastfm`, `listenbrainz`. */
+            source: string;
+            /** Format: double */
+            weight: number;
+        };
+        WorkDetail: {
+            disambiguation?: string | null;
+            id: string;
+            iswcs: string[];
+            languages: string[];
+            mbid?: string | null;
+            title: string;
+            /** @description Recordings of the work in the library (covers included). */
+            tracks: components["schemas"]["PlayableTrack"][];
+            type?: string | null;
+            writers: components["schemas"]["WorkWriter"][];
+        };
+        WorkWriter: {
+            artist_id: string;
+            credited_as?: string | null;
+            name: string;
+            role: string;
+            role_label: string;
+        };
+        WrittenWork: {
+            /** Format: int64 */
+            recordings_in_library: number;
+            /** @description composer, lyricist, writer, … */
+            roles: string[];
+            title: string;
+            work_id: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -867,6 +1938,148 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LibrarySettings"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetadataAdmin"];
+                };
+            };
+        };
+    };
+    refresh_all: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    rematch_all: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RematchAllBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Count"];
+                };
+            };
+        };
+    };
+    run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    set_secret: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecretBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetadataAdmin"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SourceBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetadataAdmin"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -1399,6 +2612,232 @@ export interface operations {
             };
         };
     };
+    artist_credits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonCredit"][];
+                };
+            };
+        };
+    };
+    artist_credit_tracks: {
+        parameters: {
+            query?: {
+                /** @description Only this role (e.g. `producer`, `performer`). */
+                role?: string | null;
+                /** @description Only this instrument (with `role = performer`). */
+                instrument?: string | null;
+                year_from?: number | null;
+                year_to?: number | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayableTrack"][];
+                };
+            };
+        };
+    };
+    artist_works: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WrittenWork"][];
+                };
+            };
+        };
+    };
+    patch_credit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditPatch"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    label: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_override: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OverrideBody"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_override: {
+        parameters: {
+            query: {
+                entity_type: string;
+                entity_id: string;
+                field: string;
+                global?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    place: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     albums: {
         parameters: {
             query?: {
@@ -1452,6 +2891,29 @@ export interface operations {
             };
         };
     };
+    set_preferred_edition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferredEditionBody"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     release: {
         parameters: {
             query?: never;
@@ -1469,6 +2931,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReleaseDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    refresh_release: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchResult"];
                 };
             };
             404: {
@@ -1520,6 +3011,269 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrackPage"];
+                };
+            };
+        };
+    };
+    work: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: {
+                /** @description `review` (default), `unmatched`, `not_on_musicbrainz`, `matched`; comma-separated. */
+                status?: string | null;
+                /** @description `score` (default, highest first), `artist`, `added`. */
+                sort?: string | null;
+                limit?: number | null;
+                offset?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewPage"];
+                };
+            };
+        };
+    };
+    bulk_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkAcceptBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Count"];
+                };
+            };
+        };
+    };
+    get_progress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchProgress"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchResult"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    not_on_musicbrainz: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotOnMusicBrainzBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchResult"];
+                };
+            };
+        };
+    };
+    rematch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewSearch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDetail"];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                /**
+                 * @description Free text with optional filters: `artist:`, `album:`, `year:1970..1979`, `label:`,
+                 *     `role:producer`, `genre:`, `format:dsd`, `quality:hires`.
+                 */
+                q: string;
+                /** @description Results per type (default 8, at most 50). */
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResults"];
                 };
             };
         };

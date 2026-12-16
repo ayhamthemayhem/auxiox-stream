@@ -192,7 +192,20 @@ async fn serve(cfg: Config, config_file: Option<PathBuf>) -> Result<()> {
         watch: cfg.library.watch,
         config_path: config_file.as_ref().map(|p| p.to_string_lossy().into_owned()),
     };
-    let state = AppState::new(db.clone(), api_cfg, events, control);
+    // Metadata sources (§6): config settings, then secrets and switches from the admin UI.
+    let md_settings = cfg.metadata_settings();
+    if md_settings.offline {
+        info!("metadata offline mode: no requests to MusicBrainz or the other sources");
+    }
+    let md = metadata_client(&cfg, md_settings.clone());
+    let enricher = auxiox_enrich::Enricher::new(db.clone(), md, cfg.enrich_options());
+    let secret_box = auxiox_api::secrets::SecretBox::load_or_create(&data_dir.join("secret.key"))
+        .context("cannot open the secret key")?;
+    let metadata = Arc::new(auxiox_api::metadata::MetadataState::new(enricher, md_settings, secret_box));
+    if let Err(e) = metadata.reload().await {
+        warn!(error = %e, "cannot apply the settings stored in the admin UI");
+    }
+    let state = AppState::new(db.clone(), api_cfg, events, control, metadata);
 
     let (shutdown_tx, shutdown_rx) = watch::channel(false);
     let rt = Arc::new(Runtime {
@@ -247,6 +260,16 @@ async fn serve(cfg: Config, config_file: Option<PathBuf>) -> Result<()> {
         bail!("cannot restart into the new version: {err}");
     }
     Ok(())
+}
+
+fn metadata_client(cfg: &Config, settings: auxiox_metadata::Settings) -> auxiox_metadata::Metadata {
+    #[cfg(feature = "fixture-world")]
+    if std::env::var_os("AUXIOX_FIXTURE_WORLD").is_some_and(|v| v == "1") {
+        warn!("test build: metadata comes from the built-in fixture world, not the internet");
+        let world = Arc::new(auxiox_fixtures::world::WorldTransport::fixtures());
+        return auxiox_metadata::Metadata::new(settings, Some(cfg.http_cache_dir()), world);
+    }
+    auxiox_metadata::Metadata::live(settings, Some(cfg.http_cache_dir()))
 }
 
 async fn shutdown_signal() {

@@ -1440,13 +1440,14 @@ pub async fn enrich_pending(db: &Db) -> Result<i64> {
     .await?)
 }
 
-/// SRC-003: an artist or album the user opens is enriched next.
-pub async fn prioritise_entity(db: &Db, entity_type: &str, id: &str, priority: i64) -> Result<()> {
-    match entity_type {
+/// SRC-003: an artist or album the user opens is enriched next. Returns whether it was
+/// still waiting.
+pub async fn prioritise_entity(db: &Db, entity_type: &str, id: &str, priority: i64) -> Result<bool> {
+    let res = match entity_type {
         "artist" => {
             sqlx::query!("UPDATE artist SET enrich_priority = ?2 WHERE id = ?1 AND fetched_at IS NULL", id, priority)
                 .execute(&db.pool)
-                .await?;
+                .await?
         }
         "release_group" => {
             sqlx::query!(
@@ -1455,11 +1456,11 @@ pub async fn prioritise_entity(db: &Db, entity_type: &str, id: &str, priority: i
                 priority
             )
             .execute(&db.pool)
-            .await?;
+            .await?
         }
-        _ => {}
-    }
-    Ok(())
+        _ => return Ok(false),
+    };
+    Ok(res.rows_affected() > 0)
 }
 
 /// Forced refresh: everything is fetched again (the HTTP cache decides what is re-downloaded).

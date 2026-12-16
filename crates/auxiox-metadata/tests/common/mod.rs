@@ -24,6 +24,7 @@ pub fn settings() -> Settings {
         acoustid_user_key: Some(ACOUSTID_USER_KEY.into()),
         lastfm_api_key: Some(LASTFM_KEY.into()),
         listenbrainz_enabled: true,
+        disabled_sources: vec![],
     }
 }
 

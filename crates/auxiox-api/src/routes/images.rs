@@ -71,6 +71,23 @@ pub async fn image(
                 .map_err(ApiError::internal)?
                 .ok_or_else(|| ApiError::not_found("embedded picture"))?
         }
+        // Remote artwork: downloaded on first view through the metadata client (rate
+        // limited, cached on disk for a year), then resized like local images.
+        remote @ ("coverartarchive" | "commons") => {
+            let url = img.source_url.clone().ok_or_else(|| ApiError::not_found("image"))?;
+            let md = &state.metadata.enricher.md;
+            let fetched = if remote == "commons" {
+                md.download(auxiox_metadata::Source::Commons, &url).await
+            } else {
+                auxiox_metadata::coverart::download(md, &url).await
+            };
+            let bytes = fetched.map_err(|e| match e {
+                auxiox_metadata::FetchError::NotFound => ApiError::not_found("image"),
+                other => ApiError::new(StatusCode::SERVICE_UNAVAILABLE, "source-unavailable", other.to_string()),
+            })?;
+            let mime = img.mime.clone().unwrap_or_else(|| "image/jpeg".into());
+            (bytes, mime)
+        }
         _ => return Err(ApiError::not_found("image")),
     };
 

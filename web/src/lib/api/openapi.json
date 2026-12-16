@@ -29,6 +29,177 @@
         }
       }
     },
+    "/api/v1/admin/metadata": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetadataAdmin"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/metadata/refresh": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Fetches every artist, album, label and studio page again. The HTTP cache decides what is\ndownloaded again (SRC-004); overrides are kept (DM-001).",
+        "operationId": "refresh_all",
+        "responses": {
+          "202": {}
+        }
+      }
+    },
+    "/api/v1/admin/metadata/rematch": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Matches every album again (or only the ones not matched yet). User decisions are kept\n(REV-006).",
+        "operationId": "rematch_all",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RematchAllBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Count"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/metadata/run": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Starts the matcher and enrichment now.",
+        "operationId": "run",
+        "responses": {
+          "202": {}
+        }
+      }
+    },
+    "/api/v1/admin/metadata/secrets/{name}": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Stores a token or key encrypted in the database (CFG-002); an empty value removes it.\nThe value is never returned.",
+        "operationId": "set_secret",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetadataAdmin"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/metadata/sources/{source}": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Switches a source on or off (SRC-001).",
+        "operationId": "set_source",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetadataAdmin"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/never-split": {
       "get": {
         "tags": [
@@ -655,6 +826,362 @@
         }
       }
     },
+    "/api/v1/library/artists/{id}/credits": {
+      "get": {
+        "tags": [
+          "library"
+        ],
+        "summary": "Every release in the library on which the person has a credit (PER-003 Credits tab).",
+        "operationId": "artist_credits",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PersonCredit"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/artists/{id}/credits/tracks": {
+      "get": {
+        "tags": [
+          "library"
+        ],
+        "summary": "The tracks behind the person's credits, in release order: \"play everything X\nengineered\" (PER-003). Only tracks with a file on disk.",
+        "operationId": "artist_credit_tracks",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "description": "Only this role (e.g. `producer`, `performer`).",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "instrument",
+            "in": "query",
+            "description": "Only this instrument (with `role = performer`).",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "year_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "year_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlayableTrack"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/artists/{id}/works": {
+      "get": {
+        "tags": [
+          "library"
+        ],
+        "summary": "Works the person wrote, with how many recordings of each are in the library (PER-003 Writing).",
+        "operationId": "artist_works",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WrittenWork"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/credits/{id}": {
+      "patch": {
+        "tags": [
+          "library"
+        ],
+        "summary": "Hides or shows a credit (admin).",
+        "operationId": "patch_credit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/labels/{id}": {
+      "get": {
+        "tags": [
+          "library"
+        ],
+        "operationId": "label",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/overrides": {
+      "put": {
+        "tags": [
+          "library"
+        ],
+        "summary": "Sets a field override (DM-001). Global overrides apply to everyone and need an admin.",
+        "operationId": "set_override",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverrideBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "library"
+        ],
+        "operationId": "delete_override",
+        "parameters": [
+          {
+            "name": "entity_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entity_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "field",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "global",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/places/{id}": {
+      "get": {
+        "tags": [
+          "library"
+        ],
+        "operationId": "place",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/library/release-groups": {
       "get": {
         "tags": [
@@ -742,6 +1269,38 @@
         }
       }
     },
+    "/api/v1/library/release-groups/{id}/preferred-edition": {
+      "put": {
+        "tags": [
+          "library"
+        ],
+        "summary": "ED-003: the edition \"play the album\" uses, for this user or (admin) for everyone.",
+        "operationId": "set_preferred_edition",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferredEditionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {}
+        }
+      }
+    },
     "/api/v1/library/releases/{id}": {
       "get": {
         "tags": [
@@ -765,6 +1324,45 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReleaseDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/releases/{id}/refresh": {
+      "post": {
+        "tags": [
+          "library"
+        ],
+        "summary": "\"Refresh metadata\" on the album page: fetches the release again from the sources and\nrebuilds it, keeping overrides, hidden credits and the user's links.",
+        "operationId": "refresh_release",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchResult"
                 }
               }
             }
@@ -833,6 +1431,404 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TrackPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/works/{id}": {
+      "get": {
+        "tags": [
+          "library"
+        ],
+        "operationId": "work",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/review": {
+      "get": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Albums that need a decision (REV-001), with the matching progress (SRC-002).",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "`review` (default), `unmatched`, `not_on_musicbrainz`, `matched`; comma-separated.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "`score` (default, highest first), `artist`, `added`.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/review/bulk-accept": {
+      "post": {
+        "tags": [
+          "review"
+        ],
+        "summary": "REV-001 \"accept all above\": accepts the best candidate of every album in review whose\nscore is at least `min_score`.",
+        "operationId": "bulk_accept",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkAcceptBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Count"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/review/progress": {
+      "get": {
+        "tags": [
+          "review"
+        ],
+        "operationId": "get_progress",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchProgress"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/review/{id}": {
+      "get": {
+        "tags": [
+          "review"
+        ],
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/review/{id}/accept": {
+      "post": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Accepts a candidate, optionally with the user's file ↔ track pairing (REV-002, REV-003).",
+        "operationId": "accept",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/review/{id}/not-on-musicbrainz": {
+      "post": {
+        "tags": [
+          "review"
+        ],
+        "summary": "\"Not on MusicBrainz\": keep the tag data, optionally with a Discogs release for credits\nand facts (REV-005).",
+        "operationId": "not_on_musicbrainz",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotOnMusicBrainzBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/review/{id}/rematch": {
+      "post": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Hands the album back to automatic matching, at the front of the queue.",
+        "operationId": "rematch",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/review/{id}/search": {
+      "post": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Manual search by title, artist or barcode, or a pasted MusicBrainz/Discogs URL (REV-004).\nThe results are added to the album's candidates.",
+        "operationId": "search",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewSearch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/search": {
+      "get": {
+        "tags": [
+          "library"
+        ],
+        "operationId": "search",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Free text with optional filters: `artist:`, `album:`, `year:1970..1979`, `label:`,\n`role:producer`, `genre:`, `format:dsd`, `quality:hires`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Results per type (default 8, at most 50).",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResults"
                 }
               }
             }
@@ -981,6 +1977,80 @@
   },
   "components": {
     "schemas": {
+      "AcceptBody": {
+        "type": "object",
+        "required": [
+          "candidate_id"
+        ],
+        "properties": {
+          "assignments": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FileAssignment"
+            },
+            "description": "The user's pairing (REV-003). Omit to keep the matcher's."
+          },
+          "candidate_id": {
+            "type": "string"
+          }
+        }
+      },
+      "AlbumAbout": {
+        "type": "object",
+        "description": "Album page sections that need the metadata sources: ED-004 other editions are in\n`AlbumDetail.editions` with `in_library = false`.",
+        "required": [
+          "descriptions",
+          "genres",
+          "tags",
+          "listeners",
+          "links",
+          "more_by_artist"
+        ],
+        "properties": {
+          "descriptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Description"
+            },
+            "description": "Preferred language first."
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeightedTag"
+            },
+            "description": "MusicBrainz genres first, then Discogs styles and tag genres."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalLink"
+            }
+          },
+          "listeners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListenerStat"
+            }
+          },
+          "more_by_artist": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlbumCard"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeightedTag"
+            },
+            "description": "Last.fm and ListenBrainz tags with weights."
+          }
+        }
+      },
       "AlbumCard": {
         "type": "object",
         "description": "An album (release group) in lists.",
@@ -1062,9 +2132,14 @@
           "artist_credit",
           "secondary_types",
           "genres",
-          "editions"
+          "editions",
+          "about",
+          "overrides"
         ],
         "properties": {
+          "about": {
+            "$ref": "#/components/schemas/AlbumAbout"
+          },
           "artist_credit": {
             "type": "array",
             "items": {
@@ -1072,6 +2147,12 @@
             }
           },
           "cover_image_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "disambiguation": {
             "type": [
               "string",
               "null"
@@ -1099,6 +2180,25 @@
             "type": "string"
           },
           "mbid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "overrides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OverrideInfo"
+            }
+          },
+          "preferred_edition_choice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The user's own choice of edition, and the admin's choice for everyone (ED-003)."
+          },
+          "preferred_edition_global": {
             "type": [
               "string",
               "null"
@@ -1211,6 +2311,199 @@
           }
         }
       },
+      "Alias": {
+        "type": "object",
+        "required": [
+          "name",
+          "primary"
+        ],
+        "properties": {
+          "locale": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "primary": {
+            "type": "boolean"
+          },
+          "sort_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "AlignedPair": {
+        "type": "object",
+        "description": "File ↔ track pairing proposed by the matcher (REV-003). Indices point into\n`ReviewDetail.files` and `Candidate.tracks`.",
+        "required": [
+          "file",
+          "track",
+          "title_similarity"
+        ],
+        "properties": {
+          "duration_diff_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "file": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "title_similarity": {
+            "type": "number",
+            "format": "double"
+          },
+          "track": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "ArtistAbout": {
+        "type": "object",
+        "description": "The parts of the person page that come from the metadata sources.",
+        "required": [
+          "ended",
+          "aliases",
+          "members",
+          "member_of",
+          "descriptions",
+          "genres",
+          "tags",
+          "listeners",
+          "links",
+          "discography_elsewhere",
+          "credit_count",
+          "roles",
+          "collaborators"
+        ],
+        "properties": {
+          "aliases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Alias"
+            }
+          },
+          "area": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "collaborators": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Collaborator"
+            }
+          },
+          "credit_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "descriptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Description"
+            }
+          },
+          "discography_elsewhere": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiscographyEntry"
+            },
+            "description": "Release groups as main artist that are not in the library."
+          },
+          "ended": {
+            "type": "boolean"
+          },
+          "fetched_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the sources were last read; `null` while waiting in the queue."
+          },
+          "gender": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeightedTag"
+            }
+          },
+          "image": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ImageInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalLink"
+            }
+          },
+          "listeners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListenerStat"
+            }
+          },
+          "member_of": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Membership"
+            }
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Membership"
+            }
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoleCount"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeightedTag"
+            }
+          }
+        }
+      },
       "ArtistCard": {
         "type": "object",
         "required": [
@@ -1261,9 +2554,14 @@
           "album_count",
           "track_count",
           "albums",
-          "appears_on"
+          "appears_on",
+          "about",
+          "overrides"
         ],
         "properties": {
+          "about": {
+            "$ref": "#/components/schemas/ArtistAbout"
+          },
           "album_count": {
             "type": "integer",
             "format": "int64"
@@ -1317,6 +2615,12 @@
           },
           "name": {
             "type": "string"
+          },
+          "overrides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OverrideInfo"
+            }
           },
           "sort_name": {
             "type": "string"
@@ -1379,6 +2683,182 @@
           }
         }
       },
+      "BulkAcceptBody": {
+        "type": "object",
+        "required": [
+          "min_score"
+        ],
+        "properties": {
+          "min_score": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "Candidate": {
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "source_id",
+          "found_by",
+          "score",
+          "parts",
+          "title",
+          "labels",
+          "formats",
+          "track_count",
+          "tracks",
+          "alignment"
+        ],
+        "properties": {
+          "alignment": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlignedPair"
+            }
+          },
+          "artist": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "barcode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cover_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "disambiguation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "found_by": {
+            "type": "string",
+            "description": "`tag_mbid`, `discogs_id`, `search`, `fingerprint`, `manual`."
+          },
+          "id": {
+            "type": "string"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "\"Label · cat. no.\" entries."
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScorePart"
+            }
+          },
+          "score": {
+            "type": "number",
+            "format": "double"
+          },
+          "source": {
+            "type": "string",
+            "description": "`musicbrainz` or `discogs`."
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "One line, e.g. \"8/8 tracks aligned, lengths within 3 s, titles 98 % similar\"."
+          },
+          "title": {
+            "type": "string"
+          },
+          "track_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CandidateTrack"
+            }
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CandidateTrack": {
+        "type": "object",
+        "description": "One track of a candidate release.",
+        "required": [
+          "disc",
+          "number",
+          "title"
+        ],
+        "properties": {
+          "artist": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "disc": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "length_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
       "ChangePassword": {
         "type": "object",
         "required": [
@@ -1391,6 +2871,40 @@
           },
           "new_password": {
             "type": "string"
+          }
+        }
+      },
+      "Collaborator": {
+        "type": "object",
+        "required": [
+          "artist_id",
+          "name",
+          "shared"
+        ],
+        "properties": {
+          "artist_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "shared": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Releases on which both have a credit."
+          }
+        }
+      },
+      "Count": {
+        "type": "object",
+        "required": [
+          "count"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
           }
         }
       },
@@ -1422,6 +2936,134 @@
           }
         }
       },
+      "CreditEntry": {
+        "type": "object",
+        "description": "One credit on a release (§6.7 section 4).",
+        "required": [
+          "id",
+          "category",
+          "category_label",
+          "role",
+          "role_label",
+          "attributes",
+          "name",
+          "track_ids",
+          "track_numbers",
+          "sources",
+          "hidden"
+        ],
+        "properties": {
+          "artist_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "One of artist, label or place is set."
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "`lead`, `additional`, `guest`, `solo`, `assistant`, `co`, `executive`, …"
+          },
+          "category": {
+            "type": "string",
+            "description": "`main_artists`, `writing`, `performance`, `production`, `engineering`, `studios`,\n`artwork`, `business`, `other` (§6.3)."
+          },
+          "category_label": {
+            "type": "string"
+          },
+          "credited_as": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name as printed on this release, when it differs."
+          },
+          "date_begin": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Studio dates."
+          },
+          "date_end": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Hidden by an admin; only admins see hidden credits."
+          },
+          "id": {
+            "type": "string"
+          },
+          "instrument": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "place_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "type": "string"
+          },
+          "role_label": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "`musicbrainz`, `discogs`, `tags`, `user`."
+          },
+          "track_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Empty: the whole release."
+          },
+          "track_numbers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The same tracks as printed (\"2\", \"A1\", \"2-5\" on multi-disc releases)."
+          },
+          "unresolved_tracks": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A Discogs track range that matched no track (CR-004)."
+          }
+        }
+      },
       "CreditName": {
         "type": "object",
         "description": "One name in an artist credit, with the text that joins it to the next.",
@@ -1442,6 +3084,53 @@
             "type": "string"
           },
           "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CreditPatch": {
+        "type": "object",
+        "required": [
+          "hidden"
+        ],
+        "properties": {
+          "hidden": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Description": {
+        "type": "object",
+        "description": "A Wikipedia (or other) description with its source and licence line (§6.7 \"About\").",
+        "required": [
+          "language",
+          "text",
+          "source",
+          "fetched_at"
+        ],
+        "properties": {
+          "fetched_at": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
             "type": "string"
           }
         }
@@ -1483,6 +3172,146 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "DiscographyEntry": {
+        "type": "object",
+        "description": "A release group of the artist that is not in the library (PER-003 toggle off).",
+        "required": [
+          "id",
+          "title",
+          "secondary_types"
+        ],
+        "properties": {
+          "first_release_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "mbid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "primary_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "secondary_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "DiscogsExtras": {
+        "type": "object",
+        "description": "Discogs-only facts (CR-008): format descriptions, matrix/runout and other identifiers,\nnotes.",
+        "required": [
+          "formats",
+          "identifiers",
+          "styles"
+        ],
+        "properties": {
+          "fetched_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiscogsFormat"
+            }
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiscogsIdentifier"
+            }
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "styles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "DiscogsFormat": {
+        "type": "object",
+        "required": [
+          "name",
+          "descriptions"
+        ],
+        "properties": {
+          "descriptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "qty": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "DiscogsIdentifier": {
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "description": "e.g. `Matrix / Runout`, `Rights Society`."
+          },
+          "value": {
+            "type": "string"
           }
         }
       },
@@ -1581,6 +3410,128 @@
           }
         }
       },
+      "EntityRelease": {
+        "type": "object",
+        "required": [
+          "release_id",
+          "album_id",
+          "title",
+          "in_library",
+          "roles"
+        ],
+        "properties": {
+          "album_id": {
+            "type": "string"
+          },
+          "artist_credit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "catalog_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Label pages: the catalogue number."
+          },
+          "cover_image_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "in_library": {
+            "type": "boolean"
+          },
+          "release_id": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Studio pages: recorded at, mixed at, …"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "ExternalLink": {
+        "type": "object",
+        "required": [
+          "kind",
+          "url",
+          "source"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "`musicbrainz`, `discogs`, `wikipedia`, `wikidata`, `official`, `bandcamp`, …"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "ExtraFile": {
+        "type": "object",
+        "description": "A local file of a matched album that fits no track of the release (MATCH-002).",
+        "required": [
+          "id",
+          "file_name",
+          "duration_ms"
+        ],
+        "properties": {
+          "duration_ms": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "FileAssignment": {
+        "type": "object",
+        "required": [
+          "file_id"
+        ],
+        "properties": {
+          "file_id": {
+            "type": "string"
+          },
+          "track": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Index into the candidate's `tracks`; `null` marks the file as extra.",
+            "minimum": 0
+          }
+        }
+      },
       "FileInfo": {
         "type": "object",
         "required": [
@@ -1670,6 +3621,65 @@
           }
         }
       },
+      "ImageInfo": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "source"
+        ],
+        "properties": {
+          "attribution": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "`front`, `back`, `booklet`, `medium`, `photo`, …"
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "description": "`folder`, `embedded`, `coverartarchive`, `commons`."
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "width": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "Job": {
         "type": "object",
         "required": [
@@ -1744,6 +3754,80 @@
           "status": {
             "type": "string",
             "description": "`queued`, `running`, `done`, `failed` or `cancelled`."
+          }
+        }
+      },
+      "LabelDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "descriptions",
+          "links",
+          "releases"
+        ],
+        "properties": {
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "descriptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Description"
+            }
+          },
+          "disambiguation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "discogs_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label_code": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalLink"
+            }
+          },
+          "mbid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "releases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityRelease"
+            }
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -1849,6 +3933,75 @@
           }
         }
       },
+      "ListenerStat": {
+        "type": "object",
+        "description": "Global listener numbers from Last.fm or ListenBrainz, labelled with source and date.",
+        "required": [
+          "source",
+          "fetched_at"
+        ],
+        "properties": {
+          "fetched_at": {
+            "type": "string"
+          },
+          "listeners": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "plays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      },
+      "LocalMatch": {
+        "type": "object",
+        "description": "A local folder that plays this release, and how it was matched (admin \"Fix match\").",
+        "required": [
+          "local_album_id",
+          "folder",
+          "status",
+          "by_user"
+        ],
+        "properties": {
+          "by_user": {
+            "type": "boolean"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "local_album_id": {
+            "type": "string"
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`tag_mbid`, `discogs_id`, `search`, `fingerprint`, `user`."
+          },
+          "status": {
+            "type": "string",
+            "description": "`matched`, `review`, `unmatched`, `not_on_musicbrainz`."
+          }
+        }
+      },
       "LoginRequest": {
         "type": "object",
         "required": [
@@ -1889,6 +4042,91 @@
           },
           "user": {
             "$ref": "#/components/schemas/Me"
+          }
+        }
+      },
+      "MatchProgress": {
+        "type": "object",
+        "description": "\"Matched 3,120 of 5,480 albums\" (SRC-002).",
+        "required": [
+          "text",
+          "total",
+          "checked",
+          "matched",
+          "review",
+          "unmatched",
+          "not_on_musicbrainz",
+          "pending",
+          "enrich_pending"
+        ],
+        "properties": {
+          "checked": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "enrich_pending": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Artists and albums waiting for enrichment."
+          },
+          "matched": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "not_on_musicbrainz": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pending": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Albums waiting for the matcher."
+          },
+          "review": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "text": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "unmatched": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "MatchResult": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "album_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "release_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "status": {
+            "type": "string",
+            "description": "`matched`, `review`, `unmatched`, `skipped`, `not_on_musicbrainz`."
           }
         }
       },
@@ -1960,6 +4198,96 @@
           }
         }
       },
+      "Membership": {
+        "type": "object",
+        "description": "A group member (on a group's page) or a group (on a member's page) (PER-002).",
+        "required": [
+          "artist_id",
+          "name",
+          "roles",
+          "ended",
+          "original"
+        ],
+        "properties": {
+          "artist_id": {
+            "type": "string"
+          },
+          "begin_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "end_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ended": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "original": {
+            "type": "boolean"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Instruments and roles, e.g. \"bass guitar, vocals\"."
+          }
+        }
+      },
+      "MetadataAdmin": {
+        "type": "object",
+        "required": [
+          "offline",
+          "auto_accept_threshold",
+          "review_threshold",
+          "sources",
+          "secrets",
+          "progress",
+          "unmapped_roles"
+        ],
+        "properties": {
+          "auto_accept_threshold": {
+            "type": "number",
+            "format": "double"
+          },
+          "offline": {
+            "type": "boolean"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/MatchProgress"
+          },
+          "review_threshold": {
+            "type": "number",
+            "format": "double"
+          },
+          "secrets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecretInfo"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceInfo"
+            }
+          },
+          "unmapped_roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnmappedRole"
+            }
+          }
+        }
+      },
       "NameBody": {
         "type": "object",
         "required": [
@@ -1968,6 +4296,328 @@
         "properties": {
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "NotOnMusicBrainzBody": {
+        "type": "object",
+        "properties": {
+          "discogs_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Link this Discogs release for credits and facts (REV-005).",
+            "minimum": 0
+          }
+        }
+      },
+      "OverrideBody": {
+        "type": "object",
+        "required": [
+          "entity_type",
+          "entity_id",
+          "field",
+          "value"
+        ],
+        "properties": {
+          "entity_id": {
+            "type": "string"
+          },
+          "entity_type": {
+            "type": "string",
+            "description": "`release`, `release_group`, `track`, `artist`."
+          },
+          "field": {
+            "type": "string"
+          },
+          "global": {
+            "type": "boolean",
+            "description": "For everyone (admins only) instead of just this user."
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "OverrideInfo": {
+        "type": "object",
+        "description": "A field the user (or the admin, for everyone) changed (DM-001). The value shown in the\npage already includes it.",
+        "required": [
+          "entity_type",
+          "entity_id",
+          "field",
+          "value",
+          "scope"
+        ],
+        "properties": {
+          "entity_id": {
+            "type": "string"
+          },
+          "entity_type": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "description": "`user` or `global`."
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "PersonCredit": {
+        "type": "object",
+        "description": "One release on which the person has a credit (PER-003 Credits tab).",
+        "required": [
+          "credit_id",
+          "role",
+          "role_label",
+          "category",
+          "attributes",
+          "release_id",
+          "release_title",
+          "album_id",
+          "whole_release",
+          "credited_tracks",
+          "track_count",
+          "local_track_count"
+        ],
+        "properties": {
+          "album_id": {
+            "type": "string"
+          },
+          "artist_credit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "category": {
+            "type": "string"
+          },
+          "cover_image_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "credit_id": {
+            "type": "string"
+          },
+          "credited_as": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "credited_tracks": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Tracks of the release the credit covers, and how many of those are on disk."
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "instrument": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "local_track_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "release_id": {
+            "type": "string"
+          },
+          "release_title": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "role_label": {
+            "type": "string"
+          },
+          "track_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "whole_release": {
+            "type": "boolean",
+            "description": "True when the credit covers the whole release."
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "PlaceDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "descriptions",
+          "links",
+          "releases"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "area": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "begin_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "coordinates": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "descriptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Description"
+            }
+          },
+          "disambiguation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "end_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalLink"
+            }
+          },
+          "mbid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "releases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityRelease"
+            }
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PlayableTrack": {
+        "type": "object",
+        "description": "A track that can be played: the result of \"play all\" lists.",
+        "required": [
+          "track_id",
+          "release_id",
+          "title",
+          "disc",
+          "position"
+        ],
+        "properties": {
+          "artist_credit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "disc": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "file_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The best local file for the track."
+          },
+          "length_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "release_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "track_id": {
+            "type": "string"
+          }
+        }
+      },
+      "PreferredEditionBody": {
+        "type": "object",
+        "properties": {
+          "global": {
+            "type": "boolean",
+            "description": "The admin's choice for everyone (ED-003) instead of the user's own."
+          },
+          "release_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`null` clears the choice."
           }
         }
       },
@@ -2029,7 +4679,13 @@
           "album",
           "labels",
           "genres",
-          "media"
+          "media",
+          "credits",
+          "images",
+          "links",
+          "matches",
+          "extra_files",
+          "overrides"
         ],
         "properties": {
           "album": {
@@ -2065,6 +4721,13 @@
               "null"
             ]
           },
+          "credits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreditEntry"
+            },
+            "description": "Liner notes (§6.7 section 4), in display order."
+          },
           "date": {
             "type": [
               "string",
@@ -2077,6 +4740,16 @@
               "null"
             ]
           },
+          "discogs": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DiscogsExtras"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "discogs_release_id": {
             "type": [
               "integer",
@@ -2087,6 +4760,20 @@
           "duration_ms": {
             "type": "integer",
             "format": "int64"
+          },
+          "extra_files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExtraFile"
+            },
+            "description": "Local files that fit no track of the release."
+          },
+          "fetched_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When MusicBrainz was last read for this release."
           },
           "format": {
             "type": [
@@ -2103,6 +4790,13 @@
           "id": {
             "type": "string"
           },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImageInfo"
+            },
+            "description": "Cover gallery: front, back, booklet, medium (§6.7 header)."
+          },
           "labels": {
             "type": "array",
             "items": {
@@ -2115,9 +4809,22 @@
               "null"
             ]
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalLink"
+            }
+          },
           "local_track_count": {
             "type": "integer",
             "format": "int64"
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalMatch"
+            },
+            "description": "Local folders that play this release (admin \"Fix match\")."
           },
           "mbid": {
             "type": [
@@ -2129,6 +4836,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Medium"
+            }
+          },
+          "overrides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OverrideInfo"
             }
           },
           "packaging": {
@@ -2168,6 +4881,15 @@
           }
         }
       },
+      "RematchAllBody": {
+        "type": "object",
+        "properties": {
+          "only_unmatched": {
+            "type": "boolean",
+            "description": "Only albums that are not matched yet."
+          }
+        }
+      },
       "RenameDevice": {
         "type": "object",
         "required": [
@@ -2179,12 +4901,393 @@
           }
         }
       },
+      "ReviewDetail": {
+        "type": "object",
+        "required": [
+          "item",
+          "files",
+          "candidates",
+          "by_user"
+        ],
+        "properties": {
+          "by_user": {
+            "type": "boolean",
+            "description": "The match decision was made by a user (REV-006)."
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewFile"
+            }
+          },
+          "item": {
+            "$ref": "#/components/schemas/ReviewItem"
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ReviewFile": {
+        "type": "object",
+        "description": "A local file in the review view (left side).",
+        "required": [
+          "id",
+          "file_name",
+          "duration_ms",
+          "quality"
+        ],
+        "properties": {
+          "disc": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "quality": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "track_number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "ReviewItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "folder",
+          "file_count",
+          "status",
+          "added_at",
+          "candidate_count"
+        ],
+        "properties": {
+          "added_at": {
+            "type": "string"
+          },
+          "artist": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "candidate_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cover_image_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "release_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "ReviewPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "progress"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewItem"
+            }
+          },
+          "progress": {
+            "$ref": "#/components/schemas/MatchProgress"
+          }
+        }
+      },
+      "ReviewSearch": {
+        "type": "object",
+        "properties": {
+          "artist": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "barcode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A pasted MusicBrainz or Discogs URL (REV-004)."
+          }
+        }
+      },
+      "RoleCount": {
+        "type": "object",
+        "description": "\"Producer — 34 albums\", \"Bass — 112 tracks\" (PER-003 Credits).",
+        "required": [
+          "role",
+          "role_label",
+          "category",
+          "releases",
+          "tracks"
+        ],
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "instrument": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "releases": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "role": {
+            "type": "string"
+          },
+          "role_label": {
+            "type": "string"
+          },
+          "tracks": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "ScanRequest": {
         "type": "object",
         "properties": {
           "force": {
             "type": "boolean",
             "description": "Re-read every file and rebuild every album."
+          }
+        }
+      },
+      "ScorePart": {
+        "type": "object",
+        "description": "Score breakdown (REV-002 \"score with explanation\").",
+        "required": [
+          "key",
+          "label",
+          "value",
+          "weight",
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string",
+            "description": "E.g. \"8 of 8 within 3 s\"."
+          },
+          "key": {
+            "type": "string",
+            "description": "`track_count`, `durations`, `track_titles`, `album_title`, `album_artist`,\n`identifiers`, `year`, `format`, `disc_count`, `fingerprints`."
+          },
+          "label": {
+            "type": "string",
+            "description": "E.g. \"Track lengths\"."
+          },
+          "value": {
+            "type": "number",
+            "format": "double",
+            "description": "0..1."
+          },
+          "weight": {
+            "type": "number",
+            "format": "double",
+            "description": "Effective weight; 0 for a part without data."
+          }
+        }
+      },
+      "SearchGroup": {
+        "type": "object",
+        "required": [
+          "type",
+          "hits"
+        ],
+        "properties": {
+          "hits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchHit"
+            }
+          },
+          "type": {
+            "type": "string",
+            "description": "`artist`, `person`, `release_group`, `track`, `work`, `label`, `place`."
+          }
+        }
+      },
+      "SearchHit": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "score"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "image_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number",
+            "format": "double"
+          },
+          "subtitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SearchResults": {
+        "type": "object",
+        "required": [
+          "groups"
+        ],
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchGroup"
+            },
+            "description": "Best group first."
+          }
+        }
+      },
+      "SecretBody": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Empty or `null` removes the stored value (the config file's applies again)."
+          }
+        }
+      },
+      "SecretInfo": {
+        "type": "object",
+        "required": [
+          "name",
+          "config_key",
+          "origin"
+        ],
+        "properties": {
+          "config_key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "description": "`settings` (set here, stored encrypted), `config` or `unset`."
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -2206,6 +5309,72 @@
           },
           "username": {
             "type": "string"
+          }
+        }
+      },
+      "SourceBody": {
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SourceInfo": {
+        "type": "object",
+        "required": [
+          "source",
+          "enabled",
+          "switched_off",
+          "off_in_config",
+          "requests",
+          "cache_hits"
+        ],
+        "properties": {
+          "cache_hits": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "last_error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_error_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "off_in_config": {
+            "type": "boolean",
+            "description": "Switched off in the config file."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requests": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "source": {
+            "type": "string"
+          },
+          "switched_off": {
+            "type": "boolean",
+            "description": "Switched off in the admin UI (can be switched back on there)."
           }
         }
       },
@@ -2339,6 +5508,36 @@
           }
         }
       },
+      "UnmappedRole": {
+        "type": "object",
+        "required": [
+          "source",
+          "role_raw",
+          "count",
+          "last_seen"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "example": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_seen": {
+            "type": "string"
+          },
+          "role_raw": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      },
       "UpdateStatus": {
         "type": "object",
         "description": "State of the self-updater (docs/updates.md).",
@@ -2460,6 +5659,146 @@
             "type": "string"
           }
         }
+      },
+      "WeightedTag": {
+        "type": "object",
+        "required": [
+          "name",
+          "source",
+          "weight"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "description": "`musicbrainz`, `discogs`, `tags`, `lastfm`, `listenbrainz`."
+          },
+          "weight": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "WorkDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "iswcs",
+          "languages",
+          "writers",
+          "tracks"
+        ],
+        "properties": {
+          "disambiguation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "iswcs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mbid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayableTrack"
+            },
+            "description": "Recordings of the work in the library (covers included)."
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "writers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkWriter"
+            }
+          }
+        }
+      },
+      "WorkWriter": {
+        "type": "object",
+        "required": [
+          "artist_id",
+          "name",
+          "role",
+          "role_label"
+        ],
+        "properties": {
+          "artist_id": {
+            "type": "string"
+          },
+          "credited_as": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "role_label": {
+            "type": "string"
+          }
+        }
+      },
+      "WrittenWork": {
+        "type": "object",
+        "required": [
+          "work_id",
+          "title",
+          "roles",
+          "recordings_in_library"
+        ],
+        "properties": {
+          "recordings_in_library": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "composer, lyricist, writer, …"
+          },
+          "title": {
+            "type": "string"
+          },
+          "work_id": {
+            "type": "string"
+          }
+        }
       }
     }
   },
@@ -2485,8 +5824,12 @@
       "description": "Artwork"
     },
     {
+      "name": "review",
+      "description": "Review queue: matching decisions (§6.5)"
+    },
+    {
       "name": "admin",
-      "description": "Scans, settings and updates"
+      "description": "Scans, settings, metadata sources and updates"
     },
     {
       "name": "jobs",

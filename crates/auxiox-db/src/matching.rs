@@ -251,17 +251,39 @@ pub struct ReviewItem {
     pub candidate_count: i64,
 }
 
-/// REV-001: albums that need a decision. `sort`: score, artist or added.
+/// REV-001: albums that need a decision. `statuses`: any of review, unmatched,
+/// not_on_musicbrainz, matched. `sort`: score, artist or added.
 pub async fn review_list(db: &Db, statuses: &[&str], sort: &str, limit: i64, offset: i64) -> Result<Vec<ReviewItem>> {
+    list(db, statuses, sort, limit, offset, None).await
+}
+
+/// One local album as a review item, whatever its status.
+pub async fn review_item(db: &Db, id: &str) -> Result<Option<ReviewItem>> {
+    let all = ["review", "unmatched", "not_on_musicbrainz", "matched"];
+    Ok(list(db, &all, "score", 1, 0, Some(id)).await?.into_iter().next())
+}
+
+async fn list(
+    db: &Db,
+    statuses: &[&str],
+    sort: &str,
+    limit: i64,
+    offset: i64,
+    only: Option<&str>,
+) -> Result<Vec<ReviewItem>> {
     let review = statuses.contains(&"review");
     let unmatched = statuses.contains(&"unmatched");
+    let nomb = statuses.contains(&"not_on_musicbrainz");
+    let matched = statuses.contains(&"matched");
     let rows = sqlx::query_as!(
         ReviewItem,
         r#"SELECT la.id, la.folder, la.title, la.artist_name, la.year, la.file_count, la.match_status, la.match_score,
                   la.match_summary, la.match_error, la.release_id, r.cover_image_id, la.created_at,
                   (SELECT COUNT(*) FROM match_candidate c WHERE c.local_album_id = la.id) AS "candidate_count!: i64"
            FROM local_album la LEFT JOIN release r ON r.id = la.release_id
-           WHERE ((?1 AND la.match_status = 'review') OR (?2 AND la.match_status = 'unmatched'))
+           WHERE la.file_count > 0 AND (?6 IS NULL OR la.id = ?6)
+             AND ((?1 AND la.match_status = 'review') OR (?2 AND la.match_status = 'unmatched')
+                  OR (?7 AND la.match_status = 'not_on_musicbrainz') OR (?8 AND la.match_status = 'matched'))
            ORDER BY CASE ?3 WHEN 'score' THEN -COALESCE(la.match_score, 0) ELSE 0 END,
                     CASE ?3 WHEN 'artist' THEN la.artist_name COLLATE NOCASE ELSE '' END,
                     CASE ?3 WHEN 'added' THEN -la.created_at ELSE 0 END,
@@ -271,7 +293,10 @@ pub async fn review_list(db: &Db, statuses: &[&str], sort: &str, limit: i64, off
         unmatched,
         sort,
         limit,
-        offset
+        offset,
+        only,
+        nomb,
+        matched
     )
     .fetch_all(&db.pool)
     .await?;

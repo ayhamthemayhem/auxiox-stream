@@ -3,8 +3,11 @@
 
 pub mod auth;
 pub mod dto;
+pub mod dto_meta;
 pub mod error;
+pub mod metadata;
 pub mod routes;
+pub mod secrets;
 pub mod state;
 pub mod util;
 pub mod web;
@@ -21,7 +24,7 @@ use utoipa::OpenApi;
 
 pub use state::{ApiConfig, AppState, BoxFuture, CookieSecure, ServerControl, UpdateStatus};
 
-use routes::{admin, auth as auth_routes, images, library, ws};
+use routes::{admin, auth as auth_routes, images, library, pages, review, search, sources, ws};
 
 #[derive(OpenApi)]
 #[openapi(
@@ -34,6 +37,12 @@ use routes::{admin, auth as auth_routes, images, library, ws};
         auth_routes::list_devices, auth_routes::rename_device, auth_routes::delete_device,
         library::stats, library::albums, library::album, library::release, library::artists, library::artist,
         library::tracks,
+        pages::artist_credits, pages::artist_credit_tracks, pages::artist_works, pages::label, pages::place, pages::work,
+        pages::set_override, pages::delete_override, pages::patch_credit, pages::set_preferred_edition,
+        review::list, review::get_progress, review::get, review::search, review::accept, review::not_on_musicbrainz,
+        review::rematch, review::bulk_accept, review::refresh_release,
+        search::search,
+        sources::get, sources::set_secret, sources::set_source, sources::run, sources::rematch_all, sources::refresh_all,
         images::image,
         admin::library_settings, admin::start_scan, admin::list_jobs, admin::cancel_job,
         admin::never_split, admin::add_never_split, admin::remove_never_split,
@@ -47,7 +56,8 @@ use routes::{admin, auth as auth_routes, images, library, ws};
         (name = "devices", description = "Signed-in devices"),
         (name = "library", description = "Browse the library"),
         (name = "images", description = "Artwork"),
-        (name = "admin", description = "Scans, settings and updates"),
+        (name = "review", description = "Review queue: matching decisions (§6.5)"),
+        (name = "admin", description = "Scans, settings, metadata sources and updates"),
         (name = "jobs", description = "Background jobs"),
         (name = "events", description = "WebSocket events"),
         (name = "meta", description = "Health"),
@@ -101,6 +111,31 @@ pub fn router(state: AppState) -> Router {
         .route("/library/artists", get(library::artists))
         .route("/library/artists/{id}", get(library::artist))
         .route("/library/tracks", get(library::tracks))
+        .route("/library/artists/{id}/credits", get(pages::artist_credits))
+        .route("/library/artists/{id}/credits/tracks", get(pages::artist_credit_tracks))
+        .route("/library/artists/{id}/works", get(pages::artist_works))
+        .route("/library/labels/{id}", get(pages::label))
+        .route("/library/places/{id}", get(pages::place))
+        .route("/library/works/{id}", get(pages::work))
+        .route("/library/overrides", axum::routing::put(pages::set_override).delete(pages::delete_override))
+        .route("/library/credits/{id}", axum::routing::patch(pages::patch_credit))
+        .route("/library/release-groups/{id}/preferred-edition", axum::routing::put(pages::set_preferred_edition))
+        .route("/library/releases/{id}/refresh", post(review::refresh_release))
+        .route("/search", get(search::search))
+        .route("/review", get(review::list))
+        .route("/review/progress", get(review::get_progress))
+        .route("/review/bulk-accept", post(review::bulk_accept))
+        .route("/review/{id}", get(review::get))
+        .route("/review/{id}/search", post(review::search))
+        .route("/review/{id}/accept", post(review::accept))
+        .route("/review/{id}/not-on-musicbrainz", post(review::not_on_musicbrainz))
+        .route("/review/{id}/rematch", post(review::rematch))
+        .route("/admin/metadata", get(sources::get))
+        .route("/admin/metadata/secrets/{name}", axum::routing::put(sources::set_secret))
+        .route("/admin/metadata/sources/{source}", axum::routing::put(sources::set_source))
+        .route("/admin/metadata/run", post(sources::run))
+        .route("/admin/metadata/rematch", post(sources::rematch_all))
+        .route("/admin/metadata/refresh", post(sources::refresh_all))
         .route("/images/{id}", get(images::image))
         .route("/admin/library", get(admin::library_settings))
         .route("/admin/scans", post(admin::start_scan))

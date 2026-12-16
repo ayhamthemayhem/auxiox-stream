@@ -4,6 +4,8 @@
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 
+pub use crate::dto_meta::*;
+
 // ---------------------------------------------------------------------------------------
 // Auth, users, devices
 // ---------------------------------------------------------------------------------------
@@ -154,7 +156,7 @@ pub struct CreditName {
 }
 
 /// An album (release group) in lists.
-#[derive(Debug, Serialize, ToSchema)]
+#[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct AlbumCard {
     pub id: String,
     pub title: String,
@@ -220,6 +222,12 @@ pub struct AlbumDetail {
     pub editions: Vec<Edition>,
     /// The edition "play the album" uses (ED-003).
     pub preferred_edition_id: Option<String>,
+    /// The user's own choice of edition, and the admin's choice for everyone (ED-003).
+    pub preferred_edition_choice: Option<String>,
+    pub preferred_edition_global: Option<String>,
+    pub disambiguation: Option<String>,
+    pub about: AlbumAbout,
+    pub overrides: Vec<OverrideInfo>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -300,6 +308,19 @@ pub struct ReleaseDetail {
     pub language: Option<String>,
     pub script: Option<String>,
     pub media: Vec<Medium>,
+    /// Liner notes (§6.7 section 4), in display order.
+    pub credits: Vec<CreditEntry>,
+    /// Cover gallery: front, back, booklet, medium (§6.7 header).
+    pub images: Vec<ImageInfo>,
+    pub discogs: Option<DiscogsExtras>,
+    pub links: Vec<ExternalLink>,
+    /// Local folders that play this release (admin "Fix match").
+    pub matches: Vec<LocalMatch>,
+    /// Local files that fit no track of the release.
+    pub extra_files: Vec<ExtraFile>,
+    pub overrides: Vec<OverrideInfo>,
+    /// When MusicBrainz was last read for this release.
+    pub fetched_at: Option<String>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -337,6 +358,8 @@ pub struct ArtistDetail {
     pub albums: Vec<AlbumCard>,
     /// Albums the artist appears on through track credits only.
     pub appears_on: Vec<AlbumCard>,
+    pub about: ArtistAbout,
+    pub overrides: Vec<OverrideInfo>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

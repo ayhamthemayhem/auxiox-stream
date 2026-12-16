@@ -72,6 +72,8 @@ pub struct Inner {
     pub login_by_ip: DefaultKeyedRateLimiter<IpAddr>,
     pub login_by_user: DefaultKeyedRateLimiter<String>,
     pub web: crate::web::WebAssets,
+    /// Matching, enrichment and the metadata sources (§6).
+    pub metadata: Arc<crate::metadata::MetadataState>,
 }
 
 #[derive(Clone)]
@@ -85,7 +87,13 @@ impl std::ops::Deref for AppState {
 }
 
 impl AppState {
-    pub fn new(db: Db, config: ApiConfig, events: broadcast::Sender<Event>, control: Arc<dyn ServerControl>) -> Self {
+    pub fn new(
+        db: Db,
+        config: ApiConfig,
+        events: broadcast::Sender<Event>,
+        control: Arc<dyn ServerControl>,
+        metadata: Arc<crate::metadata::MetadataState>,
+    ) -> Self {
         // AUTH-005: at most 10 attempts per minute per IP, 5 per username.
         let per_ip = Quota::per_minute(NonZeroU32::new(10).expect("non-zero"));
         let per_user = Quota::per_minute(NonZeroU32::new(5).expect("non-zero"));
@@ -97,6 +105,7 @@ impl AppState {
             login_by_ip: RateLimiter::keyed(per_ip),
             login_by_user: RateLimiter::keyed(per_user),
             web: crate::web::WebAssets::load(),
+            metadata,
         }))
     }
 }

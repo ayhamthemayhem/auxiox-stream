@@ -10,10 +10,15 @@ publish.workspace = true
 [dependencies]
 argon2.workspace = true
 auxiox-core.workspace = true
+auxiox-credits.workspace = true
 auxiox-db.workspace = true
+auxiox-enrich.workspace = true
+auxiox-match.workspace = true
+auxiox-metadata.workspace = true
 auxiox-scanner.workspace = true
 axum.workspace = true
 base64.workspace = true
+chacha20poly1305.workspace = true
 governor.workspace = true
 hex.workspace = true
 image.workspace = true

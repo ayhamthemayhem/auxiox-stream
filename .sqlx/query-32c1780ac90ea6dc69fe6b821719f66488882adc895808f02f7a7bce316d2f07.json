@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT id, entity_type, entity_id, kind, source, source_ref, hash, mime, updated_at FROM image WHERE id = ?1",
+  "query": "SELECT id, entity_type, entity_id, kind, source, source_ref, hash, mime, updated_at, source_url FROM image WHERE id = ?1",
   "describe": {
     "columns": [
       {
@@ -101,6 +101,17 @@
             "name": "updated_at"
           }
         }
+      },
+      {
+        "name": "source_url",
+        "ordinal": 9,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "image",
+            "name": "source_url"
+          }
+        }
       }
     ],
     "parameters": {
@@ -115,8 +126,9 @@
       false,
       true,
       true,
-      false
+      false,
+      true
     ]
   },
-  "hash": "edc74a8dc0123846725eacd7a2decb9a6b58866a2f2becee46a6d6e54c82eaf2"
+  "hash": "32c1780ac90ea6dc69fe6b821719f66488882adc895808f02f7a7bce316d2f07"
 }

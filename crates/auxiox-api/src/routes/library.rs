@@ -16,11 +16,9 @@ use crate::error::{ApiError, ApiResult};
 use crate::state::AppState;
 use crate::util::{clamp_limit, decode_cursor, encode_cursor, json_etag, ts};
 
-fn json_list(s: &str) -> Vec<String> {
-    serde_json::from_str(s).unwrap_or_default()
-}
+use super::pages::{self, Overrides, json_list};
 
-fn card(r: browse::ReleaseGroupItem) -> AlbumCard {
+pub(crate) fn card(r: browse::ReleaseGroupItem) -> AlbumCard {
     AlbumCard {
         id: r.id,
         title: r.title,
@@ -109,11 +107,12 @@ pub async fn albums(
     responses((status = 200, body = AlbumDetail), (status = 404, body = crate::error::Problem)))]
 pub async fn album(
     State(state): State<AppState>,
-    _a: Auth,
+    a: Auth,
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> ApiResult<Response> {
     let rg = browse::release_group(&state.db, &id).await?.ok_or_else(|| ApiError::not_found("album"))?;
+    pages::prioritise(&state, "release_group", &id).await;
     let artist_credit = match &rg.artist_credit_id {
         Some(c) => credit(browse::credit_names(&state.db, c).await?),
         None => vec![],
@@ -140,9 +139,13 @@ pub async fn album(
             mbid: e.mbid,
         })
         .collect();
-    // ED-003 (until user/admin choices exist in M2): the most complete in-library edition,
-    // then the highest quality, then the earliest.
-    let preferred = editions
+    // ED-003: the user's choice, the admin's choice, then the highest-quality complete
+    // edition, then the earliest.
+    let (choice, global) = auxiox_db::pages::preferred_edition(&state.db, &id, &a.user_id).await?;
+    let playable = |rid: &Option<String>| {
+        rid.as_ref().filter(|rid| editions.iter().any(|e| &e.id == *rid && e.in_library)).cloned()
+    };
+    let automatic = editions
         .iter()
         .filter(|e| e.in_library)
         .max_by(|a, b| {
@@ -153,20 +156,34 @@ pub async fn album(
                 .then(b.date.cmp(&a.date))
         })
         .map(|e| e.id.clone());
+    let preferred = playable(&choice).or_else(|| playable(&global)).or(automatic);
+    let ov = Overrides::load(&state, "release_group", std::slice::from_ref(&rg.id), &a.user_id).await?;
+    let mut title = rg.title;
+    ov.apply(&rg.id, "title", &mut title);
+    let mut first_release_date = rg.first_release_date;
+    ov.apply_opt(&rg.id, "first_release_date", &mut first_release_date);
+    let mut primary_type = rg.primary_type;
+    ov.apply_opt(&rg.id, "primary_type", &mut primary_type);
+    let about = pages::album_about(&state, &rg.id, artist_credit.first().map(|c| c.artist_id.as_str())).await?;
     let detail = AlbumDetail {
         genres: browse::genres(&state.db, "release_group", &rg.id).await?,
         id: rg.id,
-        title: rg.title,
+        title,
         artist_credit,
-        primary_type: rg.primary_type,
+        primary_type,
         secondary_types: json_list(&rg.secondary_types),
-        first_release_date: rg.first_release_date,
-        year: rg.year,
+        year: first_release_date.as_deref().and_then(|d| d.get(..4)?.parse().ok()).or(rg.year),
+        first_release_date,
         mbid: rg.mbid,
         cover_image_id: rg.cover_image_id,
         quality: rg.quality,
         editions,
         preferred_edition_id: preferred,
+        preferred_edition_choice: choice,
+        preferred_edition_global: global,
+        disambiguation: rg.disambiguation,
+        about,
+        overrides: ov.into_list(),
     };
     Ok(json_etag(&headers, &detail))
 }
@@ -193,7 +210,7 @@ fn quality_rank(q: Option<&str>) -> (u8, u32) {
     responses((status = 200, body = ReleaseDetail), (status = 404, body = crate::error::Problem)))]
 pub async fn release(
     State(state): State<AppState>,
-    _a: Auth,
+    a: Auth,
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> ApiResult<Response> {
@@ -260,6 +277,24 @@ pub async fn release(
         }
     }
 
+    // Overrides (DM-001) on the release and its tracks; track numbers for the credits.
+    let track_ids: Vec<String> = media.iter().flat_map(|m| m.tracks.iter().map(|t| t.id.clone())).collect();
+    let mut ov = Overrides::load(&state, "release", std::slice::from_ref(&r.id), &a.user_id).await?;
+    let track_ov = Overrides::load(&state, "track", &track_ids, &a.user_id).await?;
+    let multi_disc = media.len() > 1;
+    let mut track_numbers = HashMap::new();
+    for m in &mut media {
+        for t in &mut m.tracks {
+            track_ov.apply(&t.id, "title", &mut t.title);
+            track_ov.apply(&t.id, "number", &mut t.number);
+            let shown = if multi_disc { format!("{}-{}", m.position, t.number) } else { t.number.clone() };
+            track_numbers.insert(t.id.clone(), shown);
+        }
+    }
+    ov.extend(track_ov);
+    let credits = pages::release_credits(&state, &id, &track_numbers, a.is_admin()).await?;
+    let extra = auxiox_db::pages::release_extra(&state.db, &id).await?;
+
     let tags = browse::first_file_tags(&state.db, &id).await?.map(|t| auxiox_scanner::album::parse_tags(&t));
     let tag = |k: &str| tags.as_ref().and_then(|t| TagView(t).get(k).map(String::from));
     let labels = browse::release_labels(&state.db, &id)
@@ -267,11 +302,33 @@ pub async fn release(
         .into_iter()
         .map(|l| LabelRef { id: l.label_id, name: l.name, catalog_number: l.catalog_number })
         .collect();
+    let mut title = r.title;
+    ov.apply(&r.id, "title", &mut title);
+    let (mut disambiguation, mut status, mut date, mut country, mut barcode, mut packaging) =
+        (r.disambiguation, r.status, r.date, r.country, r.barcode, r.packaging);
+    for (field, value) in [
+        ("disambiguation", &mut disambiguation),
+        ("status", &mut status),
+        ("date", &mut date),
+        ("country", &mut country),
+        ("barcode", &mut barcode),
+        ("packaging", &mut packaging),
+    ] {
+        ov.apply_opt(&r.id, field, value);
+    }
     let detail = ReleaseDetail {
         genres: browse::genres(&state.db, "release_group", &r.release_group_id).await?,
         copyright: tag("COPYRIGHT"),
-        language: tag("LANGUAGE"),
-        script: tag("SCRIPT"),
+        language: extra.as_ref().and_then(|x| x.language.clone()).or_else(|| tag("LANGUAGE")),
+        script: extra.as_ref().and_then(|x| x.script.clone()).or_else(|| tag("SCRIPT")),
+        credits,
+        images: pages::images(&state, "release", &r.id).await?,
+        discogs: pages::discogs_extras(&state, &r.id).await?,
+        links: pages::links(&state, "release", &r.id).await?,
+        matches: pages::local_matches(&state, &r.id).await?,
+        extra_files: pages::extra_files(&state, &r.id).await?,
+        overrides: ov.into_list(),
+        fetched_at: extra.and_then(|x| x.fetched_at).map(ts),
         album: AlbumSummary {
             id: r.release_group_id.clone(),
             title: r.rg_title,
@@ -281,13 +338,13 @@ pub async fn release(
             year: r.rg_year,
         },
         id: r.id,
-        title: r.title,
-        disambiguation: r.disambiguation,
-        status: r.status,
-        date: r.date,
-        country: r.country,
-        barcode: r.barcode,
-        packaging: r.packaging,
+        title,
+        disambiguation,
+        status,
+        date,
+        country,
+        barcode,
+        packaging,
         artist_credit,
         mbid: r.mbid,
         discogs_release_id: r.discogs_release_id,
@@ -338,11 +395,12 @@ pub async fn artists(
     responses((status = 200, body = ArtistDetail), (status = 404, body = crate::error::Problem)))]
 pub async fn artist(
     State(state): State<AppState>,
-    _a: Auth,
+    auth: Auth,
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> ApiResult<Response> {
     let a = browse::artist(&state.db, &id).await?.ok_or_else(|| ApiError::not_found("artist"))?;
+    pages::prioritise(&state, "artist", &id).await;
     let mut albums = Vec::new();
     let mut appears_on = Vec::new();
     for (main, rg) in browse::artist_release_groups(&state.db, &id).await? {
@@ -354,15 +412,31 @@ pub async fn artist(
             appears_on.push(c);
         }
     }
+    let ov = Overrides::load(&state, "artist", std::slice::from_ref(&a.id), &auth.user_id).await?;
+    let (mut name, mut sort_name) = (a.name, a.sort_name);
+    ov.apply(&a.id, "name", &mut name);
+    ov.apply(&a.id, "sort_name", &mut sort_name);
+    let (mut disambiguation, mut country, mut begin_date, mut end_date) =
+        (a.disambiguation, a.country, a.begin_date, a.end_date);
+    for (field, value) in [
+        ("disambiguation", &mut disambiguation),
+        ("country", &mut country),
+        ("begin_date", &mut begin_date),
+        ("end_date", &mut end_date),
+    ] {
+        ov.apply_opt(&a.id, field, value);
+    }
     let detail = ArtistDetail {
+        about: pages::artist_about(&state, &a.id).await?,
+        overrides: ov.into_list(),
         id: a.id,
-        name: a.name,
-        sort_name: a.sort_name,
-        disambiguation: a.disambiguation,
+        name,
+        sort_name,
+        disambiguation,
         kind: a.r#type,
-        country: a.country,
-        begin_date: a.begin_date,
-        end_date: a.end_date,
+        country,
+        begin_date,
+        end_date,
         mbid: a.mbid,
         album_count: a.album_count,
         track_count: a.track_count,

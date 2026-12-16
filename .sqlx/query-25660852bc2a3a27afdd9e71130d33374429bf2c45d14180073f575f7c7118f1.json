@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT id, title, primary_type, secondary_types, first_release_date, year, artist_credit_id, mbid,\n                cover_image_id, quality, edition_count\n         FROM release_group WHERE id = ?1",
+  "query": "SELECT id, title, primary_type, secondary_types, first_release_date, year, artist_credit_id, mbid,\n                cover_image_id, quality, edition_count, disambiguation\n         FROM release_group WHERE id = ?1",
   "describe": {
     "columns": [
       {
@@ -123,6 +123,17 @@
             "name": "edition_count"
           }
         }
+      },
+      {
+        "name": "disambiguation",
+        "ordinal": 11,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "disambiguation"
+          }
+        }
       }
     ],
     "parameters": {
@@ -139,8 +150,9 @@
       true,
       true,
       true,
-      false
+      false,
+      true
     ]
   },
-  "hash": "6c88b87b06e8839693827a8193478d763f0b42fb8f47b6711a15d6057f09498a"
+  "hash": "25660852bc2a3a27afdd9e71130d33374429bf2c45d14180073f575f7c7118f1"
 }

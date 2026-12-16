@@ -26,7 +26,7 @@ pub struct JobProgress {
     pub total: Option<i64>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct LibraryChanged {
     pub added: usize,
     pub updated: usize,

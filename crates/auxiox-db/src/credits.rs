@@ -288,6 +288,7 @@ pub async fn person_credit_tracks(
     db: &Db,
     artist_id: &str,
     role: Option<&str>,
+    instrument: Option<&str>,
     year_from: Option<i64>,
     year_to: Option<i64>,
 ) -> Result<Vec<CreditedTrack>> {
@@ -304,6 +305,7 @@ pub async fn person_credit_tracks(
            JOIN track t ON t.medium_id = m.id
            WHERE c.artist_id = ?1 AND c.hidden = 0 AND (?2 IS NULL OR c.role = ?2)
              AND (?3 IS NULL OR rg.year >= ?3) AND (?4 IS NULL OR rg.year <= ?4)
+             AND (?5 IS NULL OR c.instrument = ?5)
              AND (c.scope_type = 'release' OR EXISTS (SELECT 1 FROM credit_track ct WHERE ct.credit_id = c.id AND ct.track_id = t.id))
              AND EXISTS (SELECT 1 FROM file_track_link l JOIN audio_file f ON f.id = l.audio_file_id
                          WHERE l.track_id = t.id AND f.deleted_at IS NULL)
@@ -311,7 +313,8 @@ pub async fn person_credit_tracks(
         artist_id,
         role,
         year_from,
-        year_to
+        year_to,
+        instrument
     )
     .fetch_all(&db.pool)
     .await?)

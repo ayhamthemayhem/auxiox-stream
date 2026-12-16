@@ -5,6 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use auxiox_metadata::{Settings, Source};
 use figment::Figment;
 use figment::providers::{Env, Format, Serialized, Toml};
 use serde::{Deserialize, Serialize};
@@ -70,16 +71,23 @@ impl Default for LibraryConfig {
     }
 }
 
-/// M2 settings, accepted now so config files written from the spec load unchanged.
+/// §3 `[metadata]`. Tokens and keys may also be set in the admin UI (CFG-002), which wins.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct MetadataConfig {
+    /// No outbound calls: tags and the HTTP cache only (CR-009).
     pub offline: bool,
     pub musicbrainz_base_url: String,
     pub discogs_token: String,
+    /// AcoustID application key; empty uses the key built into release binaries (ADR 0004).
     pub acoustid_api_key: String,
+    /// AcoustID user key of the person running the server (ADR 0004).
+    pub acoustid_user_key: String,
     pub lastfm_api_key: String,
     pub listenbrainz_enabled: bool,
+    /// Sources to switch off (SRC-001): musicbrainz, coverartarchive, discogs, acoustid,
+    /// wikipedia, wikidata, commons, lastfm, listenbrainz.
+    pub disabled_sources: Vec<String>,
     pub description_language: Vec<String>,
     pub auto_accept_threshold: f64,
     pub review_threshold: f64,
@@ -92,8 +100,10 @@ impl Default for MetadataConfig {
             musicbrainz_base_url: "https://musicbrainz.org/ws/2".into(),
             discogs_token: String::new(),
             acoustid_api_key: String::new(),
+            acoustid_user_key: String::new(),
             lastfm_api_key: String::new(),
             listenbrainz_enabled: true,
+            disabled_sources: vec![],
             description_language: vec!["en".into()],
             auto_accept_threshold: 0.90,
             review_threshold: 0.60,
@@ -218,7 +228,61 @@ impl Config {
         ] {
             parse_duration(value).map_err(|e| Box::new(figment::Error::from(format!("{key}: {e}"))))?;
         }
+        for name in &cfg.metadata.disabled_sources {
+            if source_named(name).is_none() {
+                let all: Vec<&str> = Source::ALL.iter().map(|s| s.as_str()).collect();
+                let msg = format!("metadata.disabled_sources: unknown source {name:?} (one of {})", all.join(", "));
+                return Err(Box::new(figment::Error::from(msg)));
+            }
+        }
+        let m = &cfg.metadata;
+        if !(0.0..=1.0).contains(&m.review_threshold)
+            || !(0.0..=1.0).contains(&m.auto_accept_threshold)
+            || m.review_threshold > m.auto_accept_threshold
+        {
+            let msg = "metadata: thresholds must be between 0 and 1, review_threshold <= auto_accept_threshold";
+            return Err(Box::new(figment::Error::from(msg.to_string())));
+        }
         Ok((cfg, file))
+    }
+
+    /// Settings of the metadata client (ARCH-005 User-Agent with the contact URL).
+    pub fn metadata_settings(&self) -> Settings {
+        let m = &self.metadata;
+        let secret = |v: &str| Some(v.trim().to_string()).filter(|v| !v.is_empty());
+        Settings {
+            user_agent: Settings::user_agent_for(&self.server.contact_url),
+            offline: m.offline,
+            musicbrainz_base_url: m.musicbrainz_base_url.clone(),
+            discogs_token: secret(&m.discogs_token),
+            acoustid_app_key: secret(&m.acoustid_api_key)
+                .or_else(|| option_env!("AUXIOX_ACOUSTID_APP_KEY").and_then(secret)),
+            acoustid_user_key: secret(&m.acoustid_user_key),
+            lastfm_api_key: secret(&m.lastfm_api_key),
+            listenbrainz_enabled: m.listenbrainz_enabled,
+            disabled_sources: m.disabled_sources.iter().filter_map(|n| source_named(n)).collect(),
+        }
+    }
+
+    /// Matching options (§6.4 thresholds, description languages).
+    pub fn enrich_options(&self) -> auxiox_enrich::Options {
+        let m = &self.metadata;
+        let mut languages: Vec<String> =
+            m.description_language.iter().map(|l| l.trim().to_lowercase()).filter(|l| !l.is_empty()).collect();
+        if languages.is_empty() {
+            languages.push("en".into());
+        }
+        auxiox_enrich::Options {
+            auto_accept: m.auto_accept_threshold,
+            review: m.review_threshold,
+            languages,
+            ..Default::default()
+        }
+    }
+
+    /// Where the metadata client caches responses (SRC-004).
+    pub fn http_cache_dir(&self) -> PathBuf {
+        self.cache_dir().join("http")
     }
 
     /// Validated by [`Config::load`].
@@ -238,6 +302,10 @@ impl Config {
     pub fn cache_dir(&self) -> PathBuf {
         self.server.data_dir.join("cache")
     }
+}
+
+fn source_named(name: &str) -> Option<Source> {
+    Source::ALL.iter().copied().find(|s| s.as_str().eq_ignore_ascii_case(name.trim()))
 }
 
 /// "24h", "30m", "1h30m", "90s", "7d", "2w"; "", "0" or "off" disables.

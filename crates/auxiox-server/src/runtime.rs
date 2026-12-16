@@ -30,6 +30,8 @@ pub struct Runtime {
 
 /// Longest a worker sleeps before looking at the queue again.
 const IDLE_POLL: Duration = Duration::from_secs(30);
+/// When a metadata source was unreachable, the next attempt.
+const METADATA_RETRY_MS: i64 = 15 * 60 * 1000;
 const ANALYSIS_BATCH: i64 = 64;
 
 impl Runtime {
@@ -39,6 +41,8 @@ impl Runtime {
         tokio::spawn(self.clone().lane_worker(lane::SCAN));
         // Analysis parallelises inside the job (SCAN-007).
         tokio::spawn(self.clone().lane_worker(lane::ANALYSIS));
+        // Matching and enrichment: paced by the sources' rate limits (SRC-002).
+        tokio::spawn(self.clone().lane_worker(lane::METADATA));
     }
 
     async fn lane_worker(self: Arc<Self>, lane: &'static str) {
@@ -130,6 +134,7 @@ impl Runtime {
         match job.kind.as_str() {
             jobs::SCAN => self.scan(job).await,
             jobs::ANALYZE => self.analyze(job).await,
+            jobs::METADATA => self.metadata(job).await,
             other => Err(format!("unknown job kind {other}")),
         }
     }
@@ -172,6 +177,36 @@ impl Runtime {
         }
         if files::count_pending_analysis(db).await.unwrap_or(0) > 0 {
             self.queue_analysis().await;
+        }
+        queue_metadata_if_pending(&self.state).await;
+        serde_json::to_string(&report).map(Some).map_err(|e| e.to_string())
+    }
+
+    /// Matches pending albums, then enriches artists, albums, labels and studios (§6.4).
+    /// Stops at shutdown; when a source is unreachable it stops and tries again later.
+    async fn metadata(self: &Arc<Self>, job: &JobRow) -> Result<Option<String>, String> {
+        let enricher = self.state.metadata.enricher.clone();
+        let reporter = ProgressReporter::start(self.clone(), job.clone());
+        let latest = reporter.latest.clone();
+        let progress = move |text: &str, done: i64, total: i64| {
+            if let Ok(mut l) = latest.lock() {
+                *l = Some((text.to_string(), done, total));
+            }
+        };
+        let shutdown = self.shutdown.clone();
+        let stop = move || *shutdown.borrow();
+        let report = auxiox_enrich::worker::run(&enricher, &stop, &progress).await;
+        reporter.stop().await;
+        let report = report.map_err(|e| e.to_string())?;
+        if report.changed() {
+            let _ = self.state.events.send(Event::LibraryChanged(LibraryChanged::default()));
+        }
+        let shutting_down = *self.shutdown.borrow();
+        if report.stopped.is_some() && !shutting_down && !enricher.md.settings().offline {
+            // A source is unreachable: the albums stay queued; try again later.
+            if let Err(e) = auxiox_api::metadata::queue_worker(&self.state.db, METADATA_RETRY_MS).await {
+                warn!(error = %e, "cannot queue the metadata retry");
+            }
         }
         serde_json::to_string(&report).map(Some).map_err(|e| e.to_string())
     }
@@ -330,6 +365,25 @@ fn panic_message(p: Box<dyn std::any::Any + Send>) -> String {
     }
 }
 
+/// Queues the metadata worker when albums wait for matching or entities for enrichment
+/// (not in offline mode: nothing could be fetched).
+async fn queue_metadata_if_pending(state: &AppState) {
+    if state.metadata.enricher.md.settings().offline {
+        return;
+    }
+    let db = &state.db;
+    let pending = auxiox_db::matching::progress(db).await.map(|p| p.pending).unwrap_or(0)
+        + auxiox_db::metadata::enrich_pending(db).await.unwrap_or(0);
+    if pending == 0 {
+        return;
+    }
+    match auxiox_api::metadata::queue_worker(db, 0).await {
+        Ok(true) => state.control.wake_jobs(),
+        Ok(false) => {}
+        Err(e) => warn!(error = %e, "cannot queue the metadata worker"),
+    }
+}
+
 /// Queues scans for folders the watcher reports.
 pub fn start_watcher(state: AppState, roots: Vec<PathBuf>) -> Option<auxiox_scanner::watch::LibraryWatcher> {
     let existing: Vec<PathBuf> = roots.iter().filter(|r| r.is_dir()).cloned().collect();
@@ -374,6 +428,7 @@ pub fn start_schedule(state: AppState, full_rescan: Option<Duration>, mut shutdo
         if let Err(e) = queue_scan(&state, &ScanPayload::default(), 0).await {
             warn!(error = ?e, "cannot queue startup scan");
         }
+        queue_metadata_if_pending(&state).await;
         let mut tick = tokio::time::interval(Duration::from_secs(600));
         tick.tick().await;
         loop {
@@ -390,6 +445,7 @@ pub fn start_schedule(state: AppState, full_rescan: Option<Duration>, mut shutdo
                     warn!(error = ?e, "cannot queue periodic rescan");
                 }
             }
+            queue_metadata_if_pending(&state).await;
             let _ = auxiox_db::jobs::prune(db, now - 7 * DAY_MS).await;
             let _ = auxiox_db::users::prune_expired_sessions(db, now).await;
         }

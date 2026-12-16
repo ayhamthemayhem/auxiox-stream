@@ -178,6 +178,8 @@ pub struct Settings {
     pub acoustid_user_key: Option<String>,
     pub lastfm_api_key: Option<String>,
     pub listenbrainz_enabled: bool,
+    /// Sources switched off by the admin (SRC-001).
+    pub disabled_sources: Vec<Source>,
 }
 
 impl fmt::Debug for Settings {
@@ -194,6 +196,7 @@ impl fmt::Debug for Settings {
             .field("acoustid_user_key", &secret(&self.acoustid_user_key))
             .field("lastfm_api_key", &secret(&self.lastfm_api_key))
             .field("listenbrainz_enabled", &self.listenbrainz_enabled)
+            .field("disabled_sources", &self.disabled_sources)
             .finish()
     }
 }
@@ -232,6 +235,9 @@ impl Settings {
 
     /// Why `source` is switched off by these settings, if it is (offline mode aside).
     pub fn disabled_reason(&self, source: Source) -> Option<String> {
+        if self.disabled_sources.contains(&source) {
+            return Some(format!("{} is switched off in the settings", source.as_str()));
+        }
         match source {
             Source::Discogs if self.discogs_token().is_none() => {
                 Some("set metadata.discogs_token to enable Discogs".into())
@@ -1124,6 +1130,13 @@ mod tests {
         for s in Source::ALL {
             assert_eq!(serde_json::to_value(s).unwrap(), serde_json::Value::from(s.as_str()));
         }
+    }
+
+    #[test]
+    fn switched_off_sources_are_disabled() {
+        let s = Settings { disabled_sources: vec![Source::Wikipedia], ..Settings::default() };
+        assert!(s.disabled_reason(Source::Wikipedia).is_some());
+        assert!(s.disabled_reason(Source::MusicBrainz).is_none());
     }
 
     #[test]

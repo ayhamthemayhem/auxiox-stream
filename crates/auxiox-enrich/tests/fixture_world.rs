@@ -172,18 +172,18 @@ async fn person_credits_list_tracks_to_play() {
         .unwrap();
     let rows = credits::person_credits(&s.db, &mae).await.unwrap();
     assert!(!rows.is_empty());
-    let all = credits::person_credit_tracks(&s.db, &mae, None, None, None).await.unwrap();
+    let all = credits::person_credit_tracks(&s.db, &mae, None, None, None, None).await.unwrap();
     assert!(all.iter().all(|t| t.audio_file_id.is_some()));
     let titles: Vec<&str> = all.iter().map(|t| t.title.as_str()).collect();
     assert_eq!(titles, ["Tidewater", "Salt in the Lamps", "Breakwater Hymn", "Cormorant"]);
-    let composer = credits::person_credit_tracks(&s.db, &mae, Some("composer"), None, None).await.unwrap();
+    let composer = credits::person_credit_tracks(&s.db, &mae, Some("composer"), None, None, None).await.unwrap();
     assert_eq!(composer.iter().map(|t| t.title.as_str()).collect::<Vec<_>>(), ["Cormorant"]);
 
     // Dax Rowan on Slow Orbit: bass only on A1 and A2 (Discogs range), both by MBID link
     // and by the ANV "D. Rowan".
     let dax: String =
         sqlx::query_scalar("SELECT id FROM artist WHERE name = 'Dax Rowan'").fetch_one(&s.db.pool).await.unwrap();
-    let bass = credits::person_credit_tracks(&s.db, &dax, Some("performer"), None, None).await.unwrap();
+    let bass = credits::person_credit_tracks(&s.db, &dax, Some("performer"), Some("bass"), None, None).await.unwrap();
     let titles: Vec<&str> = bass.iter().map(|t| t.title.as_str()).collect();
     assert_eq!(titles, ["Slow Orbit", "Apogee"]);
 }

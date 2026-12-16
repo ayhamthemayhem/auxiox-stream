@@ -27,6 +27,8 @@ anyhow = "1"
 argon2 = "0.6"
 axum = { version = "0.8", features = ["ws", "macros"] }
 base64 = "0.23"
+# CFG-002: secrets set in the admin UI are encrypted at rest.
+chacha20poly1305 = "0.11"
 clap = { version = "4", features = ["derive", "env"] }
 dirs = "7"
 ebur128 = "0.1"

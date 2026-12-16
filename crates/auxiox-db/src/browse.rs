@@ -155,13 +155,14 @@ pub struct ReleaseGroupRow {
     pub cover_image_id: Option<String>,
     pub quality: Option<String>,
     pub edition_count: i64,
+    pub disambiguation: Option<String>,
 }
 
 pub async fn release_group(db: &Db, id: &str) -> Result<Option<ReleaseGroupRow>> {
     Ok(sqlx::query_as!(
         ReleaseGroupRow,
         "SELECT id, title, primary_type, secondary_types, first_release_date, year, artist_credit_id, mbid,
-                cover_image_id, quality, edition_count
+                cover_image_id, quality, edition_count, disambiguation
          FROM release_group WHERE id = ?1",
         id
     )

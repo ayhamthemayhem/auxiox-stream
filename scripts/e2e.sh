@@ -10,7 +10,8 @@ WORK=$ROOT/target/e2e
 PORT=${AUXIOX_E2E_PORT:-18421}
 
 (cd web && npm run build >/dev/null)
-cargo build --release -p auxiox-server
+# Metadata comes from the in-process fixture world (no requests to MusicBrainz & co.).
+cargo build --release -p auxiox-server --features fixture-world
 cargo xtask fixtures --out "$WORK/library" >/dev/null
 
 rm -rf "$WORK/data"
@@ -24,9 +25,11 @@ paths = ["$WORK/library"]
 watch = false
 [update]
 enabled = false
+[metadata]
+discogs_token = "e2e"
 TOML
 
-"$ROOT/target/release/auxiox" --config "$WORK/auxiox.toml" >"$WORK/server.log" 2>&1 &
+AUXIOX_FIXTURE_WORLD=1 "$ROOT/target/release/auxiox" --config "$WORK/auxiox.toml" >"$WORK/server.log" 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' EXIT
 
@@ -34,9 +37,13 @@ for _ in $(seq 1 50); do
   curl -sf "http://127.0.0.1:$PORT/api/v1/health" >/dev/null && break
   sleep 0.2
 done
-# Wait for the startup scan to finish.
+# Wait for the startup scan, then for matching and enrichment.
 for _ in $(seq 1 150); do
   grep -q "scan finished" "$WORK/server.log" && break
+  sleep 0.2
+done
+for _ in $(seq 1 300); do
+  grep -q "metadata run finished" "$WORK/server.log" && break
   sleep 0.2
 done
 

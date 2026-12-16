@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT la.id, la.folder, la.title, la.artist_name, la.year, la.file_count, la.match_status, la.match_score,\n                  la.match_summary, la.match_error, la.release_id, r.cover_image_id, la.created_at,\n                  (SELECT COUNT(*) FROM match_candidate c WHERE c.local_album_id = la.id) AS \"candidate_count!: i64\"\n           FROM local_album la LEFT JOIN release r ON r.id = la.release_id\n           WHERE ((?1 AND la.match_status = 'review') OR (?2 AND la.match_status = 'unmatched'))\n           ORDER BY CASE ?3 WHEN 'score' THEN -COALESCE(la.match_score, 0) ELSE 0 END,\n                    CASE ?3 WHEN 'artist' THEN la.artist_name COLLATE NOCASE ELSE '' END,\n                    CASE ?3 WHEN 'added' THEN -la.created_at ELSE 0 END,\n                    la.id\n           LIMIT ?4 OFFSET ?5",
+  "query": "SELECT la.id, la.folder, la.title, la.artist_name, la.year, la.file_count, la.match_status, la.match_score,\n                  la.match_summary, la.match_error, la.release_id, r.cover_image_id, la.created_at,\n                  (SELECT COUNT(*) FROM match_candidate c WHERE c.local_album_id = la.id) AS \"candidate_count!: i64\"\n           FROM local_album la LEFT JOIN release r ON r.id = la.release_id\n           WHERE la.file_count > 0 AND (?6 IS NULL OR la.id = ?6)\n             AND ((?1 AND la.match_status = 'review') OR (?2 AND la.match_status = 'unmatched')\n                  OR (?7 AND la.match_status = 'not_on_musicbrainz') OR (?8 AND la.match_status = 'matched'))\n           ORDER BY CASE ?3 WHEN 'score' THEN -COALESCE(la.match_score, 0) ELSE 0 END,\n                    CASE ?3 WHEN 'artist' THEN la.artist_name COLLATE NOCASE ELSE '' END,\n                    CASE ?3 WHEN 'added' THEN -la.created_at ELSE 0 END,\n                    la.id\n           LIMIT ?4 OFFSET ?5",
   "describe": {
     "columns": [
       {
@@ -154,7 +154,7 @@
       }
     ],
     "parameters": {
-      "Right": 5
+      "Right": 8
     },
     "nullable": [
       false,
@@ -173,5 +173,5 @@
       false
     ]
   },
-  "hash": "495577693b96e28a25f1dc464ac70577c86d80b82dd88d6a865266f1a3093f7f"
+  "hash": "8920e83f4d82aa4239800bfee4798c85b80313b21c74b8d11f31cf0b2e6a6579"
 }
