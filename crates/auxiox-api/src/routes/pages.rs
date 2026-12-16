@@ -308,7 +308,8 @@ pub(crate) async fn album_about(state: &AppState, rg_id: &str, artist_id: Option
 pub(crate) async fn release_credits(
     state: &AppState,
     release_id: &str,
-    track_numbers: &HashMap<String, String>,
+    // Track ID → (place in the tracklist, number shown).
+    track_numbers: &HashMap<String, (usize, String)>,
     admin: bool,
 ) -> ApiResult<Vec<CreditEntry>> {
     let mut out = Vec::new();
@@ -316,8 +317,10 @@ pub(crate) async fn release_credits(
         if c.hidden && !admin {
             continue;
         }
-        let track_ids: Vec<String> =
+        let mut track_ids: Vec<String> =
             c.track_ids.as_deref().unwrap_or("").split(',').filter(|s| !s.is_empty()).map(String::from).collect();
+        // In tracklist order ("tracks 1, 2, 3"), whatever order the credit was stored in.
+        track_ids.sort_by_key(|t| track_numbers.get(t).map_or(usize::MAX, |n| n.0));
         let sources: Vec<serde_json::Value> = serde_json::from_str(&c.sources).unwrap_or_default();
         let mut kinds: Vec<String> =
             sources.iter().filter_map(|s| s["source"].as_str().map(String::from)).collect::<Vec<_>>();
@@ -327,7 +330,7 @@ pub(crate) async fn release_credits(
         out.push(CreditEntry {
             category_label: category_label(&c.category),
             role_label: role_label(&c.role),
-            track_numbers: track_ids.iter().filter_map(|t| track_numbers.get(t).cloned()).collect(),
+            track_numbers: track_ids.iter().filter_map(|t| track_numbers.get(t).map(|n| n.1.clone())).collect(),
             credited_as: c.credited_as.filter(|n| *n != name),
             id: c.id,
             category: c.category,

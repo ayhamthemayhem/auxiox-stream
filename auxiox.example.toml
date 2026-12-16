@@ -30,8 +30,30 @@ full_rescan_interval = "24h"
 # analysis_concurrency = 4
 
 [metadata]
-# Turns off every outbound metadata call (M2).
+# Album information and credits (§6). Every source can also be switched on and off, and every
+# key below set, on the admin page; values set there are stored encrypted and win over this file.
+# Offline mode: no outbound calls at all. Albums keep their tag data and tag credits (CR-009).
 offline = false
+# Sources to switch off: musicbrainz, coverartarchive, discogs, acoustid, wikipedia,
+# wikidata, commons, lastfm, listenbrainz.
+disabled_sources = []
+# musicbrainz_base_url = "https://musicbrainz.org/ws/2"
+# Discogs personal access token (discogs.com/settings/developers). Without one, Discogs is
+# not used: its search and credits need authentication.
+# discogs_token = ""
+# AcoustID: release builds carry an application key; set your own to use another one.
+# acoustid_api_key = ""
+# Your AcoustID user key (acoustid.org/api-key), only needed to submit fingerprints.
+# acoustid_user_key = ""
+# Last.fm API key (last.fm/api/account/create) for tags and listener counts.
+# lastfm_api_key = ""
+listenbrainz_enabled = true
+# Languages for Wikipedia descriptions, in order of preference.
+description_language = ["en"]
+# Matching: a candidate at or above auto_accept_threshold is accepted; between the two it
+# goes to the review queue; below review_threshold the album stays unmatched.
+auto_accept_threshold = 0.90
+review_threshold = 0.60
 
 [transcode]
 ffmpeg_path = "ffmpeg"

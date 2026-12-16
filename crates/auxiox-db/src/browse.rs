@@ -614,3 +614,16 @@ pub async fn file(db: &Db, id: &str) -> Result<Option<FileRow>> {
     .fetch_optional(&db.pool)
     .await?)
 }
+
+/// The album (release group) and edition a track belongs to: where a track search hit leads.
+pub async fn track_album(db: &Db, track_id: &str) -> Result<Option<(String, String)>> {
+    Ok(sqlx::query!(
+        r#"SELECT r.release_group_id AS "release_group_id!", r.id AS "release_id!"
+           FROM track t JOIN medium m ON m.id = t.medium_id JOIN release r ON r.id = m.release_id
+           WHERE t.id = ?1"#,
+        track_id
+    )
+    .fetch_optional(&db.pool)
+    .await?
+    .map(|r| (r.release_group_id, r.release_id)))
+}

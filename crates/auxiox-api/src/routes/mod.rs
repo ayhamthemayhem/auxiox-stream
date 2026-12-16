@@ -6,6 +6,7 @@ pub mod pages;
 pub mod review;
 pub mod search;
 pub mod sources;
+pub mod stream;
 pub mod ws;
 
 use axum::Json;

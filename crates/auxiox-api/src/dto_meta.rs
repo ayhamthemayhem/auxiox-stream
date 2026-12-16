@@ -644,6 +644,10 @@ pub struct SearchHit {
     pub subtitle: Option<String>,
     pub image_id: Option<String>,
     pub score: f64,
+    /// Tracks: the album (release group) to open.
+    pub album_id: Option<String>,
+    /// Tracks: the edition the track is on.
+    pub release_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -728,4 +732,10 @@ pub struct RematchAllBody {
 
 fn yes() -> bool {
     true
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+pub struct StreamQuery {
+    /// `original` (the default; transcoding profiles come with playback).
+    pub profile: Option<String>,
 }

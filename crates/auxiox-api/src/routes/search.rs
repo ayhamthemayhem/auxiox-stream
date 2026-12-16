@@ -1,7 +1,7 @@
 //! One search box over artists (with aliases), people from credits, albums, tracks, works,
 //! labels and studios (§6.10).
 
-use auxiox_db::search;
+use auxiox_db::{browse, search};
 use axum::Json;
 use axum::extract::{Query, State};
 
@@ -26,8 +26,19 @@ pub async fn search(
     // Groups in the order of their best hit (hits arrive best first).
     let mut groups: Vec<SearchGroup> = Vec::new();
     for h in hits {
-        let hit =
-            SearchHit { id: h.entity_id, name: h.name, subtitle: h.subtitle, image_id: h.image_id, score: h.score };
+        let (album_id, release_id) = match h.entity_type.as_str() {
+            "track" => browse::track_album(&state.db, &h.entity_id).await?.unzip(),
+            _ => (None, None),
+        };
+        let hit = SearchHit {
+            id: h.entity_id,
+            name: h.name,
+            subtitle: h.subtitle,
+            image_id: h.image_id,
+            score: h.score,
+            album_id,
+            release_id,
+        };
         match groups.iter_mut().find(|g| g.kind == h.entity_type) {
             Some(g) => g.hits.push(hit),
             None => groups.push(SearchGroup { kind: h.entity_type, hits: vec![hit] }),

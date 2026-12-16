@@ -17,6 +17,7 @@ auxiox-core = { path = "crates/auxiox-core" }
 auxiox-db = { path = "crates/auxiox-db" }
 auxiox-scanner = { path = "crates/auxiox-scanner" }
 auxiox-api = { path = "crates/auxiox-api" }
+auxiox-stream = { path = "crates/auxiox-stream" }
 auxiox-fixtures = { path = "crates/auxiox-fixtures" }
 auxiox-enrich = { path = "crates/auxiox-enrich" }
 auxiox-credits = { path = "crates/auxiox-credits" }
@@ -60,6 +61,7 @@ tempfile = "3"
 thiserror = "2"
 time = { version = "0.3", features = ["serde", "formatting", "parsing", "macros"] }
 tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["io"] }
 toml = { version = "1", default-features = false, features = ["std", "parse", "serde"] }
 tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.7", features = ["compression-full", "trace", "cors", "set-header", "catch-panic"] }

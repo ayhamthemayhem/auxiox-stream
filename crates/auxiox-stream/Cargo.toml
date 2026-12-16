@@ -1,0 +1,17 @@
+[package]
+name = "auxiox-stream"
+description = "Auxiox streaming: byte ranges and validators for original files (transcoding comes with playback)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

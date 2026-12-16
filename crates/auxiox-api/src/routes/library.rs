@@ -288,7 +288,7 @@ pub async fn release(
             track_ov.apply(&t.id, "title", &mut t.title);
             track_ov.apply(&t.id, "number", &mut t.number);
             let shown = if multi_disc { format!("{}-{}", m.position, t.number) } else { t.number.clone() };
-            track_numbers.insert(t.id.clone(), shown);
+            track_numbers.insert(t.id.clone(), (track_numbers.len(), shown));
         }
     }
     ov.extend(track_ov);

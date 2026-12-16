@@ -20,9 +20,16 @@ crates/
   auxiox-core       IDs, artist-credit splitting, quality labels, events, version
   auxiox-db         SQLite: migrations and every query (sqlx, compile-time checked)
   auxiox-scanner    discovery, tag reading, audio fingerprints, album grouping, watcher, analysis
+  auxiox-metadata   clients for MusicBrainz, Cover Art Archive, Discogs, AcoustID, Wikidata,
+                    Wikipedia, Commons, Last.fm, ListenBrainz: rate limits, retries, HTTP cache
+  auxiox-credits    role taxonomy, MusicBrainz/Discogs/tag credit parsing, the merge (CR-007/008)
+  auxiox-match      candidate scoring and file-to-track alignment
+  auxiox-enrich     the metadata pipeline: match, ingest, enrich, review decisions, worker
+  auxiox-stream     byte ranges and validators for /api/v1/stream (transcoding comes in M3)
   auxiox-api        axum routes under /api/v1, auth, OpenAPI document, embedded PWA
   auxiox-server     the `auxiox` binary: config, job runtime, self-updater, CLI
-  auxiox-fixtures   generated test audio (FLAC, WAV, MP3, Opus, DSF, DFF) and the fixture library
+  auxiox-fixtures   generated test audio (FLAC, WAV, MP3, Opus, DSF, DFF), the fixture library,
+                    and the fixture world: fake metadata sources that know the fixtures
 xtask/              fixtures, synthetic library, scan benchmark
 web/                SvelteKit PWA (Svelte 5), built to web/build and embedded in the binary
 scripts/            API client generation, sqlx metadata, e2e, updater test, release
@@ -74,7 +81,7 @@ These are the commands CI runs (`.github/workflows/ci.yml`):
 
 ```sh
 cargo fmt --all --check
-cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 cargo test --workspace --locked
 cargo deny check
 cargo about generate --locked --fail -m crates/auxiox-server/Cargo.toml about.hbs -o /dev/null
@@ -93,8 +100,9 @@ scripts/e2e.sh                                               # browser tests
 ### Browser tests
 
 `scripts/e2e.sh` builds the PWA and the release server and generates the fixture library. It
-then starts a server on port 18421 with an empty data folder, waits for the first scan, and
-runs Playwright in desktop Chrome and a Pixel 7 profile. The first time, run
+then starts a server on port 18421 with an empty data folder and the fixture world as its
+metadata sources (see below), waits for the first scan and the metadata run, and runs
+Playwright in desktop Chrome and a Pixel 7 profile. The first time, run
 `npx playwright install chromium` in `web/`. `SHOTS=/some/folder scripts/e2e.sh` also saves
 screenshots.
 
@@ -148,6 +156,29 @@ date. `cargo run -p auxiox-server -- openapi` prints the document.
 [fixtures/README.md](../fixtures/README.md)). The scanner's integration test
 (`crates/auxiox-scanner/tests/fixture_library.rs`) generates its own copy in a temporary
 folder. Spec §0 rule 5: every metadata bug that gets fixed also gets a fixture.
+
+## Metadata without the internet
+
+Tests never call MusicBrainz, Discogs or the other sources. `auxiox_fixtures::world` is an
+in-process fake of all of them that answers for the fixture library (rate-limit pacing is
+off), including the awkward cases: an untagged rip with two candidate editions, three
+editions of one album, a Discogs-only release, credits with track ranges and unknown roles.
+
+- `crates/auxiox-enrich/tests/fixture_world.rs` runs the whole pipeline over the fixture
+  library and compares each album with a golden file in `crates/auxiox-enrich/tests/golden/`.
+  After an intended change, `AUXIOX_UPDATE_GOLDEN=1 cargo test -p auxiox-enrich` rewrites
+  them; read the diff before committing it.
+- `crates/auxiox-api/tests/api.rs` does the same through the HTTP router: album and person
+  pages, play all, the review queue, overrides, and streaming with byte ranges.
+- To click through the UI with matched data, build the server with the fake sources and turn
+  them on:
+
+  ```sh
+  AUXIOX_FIXTURE_WORLD=1 cargo run -p auxiox-server --features fixture-world
+  ```
+
+  The feature is never part of a release build. Without the variable, a build that has it
+  still uses the real sources.
 
 ## Licences
 

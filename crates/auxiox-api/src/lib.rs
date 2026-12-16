@@ -19,12 +19,13 @@ use axum::response::Response;
 use axum::routing::{get, post};
 use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::compression::CompressionLayer;
+use tower_http::compression::predicate::{DefaultPredicate, NotForContentType, Predicate};
 use tower_http::trace::TraceLayer;
 use utoipa::OpenApi;
 
 pub use state::{ApiConfig, AppState, BoxFuture, CookieSecure, ServerControl, UpdateStatus};
 
-use routes::{admin, auth as auth_routes, images, library, pages, review, search, sources, ws};
+use routes::{admin, auth as auth_routes, images, library, pages, review, search, sources, stream, ws};
 
 #[derive(OpenApi)]
 #[openapi(
@@ -44,6 +45,7 @@ use routes::{admin, auth as auth_routes, images, library, pages, review, search,
         search::search,
         sources::get, sources::set_secret, sources::set_source, sources::run, sources::rematch_all, sources::refresh_all,
         images::image,
+        stream::stream,
         admin::library_settings, admin::start_scan, admin::list_jobs, admin::cancel_job,
         admin::never_split, admin::add_never_split, admin::remove_never_split,
         admin::update_status, admin::check_update, admin::install_update,
@@ -56,6 +58,7 @@ use routes::{admin, auth as auth_routes, images, library, pages, review, search,
         (name = "devices", description = "Signed-in devices"),
         (name = "library", description = "Browse the library"),
         (name = "images", description = "Artwork"),
+        (name = "stream", description = "Audio streams (§8.1)"),
         (name = "review", description = "Review queue: matching decisions (§6.5)"),
         (name = "admin", description = "Scans, settings, metadata sources and updates"),
         (name = "jobs", description = "Background jobs"),
@@ -137,6 +140,7 @@ pub fn router(state: AppState) -> Router {
         .route("/admin/metadata/rematch", post(sources::rematch_all))
         .route("/admin/metadata/refresh", post(sources::refresh_all))
         .route("/images/{id}", get(images::image))
+        .route("/stream/{id}", get(stream::stream))
         .route("/admin/library", get(admin::library_settings))
         .route("/admin/scans", post(admin::start_scan))
         .route(
@@ -156,7 +160,14 @@ pub fn router(state: AppState) -> Router {
         .route("/metrics", get(routes::metrics))
         .fallback(web::serve)
         .layer(middleware::from_fn_with_state(state.clone(), security_headers))
-        .layer(CompressionLayer::new())
+        // Audio is already compressed, and compressing it would break byte ranges.
+        .layer(
+            CompressionLayer::new().compress_when(
+                DefaultPredicate::new()
+                    .and(NotForContentType::const_new("audio/"))
+                    .and(NotForContentType::const_new("application/octet-stream")),
+            ),
+        )
         .layer(TraceLayer::new_for_http())
         .layer(CatchPanicLayer::new())
         .with_state(state)

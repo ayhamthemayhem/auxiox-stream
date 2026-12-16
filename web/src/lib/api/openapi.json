@@ -1836,6 +1836,66 @@
         }
       }
     },
+    "/api/v1/stream/{id}": {
+      "get": {
+        "tags": [
+          "stream"
+        ],
+        "operationId": "stream",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Audio file ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "profile",
+            "in": "query",
+            "description": "`original` (the default; transcoding profiles come with playback).",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The whole file",
+            "content": {
+              "audio/*": {}
+            }
+          },
+          "206": {
+            "description": "The requested byte range",
+            "content": {
+              "audio/*": {}
+            }
+          },
+          "304": {
+            "description": "Not modified (If-None-Match)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "Range not satisfiable"
+          }
+        }
+      }
+    },
     "/api/v1/users": {
       "get": {
         "tags": [
@@ -5214,6 +5274,13 @@
           "score"
         ],
         "properties": {
+          "album_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Tracks: the album (release group) to open."
+          },
           "id": {
             "type": "string"
           },
@@ -5225,6 +5292,13 @@
           },
           "name": {
             "type": "string"
+          },
+          "release_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Tracks: the edition the track is on."
           },
           "score": {
             "type": "number",
@@ -5822,6 +5896,10 @@
     {
       "name": "images",
       "description": "Artwork"
+    },
+    {
+      "name": "stream",
+      "description": "Audio streams (§8.1)"
     },
     {
       "name": "review",

@@ -176,9 +176,11 @@ dependencies = [
  "auxiox-credits",
  "auxiox-db",
  "auxiox-enrich",
+ "auxiox-fixtures",
  "auxiox-match",
  "auxiox-metadata",
  "auxiox-scanner",
+ "auxiox-stream",
  "axum",
  "base64 0.23.1",
  "chacha20poly1305",
@@ -195,6 +197,7 @@ dependencies = [
  "thiserror",
  "time",
  "tokio",
+ "tokio-util",
  "tower",
  "tower-http 0.7.1",
  "tracing",
@@ -351,6 +354,14 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "zip",
+]
+
+[[package]]
+name = "auxiox-stream"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+ "tokio",
 ]
 
 [[package]]

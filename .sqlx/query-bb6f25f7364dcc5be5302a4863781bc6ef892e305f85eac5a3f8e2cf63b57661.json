@@ -1,0 +1,38 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT r.release_group_id AS \"release_group_id!\", r.id AS \"release_id!\"\n           FROM track t JOIN medium m ON m.id = t.medium_id JOIN release r ON r.id = m.release_id\n           WHERE t.id = ?1",
+  "describe": {
+    "columns": [
+      {
+        "name": "release_group_id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "release_group_id"
+          }
+        }
+      },
+      {
+        "name": "release_id!",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "bb6f25f7364dcc5be5302a4863781bc6ef892e305f85eac5a3f8e2cf63b57661"
+}
