@@ -9,6 +9,7 @@ publish.workspace = true
 
 [dependencies]
 argon2.workspace = true
+auxiox-audio.workspace = true
 auxiox-core.workspace = true
 auxiox-credits.workspace = true
 auxiox-db.workspace = true
@@ -41,6 +42,7 @@ xxhash-rust.workspace = true
 
 [dev-dependencies]
 auxiox-fixtures.workspace = true
+sqlx.workspace = true
 tempfile.workspace = true
 
 [lints]

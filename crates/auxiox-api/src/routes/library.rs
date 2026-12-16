@@ -60,7 +60,7 @@ fn labels(packed: Option<&str>) -> Vec<LabelRef> {
 
 #[utoipa::path(get, path = "/api/v1/library/stats", tag = "library", responses((status = 200, body = LibraryStats)))]
 pub async fn stats(State(state): State<AppState>, _a: Auth) -> ApiResult<Json<LibraryStats>> {
-    let s = browse::stats(&state.db).await?;
+    let s = browse::stats(&state.db, auxiox_scanner::analysis::REVISION).await?;
     let last = auxiox_db::kv::get(&state.db, auxiox_db::kv::LAST_FULL_SCAN).await?;
     Ok(Json(LibraryStats {
         files: s.files,
@@ -269,6 +269,8 @@ pub async fn release(
                     duration_ms: row.duration_ms.unwrap_or(0),
                     size: row.size.unwrap_or(0),
                     quality: file_label(&q),
+                    tempo: TempoInfo::pick(row.bpm, row.tag_bpm),
+                    key: KeyInfo::pick(row.musical_key, row.tag_key),
                 });
             }
         }
@@ -443,12 +445,38 @@ pub async fn artist(
     Ok(json_etag(&headers, &detail))
 }
 
-#[utoipa::path(get, path = "/api/v1/library/tracks", tag = "library", params(PageQuery),
+/// Every track with a file, sortable and filterable by tempo and key (SCAN-009).
+#[utoipa::path(get, path = "/api/v1/library/tracks", tag = "library", params(TrackListQuery),
     responses((status = 200, body = TrackPage)))]
-pub async fn tracks(State(state): State<AppState>, _a: Auth, Query(q): Query<PageQuery>) -> ApiResult<Json<TrackPage>> {
+pub async fn tracks(
+    State(state): State<AppState>,
+    _a: Auth,
+    Query(q): Query<TrackListQuery>,
+) -> ApiResult<Json<TrackPage>> {
     let limit = clamp_limit(q.limit);
     let cursor = decode_cursor(q.cursor.as_deref())?;
-    let rows = browse::tracks(&state.db, cursor.as_ref().map(|(k, i)| (k.as_str(), i.as_str())), limit + 1).await?;
+    let sort = match q.sort.unwrap_or_default() {
+        TrackSort::Title => browse::TrackSort::Title,
+        TrackSort::Bpm => browse::TrackSort::Bpm,
+        TrackSort::Key => browse::TrackSort::Key,
+    };
+    let keys = match q.key.as_deref().map(str::trim).filter(|k| !k.is_empty()) {
+        None => vec![],
+        Some(k) => {
+            let key = auxiox_audio::Key::parse(k).ok_or_else(|| ApiError::bad_request(format!("unknown key {k:?}")))?;
+            let mut keys: Vec<i64> = if q.mix.unwrap_or(false) {
+                key.compatible().iter().map(|k| i64::from(k.code())).collect()
+            } else {
+                vec![i64::from(key.code())]
+            };
+            keys.dedup();
+            keys
+        }
+    };
+    let filter = browse::TrackFilter { bpm_min: q.bpm_min, bpm_max: q.bpm_max, keys };
+    let rows =
+        browse::tracks(&state.db, sort, &filter, cursor.as_ref().map(|(k, i)| (k.as_str(), i.as_str())), limit + 1)
+            .await?;
     let more = rows.len() as i64 > limit;
     let items: Vec<_> = rows.into_iter().take(limit as usize).collect();
     let next_cursor = if more { items.last().map(|r| encode_cursor(&r.sort_key, &r.id)) } else { None };
@@ -466,6 +494,7 @@ pub async fn tracks(State(state): State<AppState>, _a: Auth, Query(q): Query<Pag
                 length_ms: t.length_ms,
                 disc: t.disc,
                 position: t.position,
+                file: FileInfo::from(t.file),
             })
             .collect(),
         next_cursor,

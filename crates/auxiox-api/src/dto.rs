@@ -137,6 +137,37 @@ pub enum AlbumSort {
     Added,
 }
 
+#[derive(Debug, Clone, Copy, Deserialize, ToSchema, Default, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum TrackSort {
+    #[default]
+    Title,
+    /// Slowest first.
+    Bpm,
+    /// Round the Camelot wheel, then by tempo.
+    Key,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct TrackListQuery {
+    /// Cursor from a previous page's `next_cursor`.
+    pub cursor: Option<String>,
+    /// Page size, 1–500 (default 100).
+    pub limit: Option<i64>,
+    /// `title` (default), `bpm` or `key`.
+    pub sort: Option<TrackSort>,
+    /// Only tracks at least this fast.
+    pub bpm_min: Option<f64>,
+    /// Only tracks at most this fast.
+    pub bpm_max: Option<f64>,
+    /// Only tracks in this key: Camelot ("8A"), Open Key ("1m") or a name ("Am").
+    pub key: Option<String>,
+    /// With `key`: also the keys that mix with it (relative key, one step either way on
+    /// the Camelot wheel).
+    pub mix: Option<bool>,
+}
+
 #[derive(Debug, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 pub struct AlbumListQuery {
@@ -244,6 +275,70 @@ pub struct FileInfo {
     pub duration_ms: i64,
     pub size: i64,
     pub quality: String,
+    /// Tempo and key are the recording's (SCAN-009): when this file has none, they come
+    /// from another copy of the same track. A tagged value on any copy wins.
+    pub tempo: Option<TempoInfo>,
+    pub key: Option<KeyInfo>,
+}
+
+/// Where a tempo or key comes from (SCAN-009): a tagger's value wins over detection.
+#[derive(Debug, Clone, Copy, Serialize, ToSchema, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum MeasureSource {
+    Tags,
+    Analysis,
+}
+
+/// A file's tempo.
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct TempoInfo {
+    pub bpm: f64,
+    pub source: MeasureSource,
+}
+
+/// A file's musical key, in the notations DJs and musicians use.
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct KeyInfo {
+    /// 0–11 are C…B major, 12–23 C…B minor.
+    pub code: i64,
+    /// Camelot wheel code: "8A" is A minor, "8B" C major.
+    pub camelot: String,
+    /// Open Key code: "1m" is A minor.
+    pub open_key: String,
+    /// "A minor".
+    pub name: String,
+    /// "Am".
+    pub short_name: String,
+    pub source: MeasureSource,
+}
+
+impl TempoInfo {
+    pub fn pick(detected: Option<f64>, tagged: Option<f64>) -> Option<TempoInfo> {
+        match (tagged, detected) {
+            (Some(bpm), _) => Some(TempoInfo { bpm, source: MeasureSource::Tags }),
+            (None, Some(bpm)) => Some(TempoInfo { bpm, source: MeasureSource::Analysis }),
+            (None, None) => None,
+        }
+    }
+}
+
+impl KeyInfo {
+    pub fn pick(detected: Option<i64>, tagged: Option<i64>) -> Option<KeyInfo> {
+        let (code, source) = match (tagged, detected) {
+            (Some(c), _) => (c, MeasureSource::Tags),
+            (None, Some(c)) => (c, MeasureSource::Analysis),
+            (None, None) => return None,
+        };
+        let key = auxiox_audio::Key::from_code(code)?;
+        Some(KeyInfo {
+            code,
+            camelot: key.camelot(),
+            open_key: key.open_key(),
+            name: key.name(),
+            short_name: key.short_name(),
+            source,
+        })
+    }
 }
 
 impl From<auxiox_db::browse::FileTech> for FileInfo {
@@ -267,6 +362,8 @@ impl From<auxiox_db::browse::FileTech> for FileInfo {
             duration_ms: f.duration_ms,
             size: f.size,
             quality: auxiox_core::quality::file_label(&q),
+            tempo: TempoInfo::pick(f.bpm, f.tag_bpm),
+            key: KeyInfo::pick(f.musical_key, f.tag_key),
         }
     }
 }
@@ -399,6 +496,8 @@ pub struct TrackItem {
     pub length_ms: Option<i64>,
     pub disc: i64,
     pub position: i64,
+    /// The track's best file: what plays, with its format, tempo and key.
+    pub file: FileInfo,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

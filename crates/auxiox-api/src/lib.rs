@@ -51,7 +51,7 @@ use routes::{admin, auth as auth_routes, images, library, pages, review, search,
         admin::update_status, admin::check_update, admin::install_update,
         ws::ws,
     ),
-    components(schemas(error::Problem, dto::AlbumSort)),
+    components(schemas(error::Problem, dto::AlbumSort, dto::TrackSort)),
     tags(
         (name = "auth", description = "Setup, login and sessions (§7)"),
         (name = "users", description = "User management (admin)"),

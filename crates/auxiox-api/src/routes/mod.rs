@@ -33,7 +33,7 @@ pub async fn metrics(State(state): State<AppState>) -> Response {
     let mut out = String::new();
     out.push_str("# TYPE auxiox_build_info gauge\n");
     out.push_str(&format!("auxiox_build_info{{version=\"{}\"}} 1\n", auxiox_core::VERSION));
-    if let Ok(s) = auxiox_db::browse::stats(&state.db).await {
+    if let Ok(s) = auxiox_db::browse::stats(&state.db, auxiox_scanner::analysis::REVISION).await {
         for (name, v) in [
             ("files", s.files),
             ("tracks", s.tracks),

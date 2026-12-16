@@ -1,7 +1,8 @@
 <script lang="ts">
 	// The player bar along the bottom of every page: what is playing, the transport, and
-	// the file's real format. The spot ink marks only the play button and the progress.
-	import { duration, formatLine } from '#lib/format.js';
+	// the file's real format, key and tempo. The spot ink marks only the play button and
+	// the progress.
+	import { duration, formatLine, keyTitle, mixLine } from '#lib/format.js';
 	import { player } from '#lib/stores/player.svelte.js';
 	import Cover from './Cover.svelte';
 	import Icon from './Icon.svelte';
@@ -15,6 +16,7 @@
 	const total = $derived(Math.max(player.duration, player.position));
 	const pct = $derived(total > 0 ? (player.position / total) * 100 : 0);
 	const fmt = $derived(formatLine(player.current?.file));
+	const mix = $derived(mixLine(player.current?.file));
 	const loud = $derived(player.muted ? 0 : player.volume);
 </script>
 
@@ -91,6 +93,7 @@
 		</div>
 
 		<div class="side">
+			{#if mix}<span class="mix" title={keyTitle(player.current?.file)}>{mix}</span>{/if}
 			{#if fmt}<span class="fmt" title="The file being played">{fmt}</span>{/if}
 			<div class="volume">
 				<button
@@ -329,6 +332,12 @@
 		gap: 0.75rem;
 		min-width: 0;
 	}
+	.mix {
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: var(--fg-muted);
+		white-space: nowrap;
+	}
 	.fmt {
 		padding: 0.2rem 0.5rem;
 		font-size: 0.75rem;
@@ -347,7 +356,8 @@
 	}
 
 	@media (max-width: 1100px) {
-		.fmt {
+		.fmt,
+		.mix {
 			display: none;
 		}
 		.fmt-line {

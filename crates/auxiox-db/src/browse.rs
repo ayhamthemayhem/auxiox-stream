@@ -320,6 +320,10 @@ pub struct TrackFileRow {
     pub dsd_rate: Option<i64>,
     pub duration_ms: Option<i64>,
     pub size: Option<i64>,
+    pub bpm: Option<f64>,
+    pub tag_bpm: Option<f64>,
+    pub musical_key: Option<i64>,
+    pub tag_key: Option<i64>,
 }
 
 pub async fn release_tracks(db: &Db, release_id: &str) -> Result<Vec<TrackFileRow>> {
@@ -329,12 +333,22 @@ pub async fn release_tracks(db: &Db, release_id: &str) -> Result<Vec<TrackFileRo
                   t.title AS "title!", t.artist_credit_id, ac.name AS "artist_credit?", t.length_ms, t.recording_id,
                   f.id AS "file_id?", f.container AS "container?", f.codec, f.sample_rate, f.bit_depth, f.channels,
                   f.bitrate, f.is_lossless AS "is_lossless?: bool", f.is_dsd AS "is_dsd?: bool", f.dsd_rate,
-                  f.duration_ms AS "duration_ms?", f.size AS "size?"
+                  f.duration_ms AS "duration_ms?", f.size AS "size?", COALESCE(f.bpm, mix.bpm) AS "bpm?: f64",
+                  COALESCE(f.tag_bpm, mix.tag_bpm) AS "tag_bpm?: f64",
+                  COALESCE(f.musical_key, mix.musical_key) AS "musical_key?: i64",
+                  COALESCE(f.tag_key, mix.tag_key) AS "tag_key?: i64"
            FROM medium m
            JOIN track t ON t.medium_id = m.id
            LEFT JOIN artist_credit ac ON ac.id = t.artist_credit_id
            LEFT JOIN file_track_link l ON l.track_id = t.id
            LEFT JOIN audio_file f ON f.id = l.audio_file_id AND f.deleted_at IS NULL
+           LEFT JOIN (
+               SELECT l2.track_id, max(x.bpm) AS bpm, max(x.tag_bpm) AS tag_bpm, max(x.musical_key) AS musical_key,
+                      max(x.tag_key) AS tag_key
+               FROM medium m2 JOIN track t2 ON t2.medium_id = m2.id
+               JOIN file_track_link l2 ON l2.track_id = t2.id JOIN audio_file x ON x.id = l2.audio_file_id
+               WHERE m2.release_id = ?1 AND x.deleted_at IS NULL
+               GROUP BY l2.track_id) mix ON mix.track_id = t.id
            WHERE m.release_id = ?1
            ORDER BY m.position, t.position, t.id, f.is_lossless DESC, f.bit_depth DESC"#,
         release_id
@@ -533,33 +547,142 @@ pub struct TrackItem {
     pub length_ms: Option<i64>,
     pub disc: i64,
     pub position: i64,
+    /// The track's best file (lossless and highest rate first). Its tempo and key are the
+    /// track's: a copy that lacks them takes them from another copy of the recording.
+    pub file: FileTech,
     pub sort_key: String,
 }
 
-pub async fn tracks(db: &Db, after: Option<(&str, &str)>, limit: i64) -> Result<Vec<TrackItem>> {
+/// Order of the track list.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum TrackSort {
+    #[default]
+    Title,
+    /// Slowest first; tracks without a tempo last.
+    Bpm,
+    /// Round the Camelot wheel (1A, 1B, 2A, …), then by tempo; tracks without a key last.
+    Key,
+}
+
+/// Narrows the track list by tempo and key (SCAN-009). Tempo and key are the recording's:
+/// a file without them takes them from another copy of the same track, and a tagged value
+/// on any copy wins over detection.
+#[derive(Debug, Clone, Default)]
+pub struct TrackFilter {
+    pub bpm_min: Option<f64>,
+    pub bpm_max: Option<f64>,
+    /// Key codes (`auxiox_audio::Key::code`); empty means any key.
+    pub keys: Vec<i64>,
+}
+
+pub async fn tracks(
+    db: &Db,
+    sort: TrackSort,
+    filter: &TrackFilter,
+    after: Option<(&str, &str)>,
+    limit: i64,
+) -> Result<Vec<TrackItem>> {
     let (k, id) = after.unwrap_or(("", ""));
     let has_cursor = after.is_some();
-    Ok(sqlx::query_as!(
-        TrackItem,
-        r#"SELECT t.id AS "id!", t.title AS "title!", ac.name AS "artist_credit?", r.id AS "release_id!",
-                  r.title AS "release_title!", r.release_group_id AS "release_group_id!", r.cover_image_id,
-                  t.length_ms, m.position AS "disc!", t.position AS "position!", lower(t.title) AS "sort_key!: String"
-           FROM track t
-           JOIN medium m ON m.id = t.medium_id
-           JOIN release r ON r.id = m.release_id
-           LEFT JOIN artist_credit ac ON ac.id = t.artist_credit_id
-           WHERE r.in_library = 1
-             AND EXISTS (SELECT 1 FROM file_track_link l JOIN audio_file f ON f.id = l.audio_file_id
-                         WHERE l.track_id = t.id AND f.deleted_at IS NULL)
-             AND (NOT ?1 OR (lower(t.title), t.id) > (?2, ?3))
-           ORDER BY lower(t.title), t.id LIMIT ?4"#,
+    let sort = sort as i64;
+    let keys = (!filter.keys.is_empty()).then(|| serde_json::to_string(&filter.keys).unwrap_or_default());
+    let rows = sqlx::query!(
+        r#"WITH mix AS (
+             SELECT l.track_id, max(x.bpm) AS bpm, max(x.tag_bpm) AS tag_bpm, max(x.musical_key) AS musical_key,
+                    max(x.tag_key) AS tag_key
+             FROM file_track_link l JOIN audio_file x ON x.id = l.audio_file_id
+             WHERE x.deleted_at IS NULL
+             GROUP BY l.track_id
+           ), q AS (
+             SELECT t.id, t.title, ac.name AS artist_credit, r.id AS release_id, r.title AS release_title,
+                    r.release_group_id, r.cover_image_id, t.length_ms, m.position AS disc, t.position,
+                    f.id AS file_id, f.container, f.codec, f.sample_rate, f.bit_depth, f.channels, f.bitrate,
+                    f.is_lossless, f.is_dsd, f.dsd_rate, f.duration_ms, f.size, COALESCE(f.bpm, mix.bpm) AS bpm,
+                    COALESCE(f.tag_bpm, mix.tag_bpm) AS tag_bpm, COALESCE(f.musical_key, mix.musical_key) AS musical_key,
+                    COALESCE(f.tag_key, mix.tag_key) AS tag_key,
+                    COALESCE(f.tag_bpm, mix.tag_bpm, f.bpm, mix.bpm) AS eff_bpm,
+                    COALESCE(f.tag_key, mix.tag_key, f.musical_key, mix.musical_key) AS eff_key
+             FROM track t
+             JOIN medium m ON m.id = t.medium_id
+             JOIN release r ON r.id = m.release_id
+             LEFT JOIN artist_credit ac ON ac.id = t.artist_credit_id
+             JOIN audio_file f ON f.id = (
+                 SELECT l.audio_file_id FROM file_track_link l JOIN audio_file x ON x.id = l.audio_file_id
+                 WHERE l.track_id = t.id AND x.deleted_at IS NULL
+                 ORDER BY x.is_lossless DESC, x.sample_rate DESC, x.id LIMIT 1)
+             LEFT JOIN mix ON mix.track_id = t.id
+             WHERE r.in_library = 1
+           ), s AS (
+             SELECT q.*,
+                    CASE ?1
+                      WHEN 1 THEN printf('%09.3f', COALESCE(eff_bpm, 99999.0))
+                      WHEN 2 THEN CASE WHEN eff_key IS NULL THEN 'zz' ELSE printf('%02d%s',
+                                    (7 * ((eff_key % 12 + (eff_key >= 12) * 3) % 12) + 7) % 12 + 1,
+                                    CASE WHEN eff_key >= 12 THEN 'A' ELSE 'B' END) END
+                                  || printf('%09.3f', COALESCE(eff_bpm, 99999.0))
+                      ELSE lower(title)
+                    END AS sort_key
+             FROM q
+             WHERE (?2 IS NULL OR eff_bpm >= ?2) AND (?3 IS NULL OR eff_bpm <= ?3)
+               AND (?4 IS NULL OR eff_key IN (SELECT value FROM json_each(?4)))
+           )
+           SELECT id AS "id!", title AS "title!", artist_credit AS "artist_credit?", release_id AS "release_id!",
+                  release_title AS "release_title!", release_group_id AS "release_group_id!",
+                  cover_image_id AS "cover_image_id?", length_ms AS "length_ms?: i64", disc AS "disc!: i64",
+                  position AS "position!: i64", file_id AS "file_id!", container AS "container!",
+                  codec AS "codec?", sample_rate AS "sample_rate?: i64", bit_depth AS "bit_depth?: i64",
+                  channels AS "channels?: i64", bitrate AS "bitrate?: i64", is_lossless AS "is_lossless!: bool",
+                  is_dsd AS "is_dsd!: bool", dsd_rate AS "dsd_rate?: i64", duration_ms AS "duration_ms!: i64",
+                  size AS "size!: i64", bpm AS "bpm?: f64", tag_bpm AS "tag_bpm?: f64",
+                  musical_key AS "musical_key?: i64", tag_key AS "tag_key?: i64", sort_key AS "sort_key!: String"
+           FROM s
+           WHERE (NOT ?5 OR (sort_key, id) > (?6, ?7))
+           ORDER BY sort_key, id LIMIT ?8"#,
+        sort,
+        filter.bpm_min,
+        filter.bpm_max,
+        keys,
         has_cursor,
         k,
         id,
         limit
     )
     .fetch_all(&db.pool)
-    .await?)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|r| TrackItem {
+            file: FileTech {
+                id: r.file_id,
+                container: r.container,
+                codec: r.codec,
+                sample_rate: r.sample_rate,
+                bit_depth: r.bit_depth,
+                channels: r.channels,
+                bitrate: r.bitrate,
+                is_lossless: r.is_lossless,
+                is_dsd: r.is_dsd,
+                dsd_rate: r.dsd_rate,
+                duration_ms: r.duration_ms,
+                size: r.size,
+                bpm: r.bpm,
+                tag_bpm: r.tag_bpm,
+                musical_key: r.musical_key,
+                tag_key: r.tag_key,
+            },
+            id: r.id,
+            title: r.title,
+            artist_credit: r.artist_credit,
+            release_id: r.release_id,
+            release_title: r.release_title,
+            release_group_id: r.release_group_id,
+            cover_image_id: r.cover_image_id,
+            length_ms: r.length_ms,
+            disc: r.disc,
+            position: r.position,
+            sort_key: r.sort_key,
+        })
+        .collect())
 }
 
 // -----------------------------------------------------------------------------------------
@@ -578,7 +701,9 @@ pub struct Stats {
     pub local_albums: i64,
 }
 
-pub async fn stats(db: &Db) -> Result<Stats> {
+/// Library totals. `analysis_revision` is the scanner's current analysis revision: files
+/// analysed by an older one count as pending.
+pub async fn stats(db: &Db, analysis_revision: i64) -> Result<Stats> {
     Ok(sqlx::query_as!(
         Stats,
         r#"SELECT
@@ -589,8 +714,9 @@ pub async fn stats(db: &Db) -> Result<Stats> {
              (SELECT COUNT(*) FROM artist WHERE in_library = 1) AS "artists!: i64",
              (SELECT COALESCE(SUM(duration_ms), 0) FROM audio_file WHERE deleted_at IS NULL) AS "total_duration_ms!: i64",
              (SELECT COALESCE(SUM(size), 0) FROM audio_file WHERE deleted_at IS NULL) AS "total_size!: i64",
-             (SELECT COUNT(*) FROM audio_file WHERE deleted_at IS NULL AND analyzed_at IS NULL) AS "pending_analysis!: i64",
-             (SELECT COUNT(*) FROM local_album) AS "local_albums!: i64""#
+             (SELECT COUNT(*) FROM audio_file WHERE deleted_at IS NULL AND analysis_revision < ?1) AS "pending_analysis!: i64",
+             (SELECT COUNT(*) FROM local_album) AS "local_albums!: i64""#,
+        analysis_revision
     )
     .fetch_one(&db.pool)
     .await?)
@@ -632,14 +758,27 @@ pub struct FileTech {
     pub dsd_rate: Option<i64>,
     pub duration_ms: i64,
     pub size: i64,
+    pub bpm: Option<f64>,
+    pub tag_bpm: Option<f64>,
+    pub musical_key: Option<i64>,
+    pub tag_key: Option<i64>,
 }
 
 pub async fn file_tech(db: &Db, id: &str) -> Result<Option<FileTech>> {
     Ok(sqlx::query_as!(
         FileTech,
-        r#"SELECT id, container, codec, sample_rate, bit_depth, channels, bitrate,
-                  is_lossless AS "is_lossless: bool", is_dsd AS "is_dsd: bool", dsd_rate, duration_ms, size
-           FROM audio_file WHERE id = ?1 AND deleted_at IS NULL"#,
+        r#"SELECT f.id, f.container, f.codec, f.sample_rate, f.bit_depth, f.channels, f.bitrate,
+                  f.is_lossless AS "is_lossless: bool", f.is_dsd AS "is_dsd: bool", f.dsd_rate, f.duration_ms, f.size,
+                  COALESCE(f.bpm, mix.bpm) AS "bpm?: f64", COALESCE(f.tag_bpm, mix.tag_bpm) AS "tag_bpm?: f64",
+                  COALESCE(f.musical_key, mix.musical_key) AS "musical_key?: i64",
+                  COALESCE(f.tag_key, mix.tag_key) AS "tag_key?: i64"
+           FROM audio_file f, (
+               SELECT max(x.bpm) AS bpm, max(x.tag_bpm) AS tag_bpm, max(x.musical_key) AS musical_key,
+                      max(x.tag_key) AS tag_key
+               FROM file_track_link a JOIN file_track_link b ON b.track_id = a.track_id
+               JOIN audio_file x ON x.id = b.audio_file_id
+               WHERE a.audio_file_id = ?1 AND x.deleted_at IS NULL) mix
+           WHERE f.id = ?1 AND f.deleted_at IS NULL"#,
         id
     )
     .fetch_optional(&db.pool)

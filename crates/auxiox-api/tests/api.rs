@@ -40,6 +40,7 @@ struct Api {
     root: PathBuf,
     app: Router,
     token: String,
+    db: Db,
 }
 
 struct Reply {
@@ -90,10 +91,10 @@ impl Api {
             config_path: None,
         };
         let (events, _) = tokio::sync::broadcast::channel(64);
-        let state = AppState::new(db, config, events, Arc::new(NoControl), metadata);
+        let state = AppState::new(db.clone(), config, events, Arc::new(NoControl), metadata);
         let app = auxiox_api::router(state);
 
-        let mut api = Api { _tmp: tmp, root, app, token: String::new() };
+        let mut api = Api { _tmp: tmp, root, app, token: String::new(), db };
         let account = json!({ "username": "admin", "password": "correct horse battery", "display_name": "Admin" });
         assert_eq!(api.send(Method::POST, "/api/v1/auth/setup", Some(account), &[]).await.status, StatusCode::OK);
         let login = json!({ "username": "admin", "password": "correct horse battery", "issue_token": true });
@@ -315,6 +316,135 @@ async fn person_credits_play_all() {
 }
 
 #[tokio::test]
+async fn tracks_take_tempo_and_key_from_any_copy() {
+    let api = Api::new().await;
+    // The untagged copy of Tidewater (fixture 2) joins fixture 1's track, as accepting its
+    // review does, and is the better file: the track keeps the tagger's tempo and key.
+    let id = |sql: &'static str| {
+        let pool = api.db.pool.clone();
+        async move { sqlx::query_scalar::<_, String>(sql).fetch_one(&pool).await.unwrap() }
+    };
+    let copy = id("SELECT id FROM audio_file WHERE path LIKE '%02 Untagged%Tidewater%'").await;
+    let track = id("SELECT l.track_id FROM file_track_link l JOIN audio_file f ON f.id = l.audio_file_id
+                    WHERE f.path LIKE '%01 Picard tagged%Tidewater%'")
+    .await;
+    sqlx::query("UPDATE file_track_link SET track_id = ?1 WHERE audio_file_id = ?2")
+        .bind(&track)
+        .bind(&copy)
+        .execute(&api.db.pool)
+        .await
+        .unwrap();
+    sqlx::query("UPDATE audio_file SET sample_rate = 96000 WHERE id = ?1")
+        .bind(&copy)
+        .execute(&api.db.pool)
+        .await
+        .unwrap();
+
+    let in_8a = api.get("/api/v1/library/tracks?key=8A").await;
+    let tide = in_8a["items"].as_array().unwrap().iter().find(|t| t["id"] == json!(track)).expect("Tidewater in 8A");
+    assert_eq!(tide["file"]["id"], json!(copy), "plays the better copy");
+    assert_eq!(
+        (tide["file"]["key"]["camelot"].as_str(), tide["file"]["tempo"]["bpm"].as_f64()),
+        (Some("8A"), Some(124.0))
+    );
+    assert_eq!(tide["file"]["tempo"]["source"], "tags");
+
+    // The album page shows the copy with the same values, and so does the player.
+    let album = api.get(&format!("/api/v1/library/releases/{}", tide["release_id"].as_str().unwrap())).await;
+    let copy_info = album["media"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|m| m["tracks"].as_array().unwrap())
+        .flat_map(|t| t["files"].as_array().unwrap())
+        .find(|f| f["id"] == json!(copy))
+        .expect("the copy on the album page");
+    assert_eq!((copy_info["key"]["camelot"].as_str(), copy_info["tempo"]["bpm"].as_f64()), (Some("8A"), Some(124.0)));
+    let tech = auxiox_db::browse::file_tech(&api.db, &copy).await.unwrap().unwrap();
+    assert_eq!((tech.tag_bpm, tech.tag_key), (Some(124.0), Some(21)));
+}
+
+#[tokio::test]
+async fn tracks_sort_and_filter_by_tempo_and_key() {
+    let api = Api::new().await;
+    let all = api.get("/api/v1/library/tracks?limit=500").await;
+    let items = all["items"].as_array().unwrap();
+    // Nothing is analysed yet; only fixture 1 carries a tagger's tempo and key.
+    let tagged: Vec<&Value> = items.iter().filter(|t| !t["file"]["tempo"].is_null()).collect();
+    assert_eq!(tagged.len(), 8);
+    assert!(tagged.iter().all(|t| t["release_title"] == "Hollow Coast" && t["file"]["tempo"]["source"] == "tags"));
+    let tide = tagged.iter().find(|t| t["title"] == "Tidewater").unwrap();
+    assert_eq!((tide["file"]["tempo"]["bpm"].as_f64(), &tide["file"]["key"]["camelot"]), (Some(124.0), &json!("8A")));
+    let cormorant = tagged.iter().find(|t| t["title"] == "Cormorant").unwrap();
+    assert_eq!(
+        (cormorant["file"]["tempo"]["bpm"].as_f64(), &cormorant["file"]["key"]["camelot"]),
+        (Some(118.5), &json!("9A"))
+    );
+    assert!(tagged.iter().find(|t| t["title"] == "Hollow Coast").unwrap()["file"]["key"].is_null());
+    // From here on, only the values set below.
+    sqlx::query("UPDATE audio_file SET tag_bpm = NULL, tag_key = NULL").execute(&api.db.pool).await.unwrap();
+    let title = |i: usize| items[i]["title"].as_str().unwrap().to_owned();
+    // Detected tempo and key on four files; the third also has tagged values, which win.
+    let set = [
+        (0, 128.0, 21, None, None),            // 8A, A minor
+        (1, 92.4, 0, None, None),              // 8B, C major: relative of 8A
+        (2, 100.0, 16, Some(140.0), Some(14)), // tags: 7A, D minor: one step from 8A
+        (3, 120.0, 4, None, None),             // 12B, E major: no match for 8A
+    ];
+    for (i, bpm, key, tag_bpm, tag_key) in set {
+        sqlx::query("UPDATE audio_file SET bpm = ?1, musical_key = ?2, tag_bpm = ?3, tag_key = ?4 WHERE id = ?5")
+            .bind(bpm)
+            .bind(key)
+            .bind(tag_bpm)
+            .bind(tag_key)
+            .bind(items[i]["file"]["id"].as_str().unwrap())
+            .execute(&api.db.pool)
+            .await
+            .unwrap();
+    }
+    let titles = |v: &Value| names(&v["items"], "title");
+
+    let by_bpm = api.get("/api/v1/library/tracks?sort=bpm&limit=500").await;
+    assert_eq!(titles(&by_bpm)[..4], [title(1), title(3), title(0), title(2)]);
+    let tagged = &by_bpm["items"][3]["file"];
+    assert_eq!((tagged["tempo"]["bpm"].as_f64(), tagged["tempo"]["source"].as_str()), (Some(140.0), Some("tags")));
+    assert_eq!(tagged["key"]["camelot"], "7A");
+    assert_eq!((tagged["key"]["name"].as_str(), tagged["key"]["source"].as_str()), (Some("D minor"), Some("tags")));
+    assert_eq!(by_bpm["items"][0]["file"]["key"]["open_key"], "1d");
+    assert_eq!(by_bpm["items"][0]["file"]["tempo"]["source"], "analysis");
+
+    // Pages continue in tempo order.
+    let first = api.get("/api/v1/library/tracks?sort=bpm&limit=2").await;
+    let cursor = first["next_cursor"].as_str().unwrap();
+    let second = api.get(&format!("/api/v1/library/tracks?sort=bpm&limit=2&cursor={cursor}")).await;
+    assert_eq!([titles(&first), titles(&second)].concat(), [title(1), title(3), title(0), title(2)]);
+
+    let by_key = api.get("/api/v1/library/tracks?sort=key&limit=500").await;
+    assert_eq!(titles(&by_key)[..4], [title(2), title(0), title(1), title(3)]);
+
+    assert_eq!(titles(&api.get("/api/v1/library/tracks?key=8A").await), [title(0)]);
+    let mut mixes = titles(&api.get("/api/v1/library/tracks?key=Am&mix=true&sort=bpm").await);
+    assert_eq!(mixes, [title(1), title(0), title(2)]);
+    mixes = titles(&api.get("/api/v1/library/tracks?bpm_min=100&bpm_max=130&sort=bpm").await);
+    assert_eq!(mixes, [title(3), title(0)]);
+    let r = api.send(Method::GET, "/api/v1/library/tracks?key=H%23m", None, &[]).await;
+    assert_eq!(r.status, StatusCode::BAD_REQUEST);
+
+    // The album page and the player's file details carry the same values.
+    let album = api.get(&format!("/api/v1/library/releases/{}", items[0]["release_id"].as_str().unwrap())).await;
+    let files: Vec<&Value> = album["media"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|m| m["tracks"].as_array().unwrap())
+        .flat_map(|t| t["files"].as_array().unwrap())
+        .filter(|f| f["id"] == items[0]["file"]["id"])
+        .collect();
+    assert_eq!(files[0]["key"]["camelot"], "8A");
+    assert_eq!(files[0]["tempo"]["bpm"].as_f64(), Some(128.0));
+}
+
+#[tokio::test]
 async fn review_accept_and_overrides_survive_refresh() {
     let api = Api::new().await;
     let page = api.get("/api/v1/review").await;
@@ -397,7 +527,13 @@ async fn review_accept_and_overrides_survive_refresh() {
     api.ok(Method::POST, "/api/v1/users", user).await;
     let login = json!({ "username": "guest", "password": "another long password", "issue_token": true });
     let token = api.ok(Method::POST, "/api/v1/auth/login", login).await["token"].as_str().unwrap().to_owned();
-    let guest = Api { token, _tmp: tempfile::tempdir().unwrap(), root: api.root.clone(), app: api.app.clone() };
+    let guest = Api {
+        token,
+        _tmp: tempfile::tempdir().unwrap(),
+        root: api.root.clone(),
+        app: api.app.clone(),
+        db: api.db.clone(),
+    };
     let seen = guest.get(&uri).await;
     assert!(seen["credits"].as_array().unwrap().iter().all(|c| c["name"] != "Tomas Vey"));
     assert_eq!(seen["title"], "Hollow Coast", "the override was the admin's own");

@@ -4,8 +4,11 @@ import {
 	bytes,
 	creditText,
 	duration,
+	formatBpm,
 	formatLine,
+	keyTitle,
 	lifeSpan,
+	mixLine,
 	longDuration,
 	partialDate,
 	percent,
@@ -120,5 +123,49 @@ describe('formatLine', () => {
 
 	it('is empty without a file', () => {
 		expect(formatLine(null)).toBe('');
+	});
+});
+
+describe('tempo and key', () => {
+	const file = (f: Partial<Schemas['FileInfo']>): Schemas['FileInfo'] => ({
+		id: 'f',
+		container: 'flac',
+		codec: 'flac',
+		lossless: true,
+		duration_ms: 1000,
+		size: 1,
+		quality: '',
+		...f
+	});
+	const am = {
+		code: 21,
+		camelot: '8A',
+		open_key: '1m',
+		name: 'A minor',
+		short_name: 'Am',
+		source: 'analysis' as const
+	};
+
+	it('reads tempo to a tenth, dropping a whole number’s decimals', () => {
+		expect(formatBpm(128)).toBe('128');
+		expect(formatBpm(123.96)).toBe('124');
+		expect(formatBpm(123.45)).toBe('123.5');
+		expect(formatBpm(null)).toBe('');
+		expect(formatBpm(0)).toBe('');
+	});
+
+	it('joins key and tempo for mixing', () => {
+		expect(mixLine(file({ key: am, tempo: { bpm: 124.02, source: 'analysis' } }))).toBe(
+			'8A · 124 BPM'
+		);
+		expect(mixLine(file({ key: am }))).toBe('8A');
+		expect(mixLine(file({ tempo: { bpm: 90, source: 'tags' } }))).toBe('90 BPM');
+		expect(mixLine(file({}))).toBe('');
+		expect(mixLine(null)).toBe('');
+	});
+
+	it('says where a key came from', () => {
+		expect(keyTitle(file({ key: am }))).toBe('A minor (Am, Open Key 1m), detected');
+		expect(keyTitle(file({ key: { ...am, source: 'tags' } }))).toContain('from the file’s tags');
 	});
 });

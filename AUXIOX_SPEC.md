@@ -210,6 +210,7 @@ This follows the MusicBrainz model, because it is the most precise public model 
 - `SCAN-006` Removed files are soft-deleted for 30 days (history kept), then pruned.
 - `SCAN-007` Analysis jobs (EBU R128 loudness, true peak, Chromaprint) run after the tag scan at low priority, with configurable concurrency (default: number of CPU cores / 2).
 - `SCAN-008` **Album grouping** (`local_album`): group files by folder; split a folder if it contains several distinct album tags; merge sibling folders named like `CD1`/`Disc 2`/`Side A` into one album; use disc numbers, album artist, album title and MBIDs from tags. The grouping MUST handle: multi-disc sets across folders, several albums in one folder, compilations with a different artist per track, and loose singles (grouped as "Unsorted" per folder).
+- `SCAN-009` **Tempo and key.** The analysis pass also measures each file's tempo (BPM, to a tenth) and musical key (one of the 24 major and minor keys), from the same decode as SCAN-007. Keys are shown in Camelot notation (`8A` = A minor, `8B` = C major) with the key name and Open Key code alongside. Values a tagger wrote (`BPM`/`TBPM`/`tmpo`, `INITIALKEY`/`KEY`/`TKEY`) take precedence over detection; a detection below its confidence threshold is not shown. Tempo and key belong to the recording: a file without them shows those of another copy of the same track. The track list MUST sort by tempo and by key (round the Camelot wheel), filter by a tempo range and by key, optionally widened to the keys that mix with it (its relative key and one step either way on the wheel), and offer "match what's playing" (keys that mix, within ±6% of its tempo). Stored analysis carries a revision number; when detection improves, files analysed by an older revision are analysed again without a rescan.
 
 **Performance targets** (50k tracks, local SSD, 4-core CPU; NAS HDD targets ×3):
 - First tag scan ≤ 5 min; no-change rescan ≤ 30 s; single-file change reflected ≤ 5 s with watching on.
@@ -555,7 +556,7 @@ MusicBrainz, Discogs, AcoustID, CAA, Wikipedia/Wikidata, Last.fm, ListenBrainz c
 **Done when:** all 14 fixtures produce the expected golden album/credit JSON; Discogs role and range parsing tests pass; review queue works for fixtures 2, 3 and 12; album page shows every section of §6.7; person page "Credits" tab lists every credit with working "play all"; overrides survive a forced refresh; offline mode shows tag-based credits (CR-009).
 
 ### M3 — Playback in the PWA (G2)
-Streaming profiles, transcode cache, loudness analysis, server-side queue, WebSocket sync, gapless spike + implementation, Media Session, history, scrobbling, smart playlists, home screen.
+Streaming profiles, transcode cache, loudness analysis, tempo and key analysis (SCAN-009, built ahead of the rest of M3), server-side queue, WebSocket sync, gapless spike + implementation, Media Session, history, scrobbling, smart playlists, home screen.
 **Done when:** gapless fixtures play without gaps in all target browsers (or the documented fallback is active on any that cannot); queue changes appear on a second device within 200 ms; start latency ≤ 300 ms on LAN.
 
 ### M4 — Outside the house (G5)

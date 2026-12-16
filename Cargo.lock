@@ -172,6 +172,7 @@ name = "auxiox-api"
 version = "0.1.0"
 dependencies = [
  "argon2",
+ "auxiox-audio",
  "auxiox-core",
  "auxiox-credits",
  "auxiox-db",
@@ -193,6 +194,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "sqlx",
  "tempfile",
  "thiserror",
  "time",
@@ -203,6 +205,13 @@ dependencies = [
  "tracing",
  "utoipa",
  "xxhash-rust",
+]
+
+[[package]]
+name = "auxiox-audio"
+version = "0.1.0"
+dependencies = [
+ "realfft",
 ]
 
 [[package]]
@@ -301,6 +310,7 @@ dependencies = [
 name = "auxiox-scanner"
 version = "0.1.0"
 dependencies = [
+ "auxiox-audio",
  "auxiox-core",
  "auxiox-credits",
  "auxiox-db",

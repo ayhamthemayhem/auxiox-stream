@@ -1,5 +1,6 @@
-//! SCAN-007 analysis: EBU R128 integrated loudness, true peak and a Chromaprint
-//! fingerprint (secondary identity key, ID-002; AcoustID lookups in M2).
+//! SCAN-007 analysis: EBU R128 integrated loudness, true peak, a Chromaprint
+//! fingerprint (secondary identity key, ID-002; AcoustID lookups in M2), and tempo and
+//! musical key (SCAN-009), all from one decode.
 //!
 //! Audio is decoded in a stream (never fully in memory) with symphonia. Formats it
 //! cannot decode (Opus, DSD, WavPack, APE, Musepack) are decoded by ffmpeg to
@@ -9,6 +10,9 @@ use std::io::Read;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
+use auxiox_audio::tempo::parse_bpm;
+use auxiox_audio::{Key, KeyEstimate, Tempo, TempoKeyAnalyzer};
+use auxiox_core::tags::{RawTags, TagView};
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use ebur128::{EbuR128, Mode};
@@ -20,6 +24,10 @@ use symphonia::core::formats::{FormatOptions, TrackType};
 use symphonia::core::io::MediaSourceStream;
 use symphonia::core::meta::MetadataOptions;
 
+/// Revision of what [`analyze`] measures. Files analysed by an older revision are analysed
+/// again. 1: loudness, true peak, Chromaprint. 2: tempo and key (SCAN-009).
+pub const REVISION: i64 = 2;
+
 /// Seconds of audio fingerprinted, as fpcalc does.
 const FINGERPRINT_SECONDS: u64 = 120;
 
@@ -28,11 +36,22 @@ pub struct Analysis {
     pub lufs: Option<f64>,
     pub true_peak_db: Option<f64>,
     pub chromaprint: Option<String>,
+    pub tempo: Option<Tempo>,
+    pub key: Option<KeyEstimate>,
+}
+
+/// Receives decoded audio from [`decode`].
+pub trait Sink {
+    /// Called once, before any audio, with the stream's rate and channel count.
+    fn start(&mut self, rate: u32, channels: usize) -> Result<(), String>;
+    /// Interleaved samples in -1…1.
+    fn push(&mut self, interleaved: &[f32]) -> Result<(), String>;
 }
 
 struct Accumulator {
     meter: Option<EbuR128>,
     fp: Option<Fingerprinter>,
+    tempo_key: Option<TempoKeyAnalyzer>,
     config: Configuration,
     rate: u32,
     channels: usize,
@@ -45,6 +64,7 @@ impl Accumulator {
         Accumulator {
             meter: None,
             fp: None,
+            tempo_key: None,
             config: Configuration::preset_test2(),
             rate: 0,
             channels: 0,
@@ -53,6 +73,30 @@ impl Accumulator {
         }
     }
 
+    fn finish(mut self) -> Analysis {
+        let mut out = Analysis::default();
+        if let Some(m) = self.meter.take() {
+            out.lufs = m.loudness_global().ok().filter(|l| l.is_finite());
+            let peak = (0..self.channels as u32).filter_map(|c| m.true_peak(c).ok()).fold(0.0f64, f64::max);
+            out.true_peak_db = (peak > 0.0).then(|| 20.0 * peak.log10());
+        }
+        if let Some(mut fp) = self.fp.take() {
+            fp.finish();
+            if !fp.fingerprint().is_empty() {
+                let compressed = FingerprintCompressor::from(&self.config).compress(fp.fingerprint());
+                out.chromaprint = Some(URL_SAFE_NO_PAD.encode(compressed));
+            }
+        }
+        if let Some(tk) = self.tempo_key.take() {
+            let found = tk.finish();
+            out.tempo = found.tempo;
+            out.key = found.key;
+        }
+        out
+    }
+}
+
+impl Sink for Accumulator {
     fn start(&mut self, rate: u32, channels: usize) -> Result<(), String> {
         self.rate = rate;
         self.channels = channels.max(1);
@@ -64,6 +108,7 @@ impl Accumulator {
         fp.start(rate, self.channels as u32).map_err(|e| format!("chromaprint: {e}"))?;
         self.fp = Some(fp);
         self.fp_frames_left = u64::from(rate) * FINGERPRINT_SECONDS;
+        self.tempo_key = Some(TempoKeyAnalyzer::new(rate, self.channels));
         Ok(())
     }
 
@@ -81,33 +126,41 @@ impl Accumulator {
             fp.consume(&self.i16_buf);
             self.fp_frames_left -= (take / self.channels) as u64;
         }
+        if let Some(tk) = self.tempo_key.as_mut() {
+            tk.push(interleaved);
+        }
         Ok(())
     }
+}
 
-    fn finish(mut self) -> Analysis {
-        let mut out = Analysis::default();
-        if let Some(m) = self.meter.take() {
-            out.lufs = m.loudness_global().ok().filter(|l| l.is_finite());
-            let peak = (0..self.channels as u32).filter_map(|c| m.true_peak(c).ok()).fold(0.0f64, f64::max);
-            out.true_peak_db = (peak > 0.0).then(|| 20.0 * peak.log10());
-        }
-        if let Some(mut fp) = self.fp.take() {
-            fp.finish();
-            if !fp.fingerprint().is_empty() {
-                let compressed = FingerprintCompressor::from(&self.config).compress(fp.fingerprint());
-                out.chromaprint = Some(URL_SAFE_NO_PAD.encode(compressed));
-            }
-        }
-        out
-    }
+/// Tempo and key a tagger wrote (SCAN-009): BPM from `BPM`, `TBPM` or `TMPO`, the key from
+/// `INITIALKEY`, `KEY` or `TKEY` as a [`Key::code`].
+pub fn tagged_tempo_key(tags: &RawTags) -> (Option<f64>, Option<i64>) {
+    let view = TagView(tags);
+    let bpm = ["BPM", "TBPM", "TMPO"].iter().find_map(|k| view.get(k).and_then(parse_bpm));
+    let key = ["INITIALKEY", "KEY", "TKEY"].iter().find_map(|k| view.get(k).and_then(Key::parse));
+    (bpm, key.map(|k| i64::from(k.code())))
+}
+
+/// [`tagged_tempo_key`] of tags stored as JSON (`audio_file.raw_tags`).
+pub fn tagged_tempo_key_json(raw_tags: &str) -> (Option<f64>, Option<i64>) {
+    serde_json::from_str::<RawTags>(raw_tags).map(|t| tagged_tempo_key(&t)).unwrap_or((None, None))
 }
 
 /// Analyses one file. `ffmpeg` is the configured ffmpeg binary.
 pub fn analyze(path: &Path, ffmpeg: &str) -> Result<Analysis, String> {
-    match analyze_symphonia(path) {
-        Ok(a) => Ok(a),
+    let mut acc = Accumulator::new();
+    decode(path, ffmpeg, &mut acc)?;
+    Ok(acc.finish())
+}
+
+/// Decodes a file into `sink`: with symphonia, or with ffmpeg (48 kHz stereo) for the
+/// formats symphonia cannot read.
+pub fn decode(path: &Path, ffmpeg: &str, sink: &mut dyn Sink) -> Result<(), String> {
+    match decode_symphonia(path, sink) {
+        Ok(()) => Ok(()),
         Err(SymphoniaFailure::Unsupported(why)) => {
-            analyze_ffmpeg(path, ffmpeg).map_err(|e| format!("{why}; ffmpeg fallback failed: {e}"))
+            decode_ffmpeg(path, ffmpeg, sink).map_err(|e| format!("{why}; ffmpeg fallback failed: {e}"))
         }
         Err(SymphoniaFailure::Other(e)) => Err(e),
     }
@@ -118,7 +171,7 @@ enum SymphoniaFailure {
     Other(String),
 }
 
-fn analyze_symphonia(path: &Path) -> Result<Analysis, SymphoniaFailure> {
+fn decode_symphonia(path: &Path, sink: &mut dyn Sink) -> Result<(), SymphoniaFailure> {
     let file = std::fs::File::open(path).map_err(|e| SymphoniaFailure::Other(e.to_string()))?;
     let mss = MediaSourceStream::new(Box::new(file), Default::default());
     let mut hint = Hint::new();
@@ -141,7 +194,6 @@ fn analyze_symphonia(path: &Path) -> Result<Analysis, SymphoniaFailure> {
         .make_audio_decoder(&params, &AudioDecoderOptions::default())
         .map_err(|e| SymphoniaFailure::Unsupported(format!("decoder: {e}")))?;
 
-    let mut acc = Accumulator::new();
     let mut started = false;
     let mut buf: Vec<f32> = Vec::new();
     loop {
@@ -157,11 +209,12 @@ fn analyze_symphonia(path: &Path) -> Result<Analysis, SymphoniaFailure> {
         match decoder.decode(&packet) {
             Ok(audio) => {
                 if !started {
-                    acc.start(audio.spec().rate(), audio.spec().channels().count()).map_err(SymphoniaFailure::Other)?;
+                    sink.start(audio.spec().rate(), audio.spec().channels().count())
+                        .map_err(SymphoniaFailure::Other)?;
                     started = true;
                 }
                 audio.copy_to_vec_interleaved(&mut buf);
-                acc.push(&buf).map_err(SymphoniaFailure::Other)?;
+                sink.push(&buf).map_err(SymphoniaFailure::Other)?;
             }
             Err(SymError::DecodeError(_)) => continue,
             Err(e) => return Err(SymphoniaFailure::Other(format!("decode: {e}"))),
@@ -170,10 +223,10 @@ fn analyze_symphonia(path: &Path) -> Result<Analysis, SymphoniaFailure> {
     if !started {
         return Err(SymphoniaFailure::Other("no audio decoded".into()));
     }
-    Ok(acc.finish())
+    Ok(())
 }
 
-fn analyze_ffmpeg(path: &Path, ffmpeg: &str) -> Result<Analysis, String> {
+fn decode_ffmpeg(path: &Path, ffmpeg: &str, sink: &mut dyn Sink) -> Result<(), String> {
     const RATE: u32 = 48_000;
     const CHANNELS: usize = 2;
     let mut child = Command::new(ffmpeg)
@@ -186,8 +239,7 @@ fn analyze_ffmpeg(path: &Path, ffmpeg: &str) -> Result<Analysis, String> {
         .spawn()
         .map_err(|e| format!("cannot run {ffmpeg}: {e}"))?;
     let mut stdout = child.stdout.take().ok_or("no ffmpeg stdout")?;
-    let mut acc = Accumulator::new();
-    acc.start(RATE, CHANNELS)?;
+    sink.start(RATE, CHANNELS)?;
     let mut bytes = vec![0u8; 64 * 1024];
     let mut carry: Vec<u8> = Vec::new();
     let mut samples: Vec<f32> = Vec::new();
@@ -203,13 +255,13 @@ fn analyze_ffmpeg(path: &Path, ffmpeg: &str) -> Result<Analysis, String> {
         samples.extend(carry[..whole].as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b)));
         carry.drain(..whole);
         total += samples.len();
-        acc.push(&samples)?;
+        sink.push(&samples)?;
     }
     let status = child.wait().map_err(|e| e.to_string())?;
     if !status.success() || total == 0 {
         return Err(format!("ffmpeg exited with {status}"));
     }
-    Ok(acc.finish())
+    Ok(())
 }
 
 #[cfg(test)]
@@ -239,6 +291,18 @@ mod tests {
         v.extend_from_slice(&(data.len() as u32).to_le_bytes());
         v.extend_from_slice(&data);
         std::fs::write(path, v).unwrap();
+    }
+
+    #[test]
+    fn reads_tagged_tempo_and_key() {
+        let tags: RawTags = [("TBPM".to_string(), vec!["0".to_string()]), ("BPM".to_string(), vec!["126.5".into()])]
+            .into_iter()
+            .chain([("INITIALKEY".to_string(), vec!["8A".to_string()])])
+            .collect();
+        assert_eq!(tagged_tempo_key(&tags), (Some(126.5), Some(21)));
+        assert_eq!(tagged_tempo_key_json(r#"{"TKEY":["Dbm"],"TMPO":["90"]}"#), (Some(90.0), Some(13)));
+        assert_eq!(tagged_tempo_key_json(r#"{"TKEY":["o"]}"#), (None, None));
+        assert_eq!(tagged_tempo_key_json("not json"), (None, None));
     }
 
     #[test]

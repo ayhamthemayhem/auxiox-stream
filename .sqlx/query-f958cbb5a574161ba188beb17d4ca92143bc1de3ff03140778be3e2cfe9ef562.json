@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT t.id AS \"track_id!\", t.medium_id AS \"medium_id!\", t.position AS \"position!\", t.number AS \"number!\",\n                  t.title AS \"title!\", t.artist_credit_id, ac.name AS \"artist_credit?\", t.length_ms, t.recording_id,\n                  f.id AS \"file_id?\", f.container AS \"container?\", f.codec, f.sample_rate, f.bit_depth, f.channels,\n                  f.bitrate, f.is_lossless AS \"is_lossless?: bool\", f.is_dsd AS \"is_dsd?: bool\", f.dsd_rate,\n                  f.duration_ms AS \"duration_ms?\", f.size AS \"size?\"\n           FROM medium m\n           JOIN track t ON t.medium_id = m.id\n           LEFT JOIN artist_credit ac ON ac.id = t.artist_credit_id\n           LEFT JOIN file_track_link l ON l.track_id = t.id\n           LEFT JOIN audio_file f ON f.id = l.audio_file_id AND f.deleted_at IS NULL\n           WHERE m.release_id = ?1\n           ORDER BY m.position, t.position, t.id, f.is_lossless DESC, f.bit_depth DESC",
+  "query": "SELECT t.id AS \"track_id!\", t.medium_id AS \"medium_id!\", t.position AS \"position!\", t.number AS \"number!\",\n                  t.title AS \"title!\", t.artist_credit_id, ac.name AS \"artist_credit?\", t.length_ms, t.recording_id,\n                  f.id AS \"file_id?\", f.container AS \"container?\", f.codec, f.sample_rate, f.bit_depth, f.channels,\n                  f.bitrate, f.is_lossless AS \"is_lossless?: bool\", f.is_dsd AS \"is_dsd?: bool\", f.dsd_rate,\n                  f.duration_ms AS \"duration_ms?\", f.size AS \"size?\", COALESCE(f.bpm, mix.bpm) AS \"bpm?: f64\",\n                  COALESCE(f.tag_bpm, mix.tag_bpm) AS \"tag_bpm?: f64\",\n                  COALESCE(f.musical_key, mix.musical_key) AS \"musical_key?: i64\",\n                  COALESCE(f.tag_key, mix.tag_key) AS \"tag_key?: i64\"\n           FROM medium m\n           JOIN track t ON t.medium_id = m.id\n           LEFT JOIN artist_credit ac ON ac.id = t.artist_credit_id\n           LEFT JOIN file_track_link l ON l.track_id = t.id\n           LEFT JOIN audio_file f ON f.id = l.audio_file_id AND f.deleted_at IS NULL\n           LEFT JOIN (\n               SELECT l2.track_id, max(x.bpm) AS bpm, max(x.tag_bpm) AS tag_bpm, max(x.musical_key) AS musical_key,\n                      max(x.tag_key) AS tag_key\n               FROM medium m2 JOIN track t2 ON t2.medium_id = m2.id\n               JOIN file_track_link l2 ON l2.track_id = t2.id JOIN audio_file x ON x.id = l2.audio_file_id\n               WHERE m2.release_id = ?1 AND x.deleted_at IS NULL\n               GROUP BY l2.track_id) mix ON mix.track_id = t.id\n           WHERE m.release_id = ?1\n           ORDER BY m.position, t.position, t.id, f.is_lossless DESC, f.bit_depth DESC",
   "describe": {
     "columns": [
       {
@@ -233,6 +233,30 @@
             "name": "size"
           }
         }
+      },
+      {
+        "name": "bpm?: f64",
+        "ordinal": 21,
+        "type_info": "Float",
+        "origin": "Expression"
+      },
+      {
+        "name": "tag_bpm?: f64",
+        "ordinal": 22,
+        "type_info": "Float",
+        "origin": "Expression"
+      },
+      {
+        "name": "musical_key?: i64",
+        "ordinal": 23,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "tag_key?: i64",
+        "ordinal": 24,
+        "type_info": "Integer",
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -244,6 +268,10 @@
       false,
       false,
       false,
+      true,
+      false,
+      true,
+      true,
       true,
       true,
       true,
@@ -262,5 +290,5 @@
       true
     ]
   },
-  "hash": "c7cb4786163aae13676b08a3186bcd3446d8eb5b7858246741ee77da36023163"
+  "hash": "f958cbb5a574161ba188beb17d4ca92143bc1de3ff03140778be3e2cfe9ef562"
 }

@@ -1,10 +1,10 @@
 <script lang="ts">
 	// Tracklist by medium (§6.7 section 1): disc format and title, per-track artist when it
-	// differs from the album's, local quality, missing tracks greyed; a track expands to
-	// show its credits.
+	// differs from the album's, key and tempo (SCAN-009), local quality, missing tracks
+	// greyed; a track expands to show its credits.
 	import type { Schemas } from '#lib/api/client.js';
 	import { creditDetails, creditHref, fullTrackCredits, groupByRole } from '#lib/credits.js';
-	import { duration, formatLine } from '#lib/format.js';
+	import { duration, formatBpm, formatLine, keyTitle } from '#lib/format.js';
 	import { player } from '#lib/stores/player.svelte.js';
 	import Credits from './Credits.svelte';
 	import Icon from './Icon.svelte';
@@ -30,9 +30,9 @@
 </script>
 
 <div class="cols small" aria-hidden="true">
-	<span class="c-no">#</span><span>Title</span><span class="fmt">Format</span><span class="len">
-		Time
-	</span><span></span>
+	<span class="c-no">#</span><span>Title</span><span class="mix">Key</span><span class="mix bpm">
+		BPM
+	</span><span class="fmt">Format</span><span class="len">Time</span><span></span>
 </div>
 {#each release.media as medium (medium.id)}
 	{#if multiDisc || medium.title}
@@ -64,6 +64,10 @@
 							<span class="small muted"><Credits credit={t.artist_credit} /></span>
 						{/if}
 					</span>
+					<span class="mix key tabular muted" title={keyTitle(t.files[0])}>
+						{t.files[0]?.key?.camelot ?? ''}
+					</span>
+					<span class="mix bpm tabular muted">{formatBpm(t.files[0]?.tempo?.bpm)}</span>
 					<span class="fmt small faint">{fileSummary(t)}</span>
 					<span class="len tabular muted">{duration(t.length_ms)}</span>
 					{#if tc.length}
@@ -133,9 +137,12 @@
 	.cols,
 	.row {
 		display: grid;
-		grid-template-columns: 2.5rem minmax(0, 1fr) 11.5rem 3.5rem 2rem;
+		grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem 3rem 11.5rem 3.5rem 2rem;
 		gap: 0.75rem;
 		align-items: center;
+	}
+	.bpm {
+		text-align: right;
 	}
 	.cols {
 		padding: 0 0.5rem 0.45rem;
@@ -243,13 +250,22 @@
 	.role {
 		font-weight: 650;
 	}
+	@media (max-width: 1100px) {
+		.cols,
+		.row {
+			grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem 3rem 3.5rem 2rem;
+		}
+		.fmt {
+			display: none;
+		}
+	}
 	@media (max-width: 760px) {
 		.cols,
 		.row {
 			grid-template-columns: 2rem minmax(0, 1fr) 3rem 2rem;
 			gap: 0.5rem;
 		}
-		.fmt {
+		.mix {
 			display: none;
 		}
 		.tc {

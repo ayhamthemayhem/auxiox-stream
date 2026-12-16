@@ -1403,6 +1403,7 @@
         "tags": [
           "library"
         ],
+        "summary": "Every track with a file, sortable and filterable by tempo and key (SCAN-009).",
         "operationId": "tracks",
         "parameters": [
           {
@@ -1422,6 +1423,53 @@
             "schema": {
               "type": "integer",
               "format": "int64"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "`title` (default), `bpm` or `key`.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/TrackSort"
+            }
+          },
+          {
+            "name": "bpm_min",
+            "in": "query",
+            "description": "Only tracks at least this fast.",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          {
+            "name": "bpm_max",
+            "in": "query",
+            "description": "Only tracks at most this fast.",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "description": "Only tracks in this key: Camelot (\"8A\"), Open Key (\"1m\") or a name (\"Am\").",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mix",
+            "in": "query",
+            "description": "With `key`: also the keys that mix with it (relative key, one step either way on\nthe Camelot wheel).",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -3702,6 +3750,16 @@
           "id": {
             "type": "string"
           },
+          "key": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/KeyInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "lossless": {
             "type": "boolean"
           },
@@ -3718,6 +3776,17 @@
           "size": {
             "type": "integer",
             "format": "int64"
+          },
+          "tempo": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TempoInfo",
+                "description": "Tempo and key are the recording's (SCAN-009): when this file has none, they come\nfrom another copy of the same track. A tagged value on any copy wins."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -3869,6 +3938,44 @@
           "status": {
             "type": "string",
             "description": "`queued`, `running`, `done`, `failed` or `cancelled`."
+          }
+        }
+      },
+      "KeyInfo": {
+        "type": "object",
+        "description": "A file's musical key, in the notations DJs and musicians use.",
+        "required": [
+          "code",
+          "camelot",
+          "open_key",
+          "name",
+          "short_name",
+          "source"
+        ],
+        "properties": {
+          "camelot": {
+            "type": "string",
+            "description": "Camelot wheel code: \"8A\" is A minor, \"8B\" C major."
+          },
+          "code": {
+            "type": "integer",
+            "format": "int64",
+            "description": "0–11 are C…B major, 12–23 C…B minor."
+          },
+          "name": {
+            "type": "string",
+            "description": "\"A minor\"."
+          },
+          "open_key": {
+            "type": "string",
+            "description": "Open Key code: \"1m\" is A minor."
+          },
+          "short_name": {
+            "type": "string",
+            "description": "\"Am\"."
+          },
+          "source": {
+            "$ref": "#/components/schemas/MeasureSource"
           }
         }
       },
@@ -4277,6 +4384,14 @@
             "type": "string"
           }
         }
+      },
+      "MeasureSource": {
+        "type": "string",
+        "description": "Where a tempo or key comes from (SCAN-009): a tagger's value wins over detection.",
+        "enum": [
+          "tags",
+          "analysis"
+        ]
       },
       "Medium": {
         "type": "object",
@@ -5533,6 +5648,23 @@
           }
         }
       },
+      "TempoInfo": {
+        "type": "object",
+        "description": "A file's tempo.",
+        "required": [
+          "bpm",
+          "source"
+        ],
+        "properties": {
+          "bpm": {
+            "type": "number",
+            "format": "double"
+          },
+          "source": {
+            "$ref": "#/components/schemas/MeasureSource"
+          }
+        }
+      },
       "Track": {
         "type": "object",
         "required": [
@@ -5596,7 +5728,8 @@
           "release_title",
           "album_id",
           "disc",
-          "position"
+          "position",
+          "file"
         ],
         "properties": {
           "album_id": {
@@ -5617,6 +5750,10 @@
           "disc": {
             "type": "integer",
             "format": "int64"
+          },
+          "file": {
+            "$ref": "#/components/schemas/FileInfo",
+            "description": "The track's best file: what plays, with its format, tempo and key."
           },
           "id": {
             "type": "string"
@@ -5662,6 +5799,14 @@
             ]
           }
         }
+      },
+      "TrackSort": {
+        "type": "string",
+        "enum": [
+          "title",
+          "bpm",
+          "key"
+        ]
       },
       "UnmappedRole": {
         "type": "object",

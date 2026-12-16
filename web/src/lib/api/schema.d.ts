@@ -677,6 +677,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Every track with a file, sortable and filterable by tempo and key (SCAN-009). */
         get: operations["tracks"];
         put?: never;
         post?: never;
@@ -1348,12 +1349,14 @@ export interface components {
             /** Format: int64 */
             duration_ms: number;
             id: string;
+            key?: components["schemas"]["KeyInfo"] | null;
             lossless: boolean;
             quality: string;
             /** Format: int64 */
             sample_rate?: number | null;
             /** Format: int64 */
             size: number;
+            tempo?: components["schemas"]["TempoInfo"] | null;
         };
         Health: {
             status: string;
@@ -1394,6 +1397,23 @@ export interface components {
             started_at?: string | null;
             /** @description `queued`, `running`, `done`, `failed` or `cancelled`. */
             status: string;
+        };
+        /** @description A file's musical key, in the notations DJs and musicians use. */
+        KeyInfo: {
+            /** @description Camelot wheel code: "8A" is A minor, "8B" C major. */
+            camelot: string;
+            /**
+             * Format: int64
+             * @description 0–11 are C…B major, 12–23 C…B minor.
+             */
+            code: number;
+            /** @description "A minor". */
+            name: string;
+            /** @description Open Key code: "1m" is A minor. */
+            open_key: string;
+            /** @description "Am". */
+            short_name: string;
+            source: components["schemas"]["MeasureSource"];
         };
         LabelDetail: {
             country?: string | null;
@@ -1516,6 +1536,11 @@ export interface components {
             role: string;
             username: string;
         };
+        /**
+         * @description Where a tempo or key comes from (SCAN-009): a tagger's value wins over detection.
+         * @enum {string}
+         */
+        MeasureSource: "tags" | "analysis";
         Medium: {
             format?: string | null;
             id: string;
@@ -1856,6 +1881,12 @@ export interface components {
             /** @description Switched off in the admin UI (can be switched back on there). */
             switched_off: boolean;
         };
+        /** @description A file's tempo. */
+        TempoInfo: {
+            /** Format: double */
+            bpm: number;
+            source: components["schemas"]["MeasureSource"];
+        };
         Track: {
             /** @description Empty when the track artist is the album artist. */
             artist_credit: components["schemas"]["CreditName"][];
@@ -1877,6 +1908,8 @@ export interface components {
             cover_image_id?: string | null;
             /** Format: int64 */
             disc: number;
+            /** @description The track's best file: what plays, with its format, tempo and key. */
+            file: components["schemas"]["FileInfo"];
             id: string;
             /** Format: int64 */
             length_ms?: number | null;
@@ -1890,6 +1923,8 @@ export interface components {
             items: components["schemas"]["TrackItem"][];
             next_cursor?: string | null;
         };
+        /** @enum {string} */
+        TrackSort: "title" | "bpm" | "key";
         UnmappedRole: {
             /** Format: int64 */
             count: number;
@@ -3047,6 +3082,19 @@ export interface operations {
                 cursor?: string;
                 /** @description Page size, 1–500 (default 100). */
                 limit?: number;
+                /** @description `title` (default), `bpm` or `key`. */
+                sort?: components["schemas"]["TrackSort"];
+                /** @description Only tracks at least this fast. */
+                bpm_min?: number;
+                /** @description Only tracks at most this fast. */
+                bpm_max?: number;
+                /** @description Only tracks in this key: Camelot ("8A"), Open Key ("1m") or a name ("Am"). */
+                key?: string;
+                /**
+                 * @description With `key`: also the keys that mix with it (relative key, one step either way on
+                 *     the Camelot wheel).
+                 */
+                mix?: boolean;
             };
             header?: never;
             path?: never;

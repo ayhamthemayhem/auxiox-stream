@@ -274,6 +274,19 @@ const HOLLOW_COAST: &[(&str, f64)] = &[
     ("Hollow Coast", 322.0),
 ];
 
+/// Tempo and key as a DJ tagger writes them on fixture 1 (SCAN-009): Camelot codes and
+/// key names, whole and decimal BPM, one track without a key.
+const HOLLOW_COAST_MIX: [(&str, Option<&str>); 8] = [
+    ("124", Some("8A")),
+    ("122", Some("9A")),
+    ("96", Some("8B")),
+    ("128", Some("7A")),
+    ("118.5", Some("Em")),
+    ("84", Some("F#m")),
+    ("140", Some("Am")),
+    ("72", None),
+];
+
 /// Every album of the fixture library.
 pub fn fixture_albums() -> Vec<Album> {
     let lanterns = fake_mbid("artist:the-lanterns");
@@ -299,7 +312,16 @@ pub fn fixture_albums() -> Vec<Album> {
         .tag("ORIGINALDATE", "2011-04-18")
         .tag("GENRE", "Indie Folk")
         .tag("SCRIPT", "Latn")
-        .tracks(picard_tracks("hollow-coast", HOLLOW_COAST)),
+        .tracks(
+            picard_tracks("hollow-coast", HOLLOW_COAST)
+                .into_iter()
+                .zip(HOLLOW_COAST_MIX)
+                .map(|(t, (bpm, key))| match key {
+                    Some(k) => t.tag("BPM", bpm).tag("INITIALKEY", k),
+                    None => t.tag("BPM", bpm),
+                })
+                .collect(),
+        ),
     );
 
     // 2. The same album, untagged: only folder and file names.

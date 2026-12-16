@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT id, path FROM audio_file WHERE analyzed_at IS NULL AND deleted_at IS NULL ORDER BY created_at LIMIT ?1",
+  "query": "SELECT id, path, raw_tags FROM audio_file\n         WHERE analysis_revision < ?1 AND deleted_at IS NULL ORDER BY created_at LIMIT ?2",
   "describe": {
     "columns": [
       {
@@ -24,15 +24,27 @@
             "name": "path"
           }
         }
+      },
+      {
+        "name": "raw_tags",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "raw_tags"
+          }
+        }
       }
     ],
     "parameters": {
-      "Right": 1
+      "Right": 2
     },
     "nullable": [
+      false,
       false,
       false
     ]
   },
-  "hash": "73acc4d4b7b472de0a6ab7ef46e3846842c98a50204eb643eb37bcc4ef44b6b3"
+  "hash": "d103ed046d2c25dc02848179734dfbc51c04a6d988ca53a71985897be6d9f217"
 }

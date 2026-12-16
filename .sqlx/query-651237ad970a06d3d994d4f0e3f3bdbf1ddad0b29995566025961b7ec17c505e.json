@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT\n             (SELECT COUNT(*) FROM audio_file WHERE deleted_at IS NULL) AS \"files!: i64\",\n             (SELECT COUNT(DISTINCT l.track_id) FROM file_track_link l JOIN audio_file f ON f.id = l.audio_file_id\n              WHERE f.deleted_at IS NULL) AS \"tracks!: i64\",\n             (SELECT COUNT(*) FROM release_group WHERE in_library = 1) AS \"albums!: i64\",\n             (SELECT COUNT(*) FROM artist WHERE in_library = 1) AS \"artists!: i64\",\n             (SELECT COALESCE(SUM(duration_ms), 0) FROM audio_file WHERE deleted_at IS NULL) AS \"total_duration_ms!: i64\",\n             (SELECT COALESCE(SUM(size), 0) FROM audio_file WHERE deleted_at IS NULL) AS \"total_size!: i64\",\n             (SELECT COUNT(*) FROM audio_file WHERE deleted_at IS NULL AND analyzed_at IS NULL) AS \"pending_analysis!: i64\",\n             (SELECT COUNT(*) FROM local_album) AS \"local_albums!: i64\"",
+  "query": "SELECT\n             (SELECT COUNT(*) FROM audio_file WHERE deleted_at IS NULL) AS \"files!: i64\",\n             (SELECT COUNT(DISTINCT l.track_id) FROM file_track_link l JOIN audio_file f ON f.id = l.audio_file_id\n              WHERE f.deleted_at IS NULL) AS \"tracks!: i64\",\n             (SELECT COUNT(*) FROM release_group WHERE in_library = 1) AS \"albums!: i64\",\n             (SELECT COUNT(*) FROM artist WHERE in_library = 1) AS \"artists!: i64\",\n             (SELECT COALESCE(SUM(duration_ms), 0) FROM audio_file WHERE deleted_at IS NULL) AS \"total_duration_ms!: i64\",\n             (SELECT COALESCE(SUM(size), 0) FROM audio_file WHERE deleted_at IS NULL) AS \"total_size!: i64\",\n             (SELECT COUNT(*) FROM audio_file WHERE deleted_at IS NULL AND analysis_revision < ?1) AS \"pending_analysis!: i64\",\n             (SELECT COUNT(*) FROM local_album) AS \"local_albums!: i64\"",
   "describe": {
     "columns": [
       {
@@ -53,7 +53,7 @@
       }
     ],
     "parameters": {
-      "Right": 0
+      "Right": 1
     },
     "nullable": [
       false,
@@ -66,5 +66,5 @@
       false
     ]
   },
-  "hash": "7c25b768202e804c3a159f6c00eab95df68597a28b313a7c9732c2330cf73940"
+  "hash": "651237ad970a06d3d994d4f0e3f3bdbf1ddad0b29995566025961b7ec17c505e"
 }

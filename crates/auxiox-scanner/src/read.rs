@@ -106,6 +106,7 @@ pub fn read_file(path: &Path, root: &Path, size: u64, mtime_ns: i64) -> Result<F
     let parent = path.parent().unwrap_or(root);
 
     let rg = |k: &str| view.get(k).and_then(parse_gain);
+    let (tag_bpm, tag_key) = crate::analysis::tagged_tempo_key(&tags);
     Ok(FileRecord {
         path: path_string(path),
         folder: path_string(parent),
@@ -136,6 +137,8 @@ pub fn read_file(path: &Path, root: &Path, size: u64, mtime_ns: i64) -> Result<F
         picture_mime: picture.map(|p| p.1),
         disc_number: disc_number.map(i64::from),
         track_number: track_number.map(i64::from),
+        tag_bpm,
+        tag_key,
     })
 }
 

@@ -43,6 +43,9 @@ pub struct FileRecord {
     pub picture_mime: Option<String>,
     pub disc_number: Option<i64>,
     pub track_number: Option<i64>,
+    /// Tempo and key a tagger wrote (SCAN-009); the key as `auxiox_audio::Key::code`.
+    pub tag_bpm: Option<f64>,
+    pub tag_key: Option<i64>,
 }
 
 /// A stored file that has the same audio as a newly found one.
@@ -103,9 +106,9 @@ pub async fn insert(tx: &mut Tx, id: &str, r: &FileRecord, now: i64) -> Result<(
             id, path, folder, library_root, size, mtime_ns, fingerprint, payload_size, container, codec,
             sample_rate, bit_depth, channels, channel_layout, duration_ms, bitrate, is_lossless, is_dsd, dsd_rate,
             encoder_delay, encoder_padding, rg_track_gain, rg_track_peak, rg_album_gain, rg_album_peak,
-            raw_tags, picture_hash, picture_mime, disc_number, track_number, created_at, updated_at)
+            raw_tags, picture_hash, picture_mime, disc_number, track_number, tag_bpm, tag_key, created_at, updated_at)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19,
-                 ?20, ?21, ?22, ?23, ?24, ?25, ?26, ?27, ?28, ?29, ?30, ?31, ?31)",
+                 ?20, ?21, ?22, ?23, ?24, ?25, ?26, ?27, ?28, ?29, ?30, ?32, ?33, ?31, ?31)",
         id,
         r.path,
         r.folder,
@@ -137,6 +140,8 @@ pub async fn insert(tx: &mut Tx, id: &str, r: &FileRecord, now: i64) -> Result<(
         r.disc_number,
         r.track_number,
         now,
+        r.tag_bpm,
+        r.tag_key,
     )
     .execute(&mut **tx)
     .await?;
@@ -154,6 +159,12 @@ pub async fn update(tx: &mut Tx, id: &str, r: &FileRecord, now: i64) -> Result<(
             true_peak_db = CASE WHEN fingerprint = ?7 THEN true_peak_db ELSE NULL END,
             chromaprint = CASE WHEN fingerprint = ?7 THEN chromaprint ELSE NULL END,
             analysis_error = CASE WHEN fingerprint = ?7 THEN analysis_error ELSE NULL END,
+            bpm = CASE WHEN fingerprint = ?7 THEN bpm ELSE NULL END,
+            bpm_confidence = CASE WHEN fingerprint = ?7 THEN bpm_confidence ELSE NULL END,
+            musical_key = CASE WHEN fingerprint = ?7 THEN musical_key ELSE NULL END,
+            key_confidence = CASE WHEN fingerprint = ?7 THEN key_confidence ELSE NULL END,
+            analysis_revision = CASE WHEN fingerprint = ?7 THEN analysis_revision ELSE 0 END,
+            tag_bpm = ?32, tag_key = ?33,
             path = ?2, folder = ?3, library_root = ?4, size = ?5, mtime_ns = ?6, fingerprint = ?7,
             payload_size = ?8, container = ?9, codec = ?10, sample_rate = ?11, bit_depth = ?12, channels = ?13,
             channel_layout = ?14, duration_ms = ?15, bitrate = ?16, is_lossless = ?17, is_dsd = ?18,
@@ -192,6 +203,8 @@ pub async fn update(tx: &mut Tx, id: &str, r: &FileRecord, now: i64) -> Result<(
         r.disc_number,
         r.track_number,
         now,
+        r.tag_bpm,
+        r.tag_key,
     )
     .execute(&mut **tx)
     .await?;
@@ -263,42 +276,71 @@ pub async fn path_of(db: &Db, id: &str) -> Result<Option<String>> {
         .await?)
 }
 
-/// Files still waiting for loudness/fingerprint analysis (SCAN-007).
-pub async fn pending_analysis(db: &Db, limit: i64) -> Result<Vec<(String, String)>> {
-    let rows = sqlx::query!(
-        "SELECT id, path FROM audio_file WHERE analyzed_at IS NULL AND deleted_at IS NULL ORDER BY created_at LIMIT ?1",
+/// A file waiting for the analysis pass.
+#[derive(Debug, Clone)]
+pub struct PendingAnalysis {
+    pub id: String,
+    pub path: String,
+    pub raw_tags: String,
+}
+
+/// Files whose stored analysis is older than `revision` (SCAN-007, SCAN-009).
+pub async fn pending_analysis(db: &Db, revision: i64, limit: i64) -> Result<Vec<PendingAnalysis>> {
+    Ok(sqlx::query_as!(
+        PendingAnalysis,
+        "SELECT id, path, raw_tags FROM audio_file
+         WHERE analysis_revision < ?1 AND deleted_at IS NULL ORDER BY created_at LIMIT ?2",
+        revision,
         limit
     )
     .fetch_all(&db.pool)
-    .await?;
-    Ok(rows.into_iter().map(|r| (r.id, r.path)).collect())
+    .await?)
 }
 
-pub async fn count_pending_analysis(db: &Db) -> Result<i64> {
+pub async fn count_pending_analysis(db: &Db, revision: i64) -> Result<i64> {
     Ok(sqlx::query_scalar!(
-        r#"SELECT COUNT(*) AS "n!: i64" FROM audio_file WHERE analyzed_at IS NULL AND deleted_at IS NULL"#
+        r#"SELECT COUNT(*) AS "n!: i64" FROM audio_file WHERE analysis_revision < ?1 AND deleted_at IS NULL"#,
+        revision
     )
     .fetch_one(&db.pool)
     .await?)
 }
 
-pub async fn set_analysis(
-    db: &Db,
-    id: &str,
-    lufs: Option<f64>,
-    true_peak_db: Option<f64>,
-    chromaprint: Option<&str>,
-    error: Option<&str>,
-    now: i64,
-) -> Result<()> {
+/// What one run of the analysis pass found; `None` fields were not measurable.
+#[derive(Debug, Clone, Default)]
+pub struct AnalysisResult {
+    pub lufs: Option<f64>,
+    pub true_peak_db: Option<f64>,
+    pub chromaprint: Option<String>,
+    pub bpm: Option<f64>,
+    pub bpm_confidence: Option<f64>,
+    /// `auxiox_audio::Key::code`.
+    pub musical_key: Option<i64>,
+    pub key_confidence: Option<f64>,
+    /// Tag values, re-read with the analysis so files scanned before SCAN-009 get them.
+    pub tag_bpm: Option<f64>,
+    pub tag_key: Option<i64>,
+    pub error: Option<String>,
+}
+
+pub async fn set_analysis(db: &Db, id: &str, a: &AnalysisResult, revision: i64, now: i64) -> Result<()> {
     sqlx::query!(
-        "UPDATE audio_file SET lufs = ?2, true_peak_db = ?3, chromaprint = ?4, analysis_error = ?5, analyzed_at = ?6
+        "UPDATE audio_file SET lufs = ?2, true_peak_db = ?3, chromaprint = ?4, bpm = ?5, bpm_confidence = ?6,
+            musical_key = ?7, key_confidence = ?8, tag_bpm = ?9, tag_key = ?10, analysis_error = ?11,
+            analysis_revision = ?12, analyzed_at = ?13
          WHERE id = ?1",
         id,
-        lufs,
-        true_peak_db,
-        chromaprint,
-        error,
+        a.lufs,
+        a.true_peak_db,
+        a.chromaprint,
+        a.bpm,
+        a.bpm_confidence,
+        a.musical_key,
+        a.key_confidence,
+        a.tag_bpm,
+        a.tag_key,
+        a.error,
+        revision,
         now
     )
     .execute(&db.pool)

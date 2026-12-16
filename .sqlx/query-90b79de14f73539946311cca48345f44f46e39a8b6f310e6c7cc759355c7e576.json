@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT id, container, codec, sample_rate, bit_depth, channels, bitrate,\n                  is_lossless AS \"is_lossless: bool\", is_dsd AS \"is_dsd: bool\", dsd_rate, duration_ms, size\n           FROM audio_file WHERE id = ?1 AND deleted_at IS NULL",
+  "query": "SELECT f.id, f.container, f.codec, f.sample_rate, f.bit_depth, f.channels, f.bitrate,\n                  f.is_lossless AS \"is_lossless: bool\", f.is_dsd AS \"is_dsd: bool\", f.dsd_rate, f.duration_ms, f.size,\n                  COALESCE(f.bpm, mix.bpm) AS \"bpm?: f64\", COALESCE(f.tag_bpm, mix.tag_bpm) AS \"tag_bpm?: f64\",\n                  COALESCE(f.musical_key, mix.musical_key) AS \"musical_key?: i64\",\n                  COALESCE(f.tag_key, mix.tag_key) AS \"tag_key?: i64\"\n           FROM audio_file f, (\n               SELECT max(x.bpm) AS bpm, max(x.tag_bpm) AS tag_bpm, max(x.musical_key) AS musical_key,\n                      max(x.tag_key) AS tag_key\n               FROM file_track_link a JOIN file_track_link b ON b.track_id = a.track_id\n               JOIN audio_file x ON x.id = b.audio_file_id\n               WHERE a.audio_file_id = ?1 AND x.deleted_at IS NULL) mix\n           WHERE f.id = ?1 AND f.deleted_at IS NULL",
   "describe": {
     "columns": [
       {
@@ -134,6 +134,30 @@
             "name": "size"
           }
         }
+      },
+      {
+        "name": "bpm?: f64",
+        "ordinal": 12,
+        "type_info": "Float",
+        "origin": "Expression"
+      },
+      {
+        "name": "tag_bpm?: f64",
+        "ordinal": 13,
+        "type_info": "Float",
+        "origin": "Expression"
+      },
+      {
+        "name": "musical_key?: i64",
+        "ordinal": 14,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "tag_key?: i64",
+        "ordinal": 15,
+        "type_info": "Integer",
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -151,8 +175,12 @@
       false,
       true,
       false,
-      false
+      false,
+      true,
+      true,
+      true,
+      true
     ]
   },
-  "hash": "c5dfaf62eebcc70aeb0bc033be8bad4d7073d7a9434b08d64734f5e00a7c61b3"
+  "hash": "90b79de14f73539946311cca48345f44f46e39a8b6f310e6c7cc759355c7e576"
 }

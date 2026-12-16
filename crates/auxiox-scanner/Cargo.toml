@@ -8,6 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+auxiox-audio.workspace = true
 auxiox-core.workspace = true
 auxiox-credits.workspace = true
 auxiox-db.workspace = true

@@ -165,6 +165,29 @@ function khz(hz: number): string {
 	return String(Math.round(hz / 100) / 10);
 }
 
+/** A tempo as people read it: "128", "123.5". Empty when unknown. */
+export function formatBpm(bpm: number | null | undefined): string {
+	if (bpm == null || !Number.isFinite(bpm) || bpm <= 0) return '';
+	const r = Math.round(bpm * 10) / 10;
+	return Number.isInteger(r) ? String(r) : r.toFixed(1);
+}
+
+/** A file's key and tempo for mixing: "8A · 124 BPM". Empty when neither is known. */
+export function mixLine(file: Schemas['FileInfo'] | null | undefined): string {
+	const parts: string[] = [];
+	if (file?.key) parts.push(file.key.camelot);
+	const bpm = formatBpm(file?.tempo?.bpm);
+	if (bpm) parts.push(`${bpm} BPM`);
+	return parts.join(' · ');
+}
+
+/** Where a key or tempo came from, for tooltips: "A minor, from the file's tags". */
+export function keyTitle(file: Schemas['FileInfo'] | null | undefined): string {
+	const key = file?.key;
+	if (!key) return '';
+	return `${key.name} (${key.short_name}, Open Key ${key.open_key}), ${key.source === 'tags' ? 'from the file’s tags' : 'detected'}`;
+}
+
 /** What a file really is, for the player's quality line: "FLAC · 24 bit · 96 kHz",
  *  "MP3 · 320 kbps", "DSD128". PCM shows its container (WAV, AIFF). */
 export function formatLine(file: Schemas['FileInfo'] | null | undefined): string {

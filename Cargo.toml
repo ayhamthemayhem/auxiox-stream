@@ -13,6 +13,7 @@ license = "0BSD"
 publish = false
 
 [workspace.dependencies]
+auxiox-audio = { path = "crates/auxiox-audio" }
 auxiox-core = { path = "crates/auxiox-core" }
 auxiox-db = { path = "crates/auxiox-db" }
 auxiox-scanner = { path = "crates/auxiox-scanner" }
@@ -43,6 +44,7 @@ mime_guess = "2"
 notify = "9"
 rand = "0.10"
 rayon = "1"
+realfft = "3.5"
 # TLS through rustls with the ring provider: it cross-compiles to static musl builds
 # without a C toolchain for aws-lc. The provider is installed at startup.
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json", "stream"] }
@@ -89,6 +91,10 @@ strip = true
 # Tag reading and hashing dominate scans; keep them fast in dev builds too.
 # Test data generation runs in tests; keep it fast.
 [profile.dev.package.auxiox-fixtures]
+opt-level = 3
+
+# Tempo and key analysis is DSP over whole tracks; unoptimised it is ~30× slower.
+[profile.dev.package.auxiox-audio]
 opt-level = 3
 
 [profile.dev.package."*"]

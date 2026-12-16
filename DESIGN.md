@@ -209,7 +209,7 @@ Pages pad 2rem 2.5rem 3.5rem (1.25rem 1rem 2rem on mobile) to a 1440px max width
 
 **The One Module Rule.** One cover module (168px, 140px on mobile) drives every grid: grids are `repeat(auto-fill, minmax(var(--module), 1fr))` with 1.75rem by 1.25rem gaps, and the player's art is a third of a module. Grids reflow by whole columns of it.
 
-Breakpoints observed: 760px (mobile shell) and 1100px (the player folds the format chip into a format line under the artist).
+Breakpoints observed: 760px (mobile shell; tracklists drop the key and tempo columns) and 1100px (the player folds the format chip into a format line under the artist and drops its key-and-tempo line; tracklists drop the format column).
 
 ## Elevation & Depth
 
@@ -253,10 +253,12 @@ A square sleeve. Album art shows in full colour with a 2x srcset; a person's pho
 Two SVG filters defined once in the layout: `#duotone` (ink, a dark violet ink, a muted violet grey, a pale highlight) and `#duotone-paper` (the same ramp ending on paper). Both are four-tone, luminance-mapped, and never the spot violet.
 
 ### Signature: Player Bar
-Rail ink, 80px, a hairline top edge, three columns. Left: art at a third of a module, title (600), artist and queue position (0.82rem muted). Centre: previous, a 40px square violet play or pause button, next; tabular times either side of a violet-filled seek bar. Right: the format line in a violet-on-ink chip with a violet-soft inset outline, volume (muted fill that turns paper white on hover) and close. On mobile it becomes a mini player: art, title, format line, square violet play, and a 2px violet progress line along its top edge that stays seekable.
+Rail ink, 80px, a hairline top edge, three columns. Left: art at a third of a module, title (600), artist and queue position (0.82rem muted). Centre: previous, a 40px square violet play or pause button, next; tabular times either side of a violet-filled seek bar. Right: the key and tempo in muted 600 figures ("8A · 124 BPM", the key's name in its tooltip), the format line in a violet-on-ink chip with a violet-soft inset outline, volume (muted fill that turns paper white on hover) and close. On mobile it becomes a mini player: art, title, format line, square violet play, and a 2px violet progress line along its top edge that stays seekable.
 
 ### Signature: Tracklist
-Rows on hairlines in a grid of number, title, format line, time and an expand chevron; column heads in the label style. Hovering a number swaps it for a violet play glyph. The playing row sits on sheet ink with its title in violet-on-ink and the number replaced by three violet level bars that move while playing and rest when paused or under reduced motion. It is the only violet-lit row anywhere in the app.
+Rows on hairlines in a grid of number, title, key, tempo, format line, time and an expand chevron; column heads in the label style. Key (a Camelot code) and tempo are muted tabular figures; the key's name, Open Key code and source (tags or detected) sit in its tooltip. Hovering a number swaps it for a violet play glyph. The playing row sits on sheet ink with its title in violet-on-ink and the number replaced by three violet level bars that move while playing and rest when paused or under reduced motion. It is the only violet-lit row anywhere in the app.
+
+The tracks page is the crate view of the same rows, with cover thumbnails in place of numbers and a filter bar of plain inputs above: sort, a tempo range, a key, "Include keys that mix" and "Match what's playing". Its Play button is the page's one spot-violet control.
 
 ## Do's and Don'ts
 
@@ -277,4 +279,5 @@ Rows on hairlines in a grid of number, title, format line, time and an expand ch
 - **Don't** add shadows to resting surfaces; `--shadow` is only for things that float over content.
 - **Don't** print album covers in duotone, or tint the duotone with the spot violet.
 - **Don't** set proportional figures in any number column.
-- **Don't** add BPM or key columns until the product computes them.
+- **Don't** fill in a key or tempo the server did not send. Detections below their confidence threshold are left out on purpose, and an empty cell is the honest answer.
+- **Don't** colour keys by their place on the Camelot wheel; the code is the signal, and violet stays for playback.

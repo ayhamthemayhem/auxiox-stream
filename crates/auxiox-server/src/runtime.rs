@@ -14,7 +14,7 @@ use auxiox_core::new_id;
 use auxiox_core::time::{DAY_MS, now_ms};
 use auxiox_db::jobs::{JobRow, NewJob};
 use auxiox_db::{files, kv};
-use auxiox_scanner::ScanRequest;
+use auxiox_scanner::{ScanRequest, analysis};
 use tokio::sync::{Notify, Semaphore, watch};
 use tracing::{error, info, warn};
 
@@ -175,7 +175,7 @@ impl Runtime {
                 albums_rebuilt: report.albums_rebuilt,
             }));
         }
-        if files::count_pending_analysis(db).await.unwrap_or(0) > 0 {
+        if files::count_pending_analysis(db, analysis::REVISION).await.unwrap_or(0) > 0 {
             self.queue_analysis().await;
         }
         queue_metadata_if_pending(&self.state).await;
@@ -234,10 +234,11 @@ impl Runtime {
         }
     }
 
-    /// Loudness and Chromaprint for every file that has not been analysed yet (SCAN-007).
+    /// Loudness, Chromaprint, tempo and key for every file not yet analysed by the current
+    /// revision of the analysis (SCAN-007, SCAN-009).
     async fn analyze(self: &Arc<Self>, job: &JobRow) -> Result<Option<String>, String> {
         let db = &self.state.db;
-        let total = files::count_pending_analysis(db).await.map_err(|e| e.to_string())?;
+        let total = files::count_pending_analysis(db, analysis::REVISION).await.map_err(|e| e.to_string())?;
         let reporter = ProgressReporter::start(self.clone(), job.clone());
         let sem = Arc::new(Semaphore::new(self.analysis_concurrency.max(1)));
         let (mut done, mut failed) = (0i64, 0i64);
@@ -245,39 +246,52 @@ impl Runtime {
             if *self.shutdown.borrow() {
                 break Err("server shutting down".to_string());
             }
-            let batch = match files::pending_analysis(db, ANALYSIS_BATCH).await {
+            let batch = match files::pending_analysis(db, analysis::REVISION, ANALYSIS_BATCH).await {
                 Ok(b) if b.is_empty() => break Ok(()),
                 Ok(b) => b,
                 Err(e) => break Err(e.to_string()),
             };
             let mut tasks = Vec::with_capacity(batch.len());
-            for (id, path) in batch {
+            for file in batch {
                 let permit = sem.clone().acquire_owned().await.map_err(|e| e.to_string())?;
                 let ffmpeg = self.ffmpeg.clone();
-                let p = path.clone();
+                let p = file.path.clone();
                 let handle = tokio::task::spawn_blocking(move || {
                     let _permit = permit;
-                    auxiox_scanner::analysis::analyze(std::path::Path::new(&p), &ffmpeg)
+                    analysis::analyze(std::path::Path::new(&p), &ffmpeg)
                 });
-                tasks.push((id, path, handle));
+                tasks.push((file, handle));
             }
-            for (id, path, handle) in tasks {
+            for (file, handle) in tasks {
+                let (id, path) = (file.id, file.path);
+                let (tag_bpm, tag_key) = analysis::tagged_tempo_key_json(&file.raw_tags);
                 let outcome = match handle.await {
                     Ok(r) => r,
                     Err(e) if e.is_panic() => Err(format!("decoder panicked: {}", panic_message(e.into_panic()))),
                     Err(e) => Err(e.to_string()),
                 };
                 let now = now_ms();
-                let res = match &outcome {
-                    Ok(a) => {
-                        files::set_analysis(db, &id, a.lufs, a.true_peak_db, a.chromaprint.as_deref(), None, now).await
-                    }
+                let result = match outcome {
+                    Ok(a) => files::AnalysisResult {
+                        lufs: a.lufs,
+                        true_peak_db: a.true_peak_db,
+                        chromaprint: a.chromaprint,
+                        // Detections below their threshold keep only the confidence.
+                        bpm: a.tempo.and_then(|t| t.trusted()),
+                        bpm_confidence: a.tempo.map(|t| t.confidence),
+                        musical_key: a.key.and_then(|k| k.trusted()).map(|k| i64::from(k.code())),
+                        key_confidence: a.key.map(|k| k.confidence),
+                        tag_bpm,
+                        tag_key,
+                        error: None,
+                    },
                     Err(e) => {
                         failed += 1;
                         warn!(path, error = %e, "analysis failed");
-                        files::set_analysis(db, &id, None, None, None, Some(e), now).await
+                        files::AnalysisResult { tag_bpm, tag_key, error: Some(e), ..Default::default() }
                     }
                 };
+                let res = files::set_analysis(db, &id, &result, analysis::REVISION, now).await;
                 if let Err(e) = res {
                     return Err(e.to_string());
                 }

@@ -12,14 +12,20 @@ The full product specification is [AUXIOX_SPEC.md](AUXIOX_SPEC.md).
 | Milestone | | |
 |---|---|---|
 | **M1 — Foundation and scanning** | done | server, config, database, job queue, accounts, tag scanner, album grouping, stable file IDs, API, PWA for browsing the library |
-| M2 — Metadata and credits | next | MusicBrainz, Discogs, AcoustID, cover art, credits, search |
-| M3 — Playback in the PWA | | streaming, gapless, queue sync |
+| **M2 — Metadata and credits** | done | MusicBrainz, Discogs, AcoustID, cover art, credits, search |
+| M3 — Playback in the PWA | next | streaming, gapless, queue sync; tempo and key analysis is already in |
 | M4 — Outside the house | | Tailscale identities, offline downloads |
 | M5 — Zones and hi-res | | DAC output, Squeezebox, UPnP, AirPlay |
 | M6 — Tag writing and polish | | |
 
 Already in place: releases from GitHub with **automatic updates** ([docs/updates.md](docs/updates.md)),
 builds for Linux, macOS, Windows and Docker, and CI on all three operating systems.
+
+Built ahead of M3: the analysis pass detects each track's **tempo (BPM) and musical key**,
+shown as Camelot codes (`8A`) with the key name and Open Key alongside. Values a DJ tagger
+wrote take precedence. The tracks page sorts and filters by tempo and key, can widen a key
+to the keys that mix with it, and can match what's playing
+([docs/spikes/tempo-key.md](docs/spikes/tempo-key.md)).
 
 What M1 can do:
 
