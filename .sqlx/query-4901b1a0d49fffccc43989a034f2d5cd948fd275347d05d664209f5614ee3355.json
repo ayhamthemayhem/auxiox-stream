@@ -1,0 +1,208 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT c.id AS credit_id, c.role, c.category, c.instrument, c.attributes, c.credited_as, c.scope_type,\n                  r.id AS release_id, r.title AS release_title, r.release_group_id, r.date,\n                  rg.year, COALESCE(r.cover_image_id, rg.cover_image_id) AS cover_image_id, r.artist_credit_id,\n                  r.track_count, r.local_track_count,\n                  (SELECT COUNT(*) FROM credit_track ct WHERE ct.credit_id = c.id) AS \"credited_tracks!: i64\"\n           FROM credit c\n           JOIN release r ON r.id = c.release_id AND r.in_library = 1\n           JOIN release_group rg ON rg.id = r.release_group_id\n           WHERE c.artist_id = ?1 AND c.hidden = 0\n           ORDER BY c.category, c.role, rg.year, r.date, r.id",
+  "describe": {
+    "columns": [
+      {
+        "name": "credit_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "role",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "role"
+          }
+        }
+      },
+      {
+        "name": "category",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "name": "instrument",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "instrument"
+          }
+        }
+      },
+      {
+        "name": "attributes",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "attributes"
+          }
+        }
+      },
+      {
+        "name": "credited_as",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "credited_as"
+          }
+        }
+      },
+      {
+        "name": "scope_type",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "scope_type"
+          }
+        }
+      },
+      {
+        "name": "release_id",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "release_title",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "release_group_id",
+        "ordinal": 9,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "release_group_id"
+          }
+        }
+      },
+      {
+        "name": "date",
+        "ordinal": 10,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "date"
+          }
+        }
+      },
+      {
+        "name": "year",
+        "ordinal": 11,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "year"
+          }
+        }
+      },
+      {
+        "name": "cover_image_id",
+        "ordinal": 12,
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "name": "artist_credit_id",
+        "ordinal": 13,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "artist_credit_id"
+          }
+        }
+      },
+      {
+        "name": "track_count",
+        "ordinal": 14,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "track_count"
+          }
+        }
+      },
+      {
+        "name": "local_track_count",
+        "ordinal": 15,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "local_track_count"
+          }
+        }
+      },
+      {
+        "name": "credited_tracks!: i64",
+        "ordinal": 16,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "4901b1a0d49fffccc43989a034f2d5cd948fd275347d05d664209f5614ee3355"
+}

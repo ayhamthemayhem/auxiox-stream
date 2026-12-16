@@ -1,0 +1,178 @@
+{
+  "by_user": false,
+  "candidates": [
+    {
+      "country": "XW",
+      "date": "2022",
+      "disambiguation": null,
+      "formats": [
+        "Digital Media"
+      ],
+      "found_by": "search",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "Late Transit (DJ Mix)",
+      "track_count": 3
+    }
+  ],
+  "files": [
+    {
+      "file": "01 Platform 9 (Mixed).flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "1"
+    },
+    {
+      "file": "02 Night Bus (Mixed).flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "2"
+    },
+    {
+      "file": "03 Terminus (Mixed).flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "3"
+    }
+  ],
+  "folder": "14 Soundtrack and mix/Late Transit (DJ Mix)",
+  "release": {
+    "artist": "Nia Vale",
+    "barcode": null,
+    "country": "XW",
+    "credits": [
+      {
+        "attributes": [],
+        "category": "main_artists",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Mira Sol",
+        "note": null,
+        "role": "primary_artist",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [
+          "1"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "main_artists",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Kite Theory",
+        "note": null,
+        "role": "primary_artist",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [
+          "2"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "main_artists",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Dax Rowan",
+        "note": null,
+        "role": "primary_artist",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [
+          "3"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "main_artists",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Nia Vale",
+        "note": null,
+        "role": "dj_mix",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [],
+        "unresolved": null
+      }
+    ],
+    "date": "2022",
+    "disambiguation": null,
+    "discogs": null,
+    "format": "Digital Media",
+    "genres": [],
+    "has_mbid": true,
+    "images": [
+      "front (folder)"
+    ],
+    "labels": [],
+    "media": [
+      {
+        "format": "Digital Media",
+        "position": 1,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "Mira Sol",
+            "files": 1,
+            "length_ms": 301000,
+            "number": "1",
+            "title": "Platform 9 (Mixed)"
+          },
+          {
+            "artist": "Kite Theory",
+            "files": 1,
+            "length_ms": 276000,
+            "number": "2",
+            "title": "Night Bus (Mixed)"
+          },
+          {
+            "artist": "Dax Rowan",
+            "files": 1,
+            "length_ms": 322000,
+            "number": "3",
+            "title": "Terminus (Mixed)"
+          }
+        ]
+      }
+    ],
+    "release_group": {
+      "primary_type": "album",
+      "secondary_types": [
+        "compilation",
+        "dj-mix"
+      ],
+      "title": "Late Transit (DJ Mix)"
+    },
+    "source": "musicbrainz",
+    "status": "official",
+    "title": "Late Transit (DJ Mix)"
+  },
+  "score": 1.0,
+  "source": "search",
+  "status": "matched"
+}

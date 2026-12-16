@@ -1,0 +1,40 @@
+{
+  "exchanges": [
+    {
+      "request": { "method": "GET", "url": "https://ws.audioscrobbler.com/2.0/?method=album.getinfo&artist=Radiohead&album=OK%20Computer&autocorrect=1&format=json" },
+      "response": {
+        "status": 200,
+        "headers": { "content-type": "application/json" },
+        "body": {
+          "album": {
+            "name": "OK Computer", "artist": "Radiohead", "url": "https://www.last.fm/music/Radiohead/OK+Computer",
+            "listeners": "2345678", "playcount": "123456789",
+            "tags": { "tag": [ { "name": "alternative", "url": "https://www.last.fm/tag/alternative" }, { "name": "rock", "url": "https://www.last.fm/tag/rock" } ] }
+          }
+        }
+      }
+    },
+    {
+      "request": { "method": "GET", "url": "https://ws.audioscrobbler.com/2.0/?method=artist.getinfo&artist=Radiohead&autocorrect=1&format=json" },
+      "response": {
+        "status": 200,
+        "headers": { "content-type": "application/json" },
+        "body": {
+          "artist": {
+            "name": "Radiohead", "url": "https://www.last.fm/music/Radiohead",
+            "stats": { "listeners": "6012345", "playcount": "712345678" },
+            "tags": { "tag": { "name": "alternative", "url": "https://www.last.fm/tag/alternative" } }
+          }
+        }
+      }
+    },
+    {
+      "request": { "method": "GET", "url": "https://ws.audioscrobbler.com/2.0/?method=album.getinfo&artist=Radiohead&album=No%20Such%20Album&autocorrect=1&format=json" },
+      "response": { "status": 404, "headers": { "content-type": "application/json" }, "body": { "error": 6, "message": "Album not found", "links": [] } }
+    },
+    {
+      "request": { "method": "GET", "url": "https://ws.audioscrobbler.com/2.0/?method=artist.getinfo&artist=Key%20Test&autocorrect=1&format=json" },
+      "response": { "status": 403, "headers": { "content-type": "application/json" }, "body": { "error": 10, "message": "Invalid API key - You must be granted a valid key by last.fm", "links": [] } }
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "by_user": false,
+  "candidates": [
+    {
+      "country": "GB",
+      "date": "2015-06-01",
+      "disambiguation": null,
+      "formats": [
+        "CD"
+      ],
+      "found_by": "search",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "Summer Sessions",
+      "track_count": 5
+    }
+  ],
+  "files": [
+    {
+      "file": "01 Heatwave.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "1"
+    },
+    {
+      "file": "02 Open Windows.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "2"
+    },
+    {
+      "file": "03 Paper Boats.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "3"
+    },
+    {
+      "file": "04 Late Bus Home.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "4"
+    },
+    {
+      "file": "05 Citrus.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "5"
+    }
+  ],
+  "folder": "04 Compilation/Summer Sessions",
+  "release": {
+    "artist": "Various Artists",
+    "barcode": null,
+    "country": "GB",
+    "credits": [
+      {
+        "attributes": [],
+        "category": "main_artists",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Mira Sol",
+        "note": null,
+        "role": "primary_artist",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [
+          "1"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "main_artists",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "The Lanterns",
+        "note": null,
+        "role": "primary_artist",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [
+          "2"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "main_artists",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Kite Theory",
+        "note": null,
+        "role": "primary_artist",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [
+          "3"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "main_artists",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "June Hale",
+        "note": null,
+        "role": "primary_artist",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [
+          "3"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "main_artists",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Oskar Bell",
+        "note": null,
+        "role": "primary_artist",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [
+          "4"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "main_artists",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Nia Vale",
+        "note": null,
+        "role": "primary_artist",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [
+          "4"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "main_artists",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Dax Rowan",
+        "note": null,
+        "role": "primary_artist",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [
+          "5"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "main_artists",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Dax Rowan",
+        "note": null,
+        "role": "featured_artist",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [
+          "1"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "main_artists",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Mira Sol",
+        "note": null,
+        "role": "featured_artist",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [
+          "5"
+        ],
+        "unresolved": null
+      }
+    ],
+    "date": "2015-06-01",
+    "disambiguation": null,
+    "discogs": null,
+    "format": "CD",
+    "genres": [],
+    "has_mbid": true,
+    "images": [
+      "front (folder)"
+    ],
+    "labels": [
+      [
+        "Sunny Side",
+        "SS-15"
+      ]
+    ],
+    "media": [
+      {
+        "format": "CD",
+        "position": 1,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "Mira Sol feat. Dax Rowan",
+            "files": 1,
+            "length_ms": 203000,
+            "number": "1",
+            "title": "Heatwave"
+          },
+          {
+            "artist": "The Lanterns",
+            "files": 1,
+            "length_ms": 188000,
+            "number": "2",
+            "title": "Open Windows"
+          },
+          {
+            "artist": "Kite Theory & June Hale",
+            "files": 1,
+            "length_ms": 226000,
+            "number": "3",
+            "title": "Paper Boats"
+          },
+          {
+            "artist": "Oskar Bell x Nia Vale",
+            "files": 1,
+            "length_ms": 241000,
+            "number": "4",
+            "title": "Late Bus Home"
+          },
+          {
+            "artist": "Dax Rowan feat. Mira Sol",
+            "files": 1,
+            "length_ms": 195000,
+            "number": "5",
+            "title": "Citrus"
+          }
+        ]
+      }
+    ],
+    "release_group": {
+      "primary_type": "album",
+      "secondary_types": [
+        "compilation"
+      ],
+      "title": "Summer Sessions"
+    },
+    "source": "musicbrainz",
+    "status": "official",
+    "title": "Summer Sessions"
+  },
+  "score": 1.0,
+  "source": "search",
+  "status": "matched"
+}

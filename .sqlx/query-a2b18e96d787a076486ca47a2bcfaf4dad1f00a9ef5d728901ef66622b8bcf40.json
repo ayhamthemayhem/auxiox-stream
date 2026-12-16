@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE entity_genre SET weight = ?5 WHERE entity_type = ?1 AND entity_id = ?2 AND source = ?3\n               AND genre_id = (SELECT id FROM genre WHERE name_key = ?4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "a2b18e96d787a076486ca47a2bcfaf4dad1f00a9ef5d728901ef66622b8bcf40"
+}

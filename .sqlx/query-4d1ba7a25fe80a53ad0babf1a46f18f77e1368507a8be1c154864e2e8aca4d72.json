@@ -1,0 +1,57 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT f.id, f.path, f.duration_ms, json_extract(f.raw_tags, '$.TITLE[0]') AS \"title?: String\"\n           FROM audio_file f JOIN local_album la ON la.id = f.local_album_id\n           WHERE la.release_id = ?1 AND f.match_flag = 'extra' AND f.deleted_at IS NULL ORDER BY f.path",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "path",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "path"
+          }
+        }
+      },
+      {
+        "name": "duration_ms",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "duration_ms"
+          }
+        }
+      },
+      {
+        "name": "title?: String",
+        "ordinal": 3,
+        "type_info": "Null",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "4d1ba7a25fe80a53ad0babf1a46f18f77e1368507a8be1c154864e2e8aca4d72"
+}

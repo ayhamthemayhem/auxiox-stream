@@ -1,0 +1,30 @@
+{
+  "request": { "method": "GET", "url": "https://coverartarchive.org/release/541a0976-ca45-3c0f-89e5-26bc376f58d1/" },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json" },
+    "body": {
+      "images": [
+        {
+          "approved": true, "back": false, "comment": "", "edit": 17482871, "front": true, "id": 4485432567,
+          "image": "https://coverartarchive.org/release/541a0976-ca45-3c0f-89e5-26bc376f58d1/4485432567.jpg",
+          "thumbnails": {
+            "250": "https://coverartarchive.org/release/541a0976-ca45-3c0f-89e5-26bc376f58d1/4485432567-250.jpg",
+            "500": "https://coverartarchive.org/release/541a0976-ca45-3c0f-89e5-26bc376f58d1/4485432567-500.jpg",
+            "1200": "https://coverartarchive.org/release/541a0976-ca45-3c0f-89e5-26bc376f58d1/4485432567-1200.jpg",
+            "large": "https://coverartarchive.org/release/541a0976-ca45-3c0f-89e5-26bc376f58d1/4485432567-500.jpg",
+            "small": "https://coverartarchive.org/release/541a0976-ca45-3c0f-89e5-26bc376f58d1/4485432567-250.jpg"
+          },
+          "types": ["Front"]
+        },
+        {
+          "approved": false, "back": true, "comment": null, "front": false, "id": "4485432999",
+          "image": "https://coverartarchive.org/release/541a0976-ca45-3c0f-89e5-26bc376f58d1/4485432999.jpg",
+          "thumbnails": { "250": "https://coverartarchive.org/release/541a0976-ca45-3c0f-89e5-26bc376f58d1/4485432999-250.jpg" },
+          "types": ["Back", "Spine"]
+        }
+      ],
+      "release": "https://musicbrainz.org/release/541a0976-ca45-3c0f-89e5-26bc376f58d1"
+    }
+  }
+}

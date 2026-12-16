@@ -8,7 +8,9 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+auxiox-metadata.workspace = true
 image.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true

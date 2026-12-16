@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE credit SET scope_type = ?2, origin = ?3, artist_id = ?4, label_id = ?5, place_id = ?6,\n                            credited_as = ?7, role = ?8, category = ?9, role_raw = ?10, instrument_id = ?11,\n                            instrument = ?12, attributes = ?13, note = ?14, date_begin = ?15, date_end = ?16,\n                            unresolved_tracks = ?17, sources = ?18, confidence = ?19, position = ?20\n                     WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 20
+    },
+    "nullable": []
+  },
+  "hash": "0acf88beb98c8cd341d5f8bc5831a0a3197d2836895dd7fe100e9fc04e86bb63"
+}

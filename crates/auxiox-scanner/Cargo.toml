@@ -9,6 +9,7 @@ publish.workspace = true
 
 [dependencies]
 auxiox-core.workspace = true
+auxiox-credits.workspace = true
 auxiox-db.workspace = true
 base64.workspace = true
 ebur128.workspace = true

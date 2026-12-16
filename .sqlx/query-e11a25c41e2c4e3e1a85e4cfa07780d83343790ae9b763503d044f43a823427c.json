@@ -1,0 +1,98 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id AS local_album_id, folder, match_status, match_source, match_score, match_summary,\n                  match_by_user AS \"match_by_user: bool\"\n           FROM local_album WHERE release_id = ?1 ORDER BY folder",
+  "describe": {
+    "columns": [
+      {
+        "name": "local_album_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "folder",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "folder"
+          }
+        }
+      },
+      {
+        "name": "match_status",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "match_status"
+          }
+        }
+      },
+      {
+        "name": "match_source",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "match_source"
+          }
+        }
+      },
+      {
+        "name": "match_score",
+        "ordinal": 4,
+        "type_info": "Float",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "match_score"
+          }
+        }
+      },
+      {
+        "name": "match_summary",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "match_summary"
+          }
+        }
+      },
+      {
+        "name": "match_by_user: bool",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "match_by_user"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "e11a25c41e2c4e3e1a85e4cfa07780d83343790ae9b763503d044f43a823427c"
+}

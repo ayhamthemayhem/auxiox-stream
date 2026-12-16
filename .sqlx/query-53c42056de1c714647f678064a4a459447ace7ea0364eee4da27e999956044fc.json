@@ -1,0 +1,57 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT w.id, w.title, w.disambiguation,\n                  (SELECT group_concat(DISTINCT a.name) FROM work_credit wc JOIN artist a ON a.id = wc.artist_id\n                   WHERE wc.work_id = w.id) AS writers\n           FROM work w",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "work",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "title",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "work",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "disambiguation",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "work",
+            "name": "disambiguation"
+          }
+        }
+      },
+      {
+        "name": "writers",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "53c42056de1c714647f678064a4a459447ace7ea0364eee4da27e999956044fc"
+}

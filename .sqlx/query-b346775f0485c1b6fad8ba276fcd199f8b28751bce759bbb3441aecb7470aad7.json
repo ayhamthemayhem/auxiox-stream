@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE audio_file SET acoustid_recordings = ?2, acoustid_at = ?3 WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "b346775f0485c1b6fad8ba276fcd199f8b28751bce759bbb3441aecb7470aad7"
+}

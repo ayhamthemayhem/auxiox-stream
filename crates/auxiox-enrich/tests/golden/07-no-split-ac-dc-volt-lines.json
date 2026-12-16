@@ -1,0 +1,96 @@
+{
+  "by_user": false,
+  "candidates": [
+    {
+      "country": "AU",
+      "date": "1990",
+      "disambiguation": null,
+      "formats": [
+        "CD"
+      ],
+      "found_by": "search",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "Volt Lines",
+      "track_count": 3
+    }
+  ],
+  "files": [
+    {
+      "file": "01 Volt Lines.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "1"
+    },
+    {
+      "file": "02 High Wire.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "2"
+    },
+    {
+      "file": "03 Live Rail.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "3"
+    }
+  ],
+  "folder": "07 No split/AC-DC - Volt Lines",
+  "release": {
+    "artist": "AC/DC",
+    "barcode": null,
+    "country": "AU",
+    "credits": [],
+    "date": "1990",
+    "disambiguation": null,
+    "discogs": null,
+    "format": "CD",
+    "genres": [],
+    "has_mbid": true,
+    "images": [
+      "front (folder)"
+    ],
+    "labels": [],
+    "media": [
+      {
+        "format": "CD",
+        "position": 1,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "AC/DC",
+            "files": 1,
+            "length_ms": 240000,
+            "number": "1",
+            "title": "Volt Lines"
+          },
+          {
+            "artist": "AC/DC",
+            "files": 1,
+            "length_ms": 222000,
+            "number": "2",
+            "title": "High Wire"
+          },
+          {
+            "artist": "AC/DC",
+            "files": 1,
+            "length_ms": 251000,
+            "number": "3",
+            "title": "Live Rail"
+          }
+        ]
+      }
+    ],
+    "release_group": {
+      "primary_type": "album",
+      "secondary_types": [],
+      "title": "Volt Lines"
+    },
+    "source": "musicbrainz",
+    "status": "official",
+    "title": "Volt Lines"
+  },
+  "score": 1.0,
+  "source": "search",
+  "status": "matched"
+}

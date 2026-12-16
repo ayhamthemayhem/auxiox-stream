@@ -14,6 +14,7 @@ use auxiox_db::library::{self as lib, CreditName, VARIOUS_ARTISTS_MBID};
 use auxiox_db::{Result, Tx};
 use serde_json::json;
 
+use crate::credits::{CreditExtras, TagFile, store_claims, tag_claims};
 use crate::grouping::{Group, GroupFile, Unit, disc_of, track_sort_key};
 
 /// Shared state for building albums during one scan.
@@ -304,6 +305,21 @@ pub async fn build(
         }
     }
 
+    // A matched album keeps the structure MusicBrainz gave it (CR-008); the matcher
+    // re-aligns its files, which `update_local_album` has asked for.
+    if let Some(release_id) = lib::matched_release_of_local_album(tx, &la_id).await? {
+        let cover_id = set_cover(tx, &release_id, files, cover, now).await?;
+        let cover_id = match cover_id {
+            Some(id) => Some(id),
+            None => auxiox_db::metadata::best_front_cover(tx, &release_id).await?,
+        };
+        lib::refresh_release_summary(tx, &release_id, quality_of(files).as_deref(), cover_id.as_deref()).await?;
+        if let Some(rg) = lib::release_group_of(tx, &release_id).await? {
+            lib::refresh_release_group_summary(tx, &rg).await?;
+        }
+        return Ok(la_id);
+    }
+
     // Album artist credit and release group.
     let aa_names: Vec<&str> = t.album_artist_names.iter().map(String::as_str).collect();
     let aa_mbids: Vec<&str> = t.album_artist_mbids.iter().map(String::as_str).collect();
@@ -376,6 +392,7 @@ pub async fn build(
         by_disc.entry(disc_of(f.gf)).or_default().push(f);
     }
     let mut medium_ids = Vec::new();
+    let mut track_order: Vec<(String, Vec<&BuildFile<'_>>)> = Vec::new();
     let mut credit_cache: HashMap<(String, Vec<String>, Vec<String>), String> = HashMap::new();
     for (disc, disc_files) in &by_disc {
         let mut disc_files = disc_files.clone();
@@ -474,13 +491,42 @@ pub async fn build(
             for c in copies {
                 lib::link_file(tx, &c.file.id, &track_id, "tags").await?;
             }
+            track_order.push((track_id, copies.clone()));
         }
     }
     lib::delete_other_media(tx, &release_id, &medium_ids).await?;
     lib::delete_unlinked_tracks(tx, &release_id).await?;
 
-    // Genres, cover, summaries.
+    // Genres, credits from tags (CR-009), cover, summaries.
     lib::set_genres(tx, "release_group", &rg_id, "tags", &t.genres).await?;
+    let mut tag_files = Vec::new();
+    for (i, (_, copies)) in track_order.iter().enumerate() {
+        for c in copies {
+            tag_files.push(TagFile { track_index: i, file_id: &c.file.id, tags: &c.gf.tags });
+        }
+    }
+    let claims = tag_claims(tx, &tag_files, now).await?;
+    let track_ids: Vec<String> = track_order.iter().map(|(id, _)| id.clone()).collect();
+    store_claims(tx, &release_id, claims, &track_ids, &CreditExtras::default()).await?;
+
+    let image_id = set_cover(tx, &release_id, files, cover, now).await?;
+    let quality = quality_of(files);
+    lib::refresh_release_summary(tx, &release_id, quality.as_deref(), image_id.as_deref()).await?;
+    lib::refresh_release_group_summary(tx, &rg_id).await?;
+    if let Some(prev) = previous_rg {
+        lib::refresh_release_group_summary(tx, &prev).await?;
+    }
+    Ok(la_id)
+}
+
+/// Sets the release's local front cover (folder image or embedded picture).
+async fn set_cover(
+    tx: &mut Tx,
+    release_id: &str,
+    files: &[BuildFile<'_>],
+    cover: Option<&Path>,
+    now: i64,
+) -> Result<Option<String>> {
     let cover_ref;
     let image = match (cover, files.iter().find(|f| f.file.picture_hash.is_some())) {
         (Some(path), _) => {
@@ -499,15 +545,17 @@ pub async fn build(
     };
     let image_data = image.as_ref().map(|(r, h, m, s)| lib::ImageData {
         entity_type: "release",
-        entity_id: &release_id,
+        entity_id: release_id,
         kind: "front",
         source: s,
         source_ref: r,
         hash: h.as_deref(),
         mime: m.as_deref(),
     });
-    let image_id = lib::set_local_image(tx, image_data.as_ref(), "release", &release_id, "front", now).await?;
+    lib::set_local_image(tx, image_data.as_ref(), "release", release_id, "front", now).await
+}
 
+fn quality_of(files: &[BuildFile<'_>]) -> Option<String> {
     let qualities: Vec<FileQuality> = files
         .iter()
         .map(|f| FileQuality {
@@ -517,13 +565,7 @@ pub async fn build(
             bit_depth: f.file.bit_depth.map(|b| b as u32),
         })
         .collect();
-    let quality = group_label(&qualities);
-    lib::refresh_release_summary(tx, &release_id, quality.as_deref(), image_id.as_deref()).await?;
-    lib::refresh_release_group_summary(tx, &rg_id).await?;
-    if let Some(prev) = previous_rg {
-        lib::refresh_release_group_summary(tx, &prev).await?;
-    }
-    Ok(la_id)
+    group_label(&qualities)
 }
 
 fn file_stem(path: &str) -> String {

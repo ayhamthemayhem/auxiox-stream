@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO listener_stat (entity_type, entity_id, source, listeners, plays, fetched_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)\n         ON CONFLICT (entity_type, entity_id, source) DO UPDATE SET listeners = excluded.listeners, plays = excluded.plays,\n             fetched_at = excluded.fetched_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": []
+  },
+  "hash": "88b70f39728d383cab0dea7cb1bf9ab50a7287bf12bfffd5a6f958e8861d5716"
+}

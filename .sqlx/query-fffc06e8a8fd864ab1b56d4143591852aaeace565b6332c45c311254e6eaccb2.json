@@ -1,0 +1,194 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT entity_type, entity_id, name, subtitle, text, artist_text, album_text, label_text, genre_text, roles,\n                  format, quality, year, image_id, boost\n           FROM search_doc WHERE text LIKE ?1 OR text LIKE ?2 ORDER BY boost DESC LIMIT ?3",
+  "describe": {
+    "columns": [
+      {
+        "name": "entity_type",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "search_doc",
+            "name": "entity_type"
+          }
+        }
+      },
+      {
+        "name": "entity_id",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "search_doc",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "search_doc",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "subtitle",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "search_doc",
+            "name": "subtitle"
+          }
+        }
+      },
+      {
+        "name": "text",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "search_doc",
+            "name": "text"
+          }
+        }
+      },
+      {
+        "name": "artist_text",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "search_doc",
+            "name": "artist_text"
+          }
+        }
+      },
+      {
+        "name": "album_text",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "search_doc",
+            "name": "album_text"
+          }
+        }
+      },
+      {
+        "name": "label_text",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "search_doc",
+            "name": "label_text"
+          }
+        }
+      },
+      {
+        "name": "genre_text",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "search_doc",
+            "name": "genre_text"
+          }
+        }
+      },
+      {
+        "name": "roles",
+        "ordinal": 9,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "search_doc",
+            "name": "roles"
+          }
+        }
+      },
+      {
+        "name": "format",
+        "ordinal": 10,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "search_doc",
+            "name": "format"
+          }
+        }
+      },
+      {
+        "name": "quality",
+        "ordinal": 11,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "search_doc",
+            "name": "quality"
+          }
+        }
+      },
+      {
+        "name": "year",
+        "ordinal": 12,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "search_doc",
+            "name": "year"
+          }
+        }
+      },
+      {
+        "name": "image_id",
+        "ordinal": 13,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "search_doc",
+            "name": "image_id"
+          }
+        }
+      },
+      {
+        "name": "boost",
+        "ordinal": 14,
+        "type_info": "Float",
+        "origin": {
+          "Table": {
+            "table": "search_doc",
+            "name": "boost"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "fffc06e8a8fd864ab1b56d4143591852aaeace565b6332c45c311254e6eaccb2"
+}

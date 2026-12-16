@@ -213,6 +213,17 @@ pub struct ReleaseData<'a> {
     pub format: Option<&'a str>,
 }
 
+/// The release a local album was matched to (MusicBrainz or Discogs), if any.
+pub async fn matched_release_of_local_album(tx: &mut Tx, local_album_id: &str) -> Result<Option<String>> {
+    Ok(sqlx::query_scalar!(
+        r#"SELECT r.id AS "id!" FROM local_album la JOIN release r ON r.id = la.release_id
+           WHERE la.id = ?1 AND r.source <> 'tags' AND la.match_status = 'matched'"#,
+        local_album_id
+    )
+    .fetch_optional(&mut **tx)
+    .await?)
+}
+
 /// The tag-derived release owned by a local album, if any.
 pub async fn release_of_local_album(tx: &mut Tx, local_album_id: &str) -> Result<Option<String>> {
     Ok(sqlx::query_scalar!(
@@ -675,8 +686,8 @@ pub async fn insert_local_album(tx: &mut Tx, d: &LocalAlbumData<'_>, now: i64) -
     let id = new_id();
     sqlx::query!(
         "INSERT INTO local_album (id, folder, group_key, title, artist_name, year, file_count, disc_count, is_unsorted,
-                                  tag_summary, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11)",
+                                  tag_summary, match_requested_at, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11, ?11)",
         id,
         d.folder,
         d.group_key,
@@ -696,8 +707,9 @@ pub async fn insert_local_album(tx: &mut Tx, d: &LocalAlbumData<'_>, now: i64) -
 
 pub async fn update_local_album(tx: &mut Tx, id: &str, d: &LocalAlbumData<'_>, now: i64) -> Result<()> {
     sqlx::query!(
+        // Its files changed: the matcher looks at it again (and re-aligns a matched album).
         "UPDATE local_album SET folder = ?2, group_key = ?3, title = ?4, artist_name = ?5, year = ?6, file_count = ?7,
-                disc_count = ?8, is_unsorted = ?9, tag_summary = ?10, updated_at = ?11
+                disc_count = ?8, is_unsorted = ?9, tag_summary = ?10, updated_at = ?11, match_requested_at = ?11
          WHERE id = ?1",
         id,
         d.folder,
@@ -843,13 +855,18 @@ pub async fn cleanup_orphans(db: &Db) -> Result<u64> {
     .await?
     .rows_affected();
     n += sqlx::query!(
-        "DELETE FROM artist WHERE source = 'tags' AND NOT EXISTS (SELECT 1 FROM artist_credit_name a WHERE a.artist_id = artist.id)"
+        "DELETE FROM artist WHERE source = 'tags'
+           AND NOT EXISTS (SELECT 1 FROM artist_credit_name a WHERE a.artist_id = artist.id)
+           AND NOT EXISTS (SELECT 1 FROM credit c WHERE c.artist_id = artist.id)
+           AND NOT EXISTS (SELECT 1 FROM work_credit w WHERE w.artist_id = artist.id)
+           AND NOT EXISTS (SELECT 1 FROM artist_member m WHERE m.group_id = artist.id OR m.member_id = artist.id)"
     )
     .execute(&mut *tx)
     .await?
     .rows_affected();
     n += sqlx::query!(
-        "DELETE FROM label WHERE source = 'tags' AND NOT EXISTS (SELECT 1 FROM release_label rl WHERE rl.label_id = label.id)"
+        "DELETE FROM label WHERE source = 'tags' AND NOT EXISTS (SELECT 1 FROM release_label rl WHERE rl.label_id = label.id)
+           AND NOT EXISTS (SELECT 1 FROM credit c WHERE c.label_id = label.id)"
     )
     .execute(&mut *tx)
     .await?
@@ -886,10 +903,15 @@ pub async fn refresh_artist_counts(db: &Db) -> Result<()> {
                 JOIN track t ON t.artist_credit_id = acn.artist_credit_id
                 JOIN file_track_link l ON l.track_id = t.id
                 JOIN audio_file f ON f.id = l.audio_file_id AND f.deleted_at IS NULL
-                WHERE acn.artist_id = artist.id)"
+                WHERE acn.artist_id = artist.id),
+            credit_count = (
+                SELECT COUNT(DISTINCT c.release_id) FROM credit c JOIN release r ON r.id = c.release_id AND r.in_library = 1
+                WHERE c.artist_id = artist.id AND c.hidden = 0)"
     )
     .execute(&db.pool)
     .await?;
-    sqlx::query!("UPDATE artist SET in_library = (album_count > 0 OR track_count > 0)").execute(&db.pool).await?;
+    sqlx::query!("UPDATE artist SET in_library = (album_count > 0 OR track_count > 0 OR credit_count > 0)")
+        .execute(&db.pool)
+        .await?;
     Ok(())
 }

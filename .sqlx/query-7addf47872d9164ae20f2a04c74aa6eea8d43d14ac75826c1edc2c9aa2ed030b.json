@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE label SET discogs_id = COALESCE(discogs_id, ?2) WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "7addf47872d9164ae20f2a04c74aa6eea8d43d14ac75826c1edc2c9aa2ed030b"
+}

@@ -1,0 +1,19 @@
+[package]
+name = "auxiox-credits"
+description = "Auxiox credit normalisation: MusicBrainz, Discogs and tag credits mapped to one role taxonomy, and merged"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

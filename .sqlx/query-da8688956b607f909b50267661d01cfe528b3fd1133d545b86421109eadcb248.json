@@ -1,0 +1,38 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT user_id, release_id FROM preferred_edition WHERE release_group_id = ?1 AND user_id IN (?2, '')",
+  "describe": {
+    "columns": [
+      {
+        "name": "user_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "preferred_edition",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "name": "release_id",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "preferred_edition",
+            "name": "release_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "da8688956b607f909b50267661d01cfe528b3fd1133d545b86421109eadcb248"
+}

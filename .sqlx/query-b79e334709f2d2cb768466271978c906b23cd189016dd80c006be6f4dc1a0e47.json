@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE audio_file SET match_flag = NULL WHERE local_album_id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "b79e334709f2d2cb768466271978c906b23cd189016dd80c006be6f4dc1a0e47"
+}

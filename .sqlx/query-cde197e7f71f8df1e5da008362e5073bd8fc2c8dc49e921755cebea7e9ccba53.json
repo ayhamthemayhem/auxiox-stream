@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE release SET discogs_release_id = ?2, discogs_extras = ?3, discogs_fetched_at = ?4 WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "cde197e7f71f8df1e5da008362e5073bd8fc2c8dc49e921755cebea7e9ccba53"
+}

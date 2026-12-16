@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE release_group SET mbid = ?2, group_key = ?3, title = ?4, sort_title = ?5, disambiguation = ?6,\n                        primary_type = ?7, secondary_types = ?8, first_release_date = COALESCE(?9, first_release_date),\n                        artist_credit_id = ?10, source = 'musicbrainz', updated_at = ?11\n                 WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 11
+    },
+    "nullable": []
+  },
+  "hash": "8e7794b7fbc2ccc4878cd660af8d87ed40ec80d901b0cd735cfd08d349505b6a"
+}

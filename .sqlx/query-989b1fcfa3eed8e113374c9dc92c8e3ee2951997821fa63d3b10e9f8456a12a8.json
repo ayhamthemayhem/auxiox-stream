@@ -1,0 +1,98 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id, entity_type, entity_id, field, value, user_id, created_at FROM field_override\n         WHERE entity_type = ?1 AND entity_id IN (SELECT value FROM json_each(?2)) AND (user_id IS NULL OR user_id = ?3)",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "field_override",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "entity_type",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "field_override",
+            "name": "entity_type"
+          }
+        }
+      },
+      {
+        "name": "entity_id",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "field_override",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "name": "field",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "field_override",
+            "name": "field"
+          }
+        }
+      },
+      {
+        "name": "value",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "field_override",
+            "name": "value"
+          }
+        }
+      },
+      {
+        "name": "user_id",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "field_override",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "name": "created_at",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "field_override",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "989b1fcfa3eed8e113374c9dc92c8e3ee2951997821fa63d3b10e9f8456a12a8"
+}

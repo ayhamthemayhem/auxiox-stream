@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id FROM artist WHERE name_key = ?1 AND mbid IS NULL AND source = 'tags'\n                 ORDER BY created_at LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "363d9a9445f6d8265ecc7ed630ff14da831aa1ecf01a9965c56bb4e83b388d81"
+}

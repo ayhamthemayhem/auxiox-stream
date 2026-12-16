@@ -1,0 +1,18 @@
+{
+  "request": { "method": "GET", "url": "https://api.discogs.com/database/search?type=release&barcode=724385522918" },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json" },
+    "body": {
+      "pagination": { "page": 1, "pages": 1, "per_page": 50, "items": 1, "urls": {} },
+      "results": [
+        {
+          "country": "UK", "year": "1997", "format": ["Vinyl", "LP", "Album"], "label": ["Parlophone", "EMI"],
+          "type": "release", "genre": ["Electronic", "Rock"], "style": ["Alternative Rock"], "id": 216593,
+          "barcode": ["724385522918", "7 24385 52291 8"], "master_id": 21491, "catno": "NODATA 02",
+          "title": "Radiohead - OK Computer", "uri": "/release/216593-Radiohead-OK-Computer"
+        }
+      ]
+    }
+  }
+}

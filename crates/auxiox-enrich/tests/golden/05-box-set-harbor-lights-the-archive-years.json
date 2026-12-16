@@ -1,0 +1,231 @@
+{
+  "by_user": false,
+  "candidates": [
+    {
+      "country": "GB",
+      "date": "2020-11-20",
+      "disambiguation": null,
+      "formats": [
+        "CD",
+        "CD",
+        "CD"
+      ],
+      "found_by": "tag_mbid",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "The Archive Years",
+      "track_count": 12
+    }
+  ],
+  "files": [
+    {
+      "file": "01 Archive 1.1.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "1"
+    },
+    {
+      "file": "02 Archive 1.2.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "2"
+    },
+    {
+      "file": "03 Archive 1.3.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "3"
+    },
+    {
+      "file": "04 Archive 1.4.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "4"
+    },
+    {
+      "file": "01 Archive 2.1.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "1"
+    },
+    {
+      "file": "02 Archive 2.2.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "2"
+    },
+    {
+      "file": "03 Archive 2.3.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "3"
+    },
+    {
+      "file": "04 Archive 2.4.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "4"
+    },
+    {
+      "file": "01 Archive 3.1.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "1"
+    },
+    {
+      "file": "02 Archive 3.2.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "2"
+    },
+    {
+      "file": "03 Archive 3.3.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "3"
+    },
+    {
+      "file": "04 Archive 3.4.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "4"
+    }
+  ],
+  "folder": "05 Box set/Harbor Lights - The Archive Years",
+  "release": {
+    "artist": "Harbor Lights",
+    "barcode": null,
+    "country": "GB",
+    "credits": [],
+    "date": "2020-11-20",
+    "disambiguation": null,
+    "discogs": null,
+    "format": "3×CD",
+    "genres": [],
+    "has_mbid": true,
+    "images": [
+      "front (folder)"
+    ],
+    "labels": [],
+    "media": [
+      {
+        "format": "CD",
+        "position": 1,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "Harbor Lights",
+            "files": 1,
+            "length_ms": 160000,
+            "number": "1",
+            "title": "Archive 1.1"
+          },
+          {
+            "artist": "Harbor Lights",
+            "files": 1,
+            "length_ms": 170000,
+            "number": "2",
+            "title": "Archive 1.2"
+          },
+          {
+            "artist": "Harbor Lights",
+            "files": 1,
+            "length_ms": 180000,
+            "number": "3",
+            "title": "Archive 1.3"
+          },
+          {
+            "artist": "Harbor Lights",
+            "files": 1,
+            "length_ms": 190000,
+            "number": "4",
+            "title": "Archive 1.4"
+          }
+        ]
+      },
+      {
+        "format": "CD",
+        "position": 2,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "Harbor Lights",
+            "files": 1,
+            "length_ms": 160000,
+            "number": "1",
+            "title": "Archive 2.1"
+          },
+          {
+            "artist": "Harbor Lights",
+            "files": 1,
+            "length_ms": 170000,
+            "number": "2",
+            "title": "Archive 2.2"
+          },
+          {
+            "artist": "Harbor Lights",
+            "files": 1,
+            "length_ms": 180000,
+            "number": "3",
+            "title": "Archive 2.3"
+          },
+          {
+            "artist": "Harbor Lights",
+            "files": 1,
+            "length_ms": 190000,
+            "number": "4",
+            "title": "Archive 2.4"
+          }
+        ]
+      },
+      {
+        "format": "CD",
+        "position": 3,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "Harbor Lights",
+            "files": 1,
+            "length_ms": 160000,
+            "number": "1",
+            "title": "Archive 3.1"
+          },
+          {
+            "artist": "Harbor Lights",
+            "files": 1,
+            "length_ms": 170000,
+            "number": "2",
+            "title": "Archive 3.2"
+          },
+          {
+            "artist": "Harbor Lights",
+            "files": 1,
+            "length_ms": 180000,
+            "number": "3",
+            "title": "Archive 3.3"
+          },
+          {
+            "artist": "Harbor Lights",
+            "files": 1,
+            "length_ms": 190000,
+            "number": "4",
+            "title": "Archive 3.4"
+          }
+        ]
+      }
+    ],
+    "release_group": {
+      "primary_type": "album",
+      "secondary_types": [
+        "compilation"
+      ],
+      "title": "The Archive Years"
+    },
+    "source": "musicbrainz",
+    "status": "official",
+    "title": "The Archive Years"
+  },
+  "score": 1.0,
+  "source": "tag_mbid",
+  "status": "matched"
+}

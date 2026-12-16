@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM file_track_link WHERE audio_file_id IN (SELECT id FROM audio_file WHERE local_album_id = ?1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "090e2fd8233b02ae4565239dba41c8bd163d863487fa7fbeffeab739483ac50f"
+}

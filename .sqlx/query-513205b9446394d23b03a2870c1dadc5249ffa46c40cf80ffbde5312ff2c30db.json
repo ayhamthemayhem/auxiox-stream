@@ -1,0 +1,50 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT g.name, eg.source, eg.weight FROM entity_genre eg JOIN genre g ON g.id = eg.genre_id\n         WHERE eg.entity_type = ?1 AND eg.entity_id = ?2\n         ORDER BY CASE eg.source WHEN 'musicbrainz' THEN 0 ELSE 1 END, eg.weight DESC, g.name",
+  "describe": {
+    "columns": [
+      {
+        "name": "name",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "genre",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "source",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "entity_genre",
+            "name": "source"
+          }
+        }
+      },
+      {
+        "name": "weight",
+        "ordinal": 2,
+        "type_info": "Float",
+        "origin": {
+          "Table": {
+            "table": "entity_genre",
+            "name": "weight"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "513205b9446394d23b03a2870c1dadc5249ffa46c40cf80ffbde5312ff2c30db"
+}

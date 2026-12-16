@@ -1,0 +1,52 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT w.id AS work_id, w.title, group_concat(DISTINCT wc.role) AS \"roles!: String\",\n                  (SELECT COUNT(DISTINCT rw.recording_id) FROM recording_work rw\n                   JOIN track t ON t.recording_id = rw.recording_id\n                   JOIN file_track_link l ON l.track_id = t.id\n                   JOIN audio_file f ON f.id = l.audio_file_id AND f.deleted_at IS NULL\n                   WHERE rw.work_id = w.id) AS \"recordings_in_library!: i64\"\n           FROM work_credit wc JOIN work w ON w.id = wc.work_id\n           WHERE wc.artist_id = ?1\n           GROUP BY w.id ORDER BY w.title",
+  "describe": {
+    "columns": [
+      {
+        "name": "work_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "work",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "title",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "work",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "roles!: String",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "name": "recordings_in_library!: i64",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "b6c110167457a6d4edfede2e8318bad5f1ad9b23b5ac0a6027354aa21da7009d"
+}

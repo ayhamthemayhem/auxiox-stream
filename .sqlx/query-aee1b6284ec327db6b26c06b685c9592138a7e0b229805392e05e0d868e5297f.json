@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE release_group SET fetched_at = ?2, enrich_priority = 0 WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "aee1b6284ec327db6b26c06b685c9592138a7e0b229805392e05e0d868e5297f"
+}

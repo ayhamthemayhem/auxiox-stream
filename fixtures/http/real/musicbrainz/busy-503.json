@@ -1,0 +1,1 @@
+{"request":{"method":"GET","url":"https://musicbrainz.org/ws/2/release/00000000-0000-0000-0000-000000000000?fmt=json"},"recorded_at":"2026-12-16","response":{"status":503,"headers":{"retry-after":"1","x-ratelimit-zone":"global","content-type":"application/json; charset=utf-8"},"body":{"error":"The MusicBrainz web server is currently busy. Please try again later."}}}

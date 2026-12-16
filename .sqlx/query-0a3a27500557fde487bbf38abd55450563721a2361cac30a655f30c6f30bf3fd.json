@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE label SET mbid = ?2, name = ?3, name_key = ?4, disambiguation = COALESCE(?5, disambiguation),\n                        type = COALESCE(?6, type), country = COALESCE(?7, country), label_code = COALESCE(?8, label_code),\n                        source = 'musicbrainz', updated_at = ?9\n                 WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 9
+    },
+    "nullable": []
+  },
+  "hash": "0a3a27500557fde487bbf38abd55450563721a2361cac30a655f30c6f30bf3fd"
+}

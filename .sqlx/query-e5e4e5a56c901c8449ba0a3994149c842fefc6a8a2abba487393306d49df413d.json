@@ -1,0 +1,122 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id, kind, source, source_url, attribution, license, comment, width, height FROM image\n         WHERE entity_type = ?1 AND entity_id = ?2\n         ORDER BY CASE kind WHEN 'front' THEN 0 WHEN 'back' THEN 1 WHEN 'booklet' THEN 2 WHEN 'medium' THEN 3 ELSE 4 END,\n                  CASE source WHEN 'folder' THEN 0 WHEN 'embedded' THEN 1 ELSE 2 END, position",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "image",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "kind",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "image",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "name": "source",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "image",
+            "name": "source"
+          }
+        }
+      },
+      {
+        "name": "source_url",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "image",
+            "name": "source_url"
+          }
+        }
+      },
+      {
+        "name": "attribution",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "image",
+            "name": "attribution"
+          }
+        }
+      },
+      {
+        "name": "license",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "image",
+            "name": "license"
+          }
+        }
+      },
+      {
+        "name": "comment",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "image",
+            "name": "comment"
+          }
+        }
+      },
+      {
+        "name": "width",
+        "ordinal": 7,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "image",
+            "name": "width"
+          }
+        }
+      },
+      {
+        "name": "height",
+        "ordinal": 8,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "image",
+            "name": "height"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "e5e4e5a56c901c8449ba0a3994149c842fefc6a8a2abba487393306d49df413d"
+}

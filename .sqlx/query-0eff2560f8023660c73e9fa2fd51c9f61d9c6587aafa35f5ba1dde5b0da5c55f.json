@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE image SET kind = ?2, position = ?3, source_url = ?4, attribution = ?5, license = ?6, comment = ?7,\n                            width = COALESCE(?8, width), height = COALESCE(?9, height), updated_at = ?10\n                     WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 10
+    },
+    "nullable": []
+  },
+  "hash": "0eff2560f8023660c73e9fa2fd51c9f61d9c6587aafa35f5ba1dde5b0da5c55f"
+}

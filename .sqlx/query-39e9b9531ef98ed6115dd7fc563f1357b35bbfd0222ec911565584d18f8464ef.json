@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE artist SET fetched_at = ?2, enrich_priority = 0 WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "39e9b9531ef98ed6115dd7fc563f1357b35bbfd0222ec911565584d18f8464ef"
+}

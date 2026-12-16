@@ -1,0 +1,63 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT COUNT(*) AS \"total!: i64\",\n                  COALESCE(SUM(match_checked_at IS NOT NULL), 0) AS \"checked!: i64\",\n                  COALESCE(SUM(match_status = 'matched'), 0) AS \"matched!: i64\",\n                  COALESCE(SUM(match_status = 'review'), 0) AS \"review!: i64\",\n                  COALESCE(SUM(match_status = 'unmatched'), 0) AS \"unmatched!: i64\",\n                  COALESCE(SUM(match_status = 'not_on_musicbrainz'), 0) AS \"nomb!: i64\",\n                  COALESCE(SUM(match_requested_at IS NOT NULL\n                               AND (match_checked_at IS NULL OR match_checked_at < match_requested_at)), 0) AS \"pending!: i64\"\n           FROM local_album WHERE file_count > 0",
+  "describe": {
+    "columns": [
+      {
+        "name": "total!: i64",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "checked!: i64",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "matched!: i64",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "review!: i64",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "unmatched!: i64",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "nomb!: i64",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "pending!: i64",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "cfdf7ec10332f59e685946f230863a40fbcd22cbcd93ad40b91e6f5327b2eb1e"
+}

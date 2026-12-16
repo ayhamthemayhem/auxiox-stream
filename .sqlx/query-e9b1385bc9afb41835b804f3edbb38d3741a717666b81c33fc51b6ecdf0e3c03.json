@@ -1,0 +1,57 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT l.id, l.name, l.country,\n                  (SELECT COUNT(*) FROM release_label rl JOIN release r ON r.id = rl.release_id AND r.in_library = 1\n                   WHERE rl.label_id = l.id) AS \"n!: i64\"\n           FROM label l",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "label",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "label",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "country",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "label",
+            "name": "country"
+          }
+        }
+      },
+      {
+        "name": "n!: i64",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "e9b1385bc9afb41835b804f3edbb38d3741a717666b81c33fc51b6ecdf0e3c03"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT OR IGNORE INTO credit_track (credit_id, track_id) VALUES (?1, ?2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "0f92544c7c907286e3a79d2041946c7f26ba7207a7fbef2d5b92f3f32f74cfa9"
+}

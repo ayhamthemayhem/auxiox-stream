@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE local_album SET match_priority = ?2\n         WHERE release_id IN (SELECT id FROM release WHERE release_group_id = ?1)\n           AND match_requested_at IS NOT NULL AND (match_checked_at IS NULL OR match_checked_at < match_requested_at)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "0123f560db963dd0505a6c220535ba3ad9a67a39ee7af3c01978f2f5e7321b2e"
+}

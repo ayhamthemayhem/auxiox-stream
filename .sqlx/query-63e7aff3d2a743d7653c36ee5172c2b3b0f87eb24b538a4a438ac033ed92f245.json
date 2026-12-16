@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO file_track_link (audio_file_id, track_id, link_source, confidence) VALUES (?1, ?2, ?3, ?4)\n         ON CONFLICT (audio_file_id) DO UPDATE SET track_id = excluded.track_id, link_source = excluded.link_source,\n             confidence = excluded.confidence",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "63e7aff3d2a743d7653c36ee5172c2b3b0f87eb24b538a4a438ac033ed92f245"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM match_candidate WHERE local_album_id = ?1 AND found_by <> 'manual'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "0d41a5718ace6a747ac3280a388fbd697cc3b66afaa9c2d062eddd78e3bb8663"
+}

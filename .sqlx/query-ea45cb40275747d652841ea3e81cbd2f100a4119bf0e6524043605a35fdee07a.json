@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM file_track_link WHERE audio_file_id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "ea45cb40275747d652841ea3e81cbd2f100a4119bf0e6524043605a35fdee07a"
+}

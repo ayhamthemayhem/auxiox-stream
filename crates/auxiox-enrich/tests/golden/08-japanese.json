@@ -1,0 +1,109 @@
+{
+  "by_user": false,
+  "candidates": [
+    {
+      "country": "JP",
+      "date": "2019-03-06",
+      "disambiguation": null,
+      "formats": [
+        "CD"
+      ],
+      "found_by": "search",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "夜明けの街",
+      "track_count": 4
+    }
+  ],
+  "files": [
+    {
+      "file": "01 夜明け.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "1"
+    },
+    {
+      "file": "02 街灯.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "2"
+    },
+    {
+      "file": "03 始発電車.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "3"
+    },
+    {
+      "file": "04 さよなら東京.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "4"
+    }
+  ],
+  "folder": "08 Japanese/星野アカリ - 夜明けの街",
+  "release": {
+    "artist": "星野アカリ",
+    "barcode": null,
+    "country": "JP",
+    "credits": [],
+    "date": "2019-03-06",
+    "disambiguation": null,
+    "discogs": null,
+    "format": "CD",
+    "genres": [],
+    "has_mbid": true,
+    "images": [
+      "front (folder)"
+    ],
+    "labels": [],
+    "media": [
+      {
+        "format": "CD",
+        "position": 1,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "星野アカリ",
+            "files": 1,
+            "length_ms": 212000,
+            "number": "1",
+            "title": "夜明け"
+          },
+          {
+            "artist": "星野アカリ",
+            "files": 1,
+            "length_ms": 198000,
+            "number": "2",
+            "title": "街灯"
+          },
+          {
+            "artist": "星野アカリ",
+            "files": 1,
+            "length_ms": 243000,
+            "number": "3",
+            "title": "始発電車"
+          },
+          {
+            "artist": "星野アカリ",
+            "files": 1,
+            "length_ms": 276000,
+            "number": "4",
+            "title": "さよなら東京"
+          }
+        ]
+      }
+    ],
+    "release_group": {
+      "primary_type": "album",
+      "secondary_types": [],
+      "title": "夜明けの街"
+    },
+    "source": "musicbrainz",
+    "status": "official",
+    "title": "夜明けの街"
+  },
+  "score": 1.0,
+  "source": "search",
+  "status": "matched"
+}

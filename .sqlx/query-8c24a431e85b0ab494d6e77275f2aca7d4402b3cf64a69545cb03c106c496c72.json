@@ -1,0 +1,158 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id, folder, title, artist_name, year, disc_count, is_unsorted AS \"is_unsorted: bool\", tag_summary,\n                  match_status, match_by_user AS \"match_by_user: bool\", release_id, match_source\n           FROM local_album WHERE id = ?1",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "folder",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "folder"
+          }
+        }
+      },
+      {
+        "name": "title",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "artist_name",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "artist_name"
+          }
+        }
+      },
+      {
+        "name": "year",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "year"
+          }
+        }
+      },
+      {
+        "name": "disc_count",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "disc_count"
+          }
+        }
+      },
+      {
+        "name": "is_unsorted: bool",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "is_unsorted"
+          }
+        }
+      },
+      {
+        "name": "tag_summary",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "tag_summary"
+          }
+        }
+      },
+      {
+        "name": "match_status",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "match_status"
+          }
+        }
+      },
+      {
+        "name": "match_by_user: bool",
+        "ordinal": 9,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "match_by_user"
+          }
+        }
+      },
+      {
+        "name": "release_id",
+        "ordinal": 10,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "release_id"
+          }
+        }
+      },
+      {
+        "name": "match_source",
+        "ordinal": 11,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "match_source"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "8c24a431e85b0ab494d6e77275f2aca7d4402b3cf64a69545cb03c106c496c72"
+}

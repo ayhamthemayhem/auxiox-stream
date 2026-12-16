@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE place SET fetched_at = NULL WHERE mbid IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "7a6d2595bd397047487336a219bb35e6f13fb5019a5570af80a92de47142aeb0"
+}

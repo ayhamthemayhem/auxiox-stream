@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE local_album SET match_by_user = 0, match_requested_at = ?2, match_priority = ?2 WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "0192e70aaa2ca2c73648169c6365a5a8b2698e4a48f625677bca0d6fd31134b1"
+}

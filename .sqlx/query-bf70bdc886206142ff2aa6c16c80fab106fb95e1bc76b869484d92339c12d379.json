@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM credit_track WHERE credit_id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "bf70bdc886206142ff2aa6c16c80fab106fb95e1bc76b869484d92339c12d379"
+}

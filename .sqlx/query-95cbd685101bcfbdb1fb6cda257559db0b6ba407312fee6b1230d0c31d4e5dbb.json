@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO place (id, name, name_key, type, address, area, coordinates, disambiguation, begin_date,\n                                    end_date, mbid, discogs_id, source, created_at, updated_at)\n                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?14)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 14
+    },
+    "nullable": []
+  },
+  "hash": "95cbd685101bcfbdb1fb6cda257559db0b6ba407312fee6b1230d0c31d4e5dbb"
+}

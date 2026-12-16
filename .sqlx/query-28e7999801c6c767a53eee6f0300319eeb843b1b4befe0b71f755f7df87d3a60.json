@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE artist SET fetched_at = NULL WHERE mbid IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "28e7999801c6c767a53eee6f0300319eeb843b1b4befe0b71f755f7df87d3a60"
+}

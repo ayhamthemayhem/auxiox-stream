@@ -1,0 +1,130 @@
+{
+  "by_user": false,
+  "candidates": [
+    {
+      "country": "GB",
+      "date": "2016",
+      "disambiguation": null,
+      "formats": [
+        "Digital Media"
+      ],
+      "found_by": "search",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "Glass Harbor (Original Score)",
+      "track_count": 4
+    }
+  ],
+  "files": [
+    {
+      "file": "01 Main Title.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "1"
+    },
+    {
+      "file": "02 The Lighthouse Keeper.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "2"
+    },
+    {
+      "file": "03 Fog Bank.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "3"
+    },
+    {
+      "file": "04 End Credits.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "4"
+    }
+  ],
+  "folder": "14 Soundtrack and mix/Glass Harbor (Original Score)",
+  "release": {
+    "artist": "Oskar Bell",
+    "barcode": null,
+    "country": "GB",
+    "credits": [
+      {
+        "attributes": [],
+        "category": "writing",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Oskar Bell",
+        "note": null,
+        "role": "composer",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [],
+        "unresolved": null
+      }
+    ],
+    "date": "2016",
+    "disambiguation": null,
+    "discogs": null,
+    "format": "Digital Media",
+    "genres": [],
+    "has_mbid": true,
+    "images": [
+      "front (folder)"
+    ],
+    "labels": [],
+    "media": [
+      {
+        "format": "Digital Media",
+        "position": 1,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "Oskar Bell",
+            "files": 1,
+            "length_ms": 132000,
+            "number": "1",
+            "title": "Main Title"
+          },
+          {
+            "artist": "Oskar Bell",
+            "files": 1,
+            "length_ms": 187000,
+            "number": "2",
+            "title": "The Lighthouse Keeper"
+          },
+          {
+            "artist": "Oskar Bell",
+            "files": 1,
+            "length_ms": 164000,
+            "number": "3",
+            "title": "Fog Bank"
+          },
+          {
+            "artist": "Oskar Bell",
+            "files": 1,
+            "length_ms": 241000,
+            "number": "4",
+            "title": "End Credits"
+          }
+        ]
+      }
+    ],
+    "release_group": {
+      "primary_type": "album",
+      "secondary_types": [
+        "soundtrack"
+      ],
+      "title": "Glass Harbor (Original Score)"
+    },
+    "source": "musicbrainz",
+    "status": "official",
+    "title": "Glass Harbor (Original Score)"
+  },
+  "score": 1.0,
+  "source": "search",
+  "status": "matched"
+}

@@ -1,0 +1,45 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT a.id AS artist_id, a.name, COUNT(DISTINCT c2.release_id) AS \"shared!: i64\"\n           FROM credit c1\n           JOIN credit c2 ON c2.release_id = c1.release_id AND c2.artist_id IS NOT NULL AND c2.artist_id <> c1.artist_id\n                         AND c2.hidden = 0\n           JOIN artist a ON a.id = c2.artist_id AND (a.mbid IS NULL OR a.mbid <> '89ad4ac3-39f7-470e-963a-56509c546377')\n           JOIN release r ON r.id = c1.release_id AND r.in_library = 1\n           WHERE c1.artist_id = ?1 AND c1.hidden = 0\n           GROUP BY a.id ORDER BY 3 DESC, a.sort_name LIMIT ?2",
+  "describe": {
+    "columns": [
+      {
+        "name": "artist_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "shared!: i64",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "6403ed26e44cf479676750015af475b8896be07494f351bd99a3ec3429bccd9e"
+}

@@ -1,0 +1,86 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT language, text, source, source_url, license, fetched_at FROM description\n         WHERE entity_type = ?1 AND entity_id = ?2",
+  "describe": {
+    "columns": [
+      {
+        "name": "language",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "description",
+            "name": "language"
+          }
+        }
+      },
+      {
+        "name": "text",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "description",
+            "name": "text"
+          }
+        }
+      },
+      {
+        "name": "source",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "description",
+            "name": "source"
+          }
+        }
+      },
+      {
+        "name": "source_url",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "description",
+            "name": "source_url"
+          }
+        }
+      },
+      {
+        "name": "license",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "description",
+            "name": "license"
+          }
+        }
+      },
+      {
+        "name": "fetched_at",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "description",
+            "name": "fetched_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "9b1c2181b57c8b3723dd5c5fb01ef32bafe960b33fd9ec78ee899f1e6f3cea25"
+}

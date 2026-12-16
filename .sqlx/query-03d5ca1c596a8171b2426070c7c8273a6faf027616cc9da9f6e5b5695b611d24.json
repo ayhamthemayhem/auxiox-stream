@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE artist SET credit_count = (\n            SELECT COUNT(DISTINCT c.release_id) FROM credit c JOIN release r ON r.id = c.release_id AND r.in_library = 1\n            WHERE c.artist_id = artist.id AND c.hidden = 0)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "03d5ca1c596a8171b2426070c7c8273a6faf027616cc9da9f6e5b5695b611d24"
+}

@@ -1,0 +1,47 @@
+{
+  "request": { "method": "GET", "url": "https://api.discogs.com/releases/216593" },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json", "x-discogs-ratelimit": "60", "x-discogs-ratelimit-remaining": "59", "x-discogs-ratelimit-used": "1" },
+    "body": {
+      "id": 216593,
+      "status": "Accepted",
+      "year": 1997,
+      "uri": "https://www.discogs.com/release/216593-Radiohead-OK-Computer",
+      "artists": [ { "name": "Radiohead", "anv": "", "join": "", "role": "", "tracks": "", "id": 3840, "resource_url": "https://api.discogs.com/artists/3840" } ],
+      "labels": [ { "name": "Parlophone", "catno": "NODATA 02", "entity_type": "1", "entity_type_name": "Label", "id": 2294 } ],
+      "companies": [
+        { "name": "The Exchange", "catno": "", "entity_type": "29", "entity_type_name": "Mastered At", "id": 266218 },
+        { "name": "St. Catherine's Court", "entity_type_name": "Recorded At", "id": "268006" }
+      ],
+      "formats": [ { "name": "Vinyl", "qty": "2", "descriptions": ["LP", "Album"], "text": "180g" } ],
+      "title": "OK Computer",
+      "country": "UK",
+      "released": "1997-06-16",
+      "notes": null,
+      "master_id": 21491,
+      "identifiers": [
+        { "type": "Barcode", "value": "7 24385 52291 8" },
+        { "type": "Matrix / Runout", "value": "NODATA 02 A-1", "description": "Side A" }
+      ],
+      "genres": ["Electronic", "Rock"],
+      "styles": ["Alternative Rock"],
+      "tracklist": [
+        { "position": "", "type_": "heading", "title": "Side A", "duration": "" },
+        {
+          "position": "A1", "type_": "track", "title": "Airbag", "duration": "4:44",
+          "extraartists": [ { "name": "Nick Ingman", "anv": "", "role": "Conductor", "tracks": "", "id": 254476 } ]
+        },
+        {
+          "position": "A2", "type_": "index", "title": "Paranoid Android", "duration": "6:23",
+          "sub_tracks": [ { "position": "A2a", "type_": "track", "title": "Part 1", "duration": null } ]
+        }
+      ],
+      "extraartists": [
+        { "name": "Nigel Godrich", "anv": "N. Godrich", "join": ",", "role": "Producer, Mixed By", "tracks": "A1 to A3, B2", "id": 19639 },
+        { "name": "Stanley Donwood", "anv": "", "join": "", "role": "Artwork", "tracks": "", "id": "1149" }
+      ],
+      "images": [ { "type": "primary", "uri": "", "uri150": "", "width": 600, "height": 600, "resource_url": "" } ]
+    }
+  }
+}

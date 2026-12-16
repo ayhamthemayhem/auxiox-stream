@@ -1,0 +1,46 @@
+{
+  "exchanges": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://api.acoustid.org/v2/lookup",
+        "body": "duration=284&fingerprint=AQADtEmUaFKYJMmS-_x&meta=recordings+releaseids+compress"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "content-type": "application/json" },
+        "body": {
+          "status": "ok",
+          "results": [
+            {
+              "id": "9ff43b6a-4f16-427c-93c2-92307ca505e0",
+              "score": 0.973,
+              "recordings": [
+                {
+                  "id": "4a7fea2e-545b-4c63-bc9a-9943cc3a29d7",
+                  "title": "Airbag",
+                  "duration": 284,
+                  "artists": [ { "id": "a74b1b7f-71a5-4011-9441-d0b5e4122711", "name": "Radiohead" } ],
+                  "releases": [ { "id": "541a0976-ca45-3c0f-89e5-26bc376f58d1" }, { "id": "fba5f8fe-c6c8-4511-8562-c9febf482674" } ]
+                },
+                { "id": "00000000-0000-0000-0000-00000000000a" }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://api.acoustid.org/v2/lookup",
+        "body": "meta=recordings+releaseids+compress&duration=200&fingerprint=AQADNOUSERKEY"
+      },
+      "response": {
+        "status": 400,
+        "headers": { "content-type": "application/json" },
+        "body": { "status": "error", "error": { "code": 21, "message": "user key required" } }
+      }
+    }
+  ]
+}

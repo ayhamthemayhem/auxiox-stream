@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT r.id AS \"id!\" FROM local_album la JOIN release r ON r.id = la.release_id\n           WHERE la.id = ?1 AND r.source <> 'tags' AND la.match_status = 'matched'",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "44fd13d68f51c44dc475582fe2b76304c3b5f845a993443ce885c964d558e8d6"
+}

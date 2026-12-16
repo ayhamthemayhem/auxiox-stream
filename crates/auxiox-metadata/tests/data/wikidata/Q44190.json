@@ -1,0 +1,26 @@
+{
+  "request": { "method": "GET", "url": "https://www.wikidata.org/wiki/Special:EntityData/Q44190.json" },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json" },
+    "body": {
+      "entities": {
+        "Q44190": {
+          "type": "item",
+          "id": "Q44190",
+          "labels": { "en": { "language": "en", "value": "Radiohead" } },
+          "claims": {
+            "P18": [
+              { "mainsnak": { "snaktype": "value", "property": "P18", "datavalue": { "value": "Old Radiohead.jpg", "type": "string" }, "datatype": "commonsMedia" }, "type": "statement", "rank": "deprecated" },
+              { "mainsnak": { "snaktype": "value", "property": "P18", "datavalue": { "value": "Radiohead 2016.jpg", "type": "string" }, "datatype": "commonsMedia" }, "type": "statement", "rank": "normal" }
+            ]
+          },
+          "sitelinks": {
+            "enwiki": { "site": "enwiki", "title": "Radiohead", "badges": [] },
+            "frwiki": { "site": "frwiki", "title": "Radiohead (groupe)", "badges": [] }
+          }
+        }
+      }
+    }
+  }
+}

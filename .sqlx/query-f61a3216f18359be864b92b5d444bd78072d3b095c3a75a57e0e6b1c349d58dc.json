@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM preferred_edition WHERE release_group_id = ?1 AND user_id = ?2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "f61a3216f18359be864b92b5d444bd78072d3b095c3a75a57e0e6b1c349d58dc"
+}

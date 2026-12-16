@@ -1,0 +1,38 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id, match_requested_at AS \"requested_at!: i64\" FROM local_album\n         WHERE match_requested_at IS NOT NULL AND (match_checked_at IS NULL OR match_checked_at < match_requested_at)\n         ORDER BY match_priority DESC, match_requested_at, id LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "requested_at!: i64",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "match_requested_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "d2512a9b70ef48300cb5175c57b96308d2fc82a679833950ab34e45d0e5efe08"
+}

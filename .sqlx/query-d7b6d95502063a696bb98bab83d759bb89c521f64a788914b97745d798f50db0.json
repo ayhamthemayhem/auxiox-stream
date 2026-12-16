@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO instrument (id, name, name_key, mbid) VALUES (?1, ?2, ?3, ?4)\n           ON CONFLICT (name_key) DO UPDATE SET mbid = COALESCE(instrument.mbid, excluded.mbid)\n           RETURNING id AS \"id!\"",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "instrument",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d7b6d95502063a696bb98bab83d759bb89c521f64a788914b97745d798f50db0"
+}

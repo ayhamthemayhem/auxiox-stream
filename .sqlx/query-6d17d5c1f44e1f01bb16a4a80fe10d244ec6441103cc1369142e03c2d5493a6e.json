@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM artist_alias WHERE artist_id = ?1 AND source = ?2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "6d17d5c1f44e1f01bb16a4a80fe10d244ec6441103cc1369142e03c2d5493a6e"
+}

@@ -1,0 +1,206 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT f.id, f.path, f.duration_ms, f.disc_number, f.track_number, f.raw_tags, f.chromaprint,\n                  f.acoustid_recordings, l.track_id AS \"track_id?\", t.recording_id AS \"recording_id?\",\n                  l.link_source AS \"link_source?\", f.is_lossless AS \"is_lossless: bool\", f.sample_rate, f.bit_depth,\n                  f.is_dsd AS \"is_dsd: bool\", f.dsd_rate\n           FROM audio_file f\n           LEFT JOIN file_track_link l ON l.audio_file_id = f.id\n           LEFT JOIN track t ON t.id = l.track_id\n           WHERE f.local_album_id = ?1 AND f.deleted_at IS NULL\n           ORDER BY f.disc_number, f.track_number, f.path",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "path",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "path"
+          }
+        }
+      },
+      {
+        "name": "duration_ms",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "duration_ms"
+          }
+        }
+      },
+      {
+        "name": "disc_number",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "disc_number"
+          }
+        }
+      },
+      {
+        "name": "track_number",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "track_number"
+          }
+        }
+      },
+      {
+        "name": "raw_tags",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "raw_tags"
+          }
+        }
+      },
+      {
+        "name": "chromaprint",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "chromaprint"
+          }
+        }
+      },
+      {
+        "name": "acoustid_recordings",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "acoustid_recordings"
+          }
+        }
+      },
+      {
+        "name": "track_id?",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "file_track_link",
+            "name": "track_id"
+          }
+        }
+      },
+      {
+        "name": "recording_id?",
+        "ordinal": 9,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "track",
+            "name": "recording_id"
+          }
+        }
+      },
+      {
+        "name": "link_source?",
+        "ordinal": 10,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "file_track_link",
+            "name": "link_source"
+          }
+        }
+      },
+      {
+        "name": "is_lossless: bool",
+        "ordinal": 11,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "is_lossless"
+          }
+        }
+      },
+      {
+        "name": "sample_rate",
+        "ordinal": 12,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "sample_rate"
+          }
+        }
+      },
+      {
+        "name": "bit_depth",
+        "ordinal": 13,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "bit_depth"
+          }
+        }
+      },
+      {
+        "name": "is_dsd: bool",
+        "ordinal": 14,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "is_dsd"
+          }
+        }
+      },
+      {
+        "name": "dsd_rate",
+        "ordinal": 15,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "dsd_rate"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "b66e9bccfba39785b95afc293f88a596dd5ae8fb9849ff4ba33b7ed4d3e26a30"
+}

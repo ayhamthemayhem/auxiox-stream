@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM artist_member WHERE (group_id = ?1 OR member_id = ?1) AND source = ?2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "ef598102c516dd650516013f7db35d2f1ab7d7d1bb6c885b1bf0d7f45be20b4d"
+}

@@ -5,11 +5,17 @@
 //! `scripts/sqlx-prepare.sh` to refresh it (see docs/development.md).
 
 pub mod browse;
+pub mod credits;
 pub mod files;
 pub mod images;
 pub mod jobs;
 pub mod kv;
 pub mod library;
+pub mod matching;
+pub mod metadata;
+pub mod pages;
+pub mod search;
+pub mod secrets;
 pub mod users;
 
 use std::path::{Path, PathBuf};
@@ -137,9 +143,8 @@ mod tests {
         // Up to date: nothing to back up.
         assert!(backup_before_migrations(&db.pool, &migrator, &file).await.unwrap().is_none());
 
-        // Make the newest migration look pending on a database at schema 0.
-        let newest = migrator.iter().map(|m| m.version).max().unwrap();
-        sqlx::query("DELETE FROM _sqlx_migrations WHERE version = ?1").bind(newest).execute(&db.pool).await.unwrap();
+        // Make every migration look pending on a database at schema 0.
+        sqlx::query("DELETE FROM _sqlx_migrations").execute(&db.pool).await.unwrap();
         sqlx::query(
             "INSERT INTO _sqlx_migrations (version, description, success, checksum, execution_time)
              VALUES (0, 'older', 1, x'00', 0)",

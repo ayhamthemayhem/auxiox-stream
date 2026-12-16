@@ -1,0 +1,140 @@
+{
+  "by_user": false,
+  "candidates": [
+    {
+      "country": "GB",
+      "date": "1998-09-07",
+      "disambiguation": null,
+      "formats": [
+        "CD"
+      ],
+      "found_by": "tag_mbid",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "Meridian",
+      "track_count": 6
+    }
+  ],
+  "files": [
+    {
+      "file": "01 First Light.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "1"
+    },
+    {
+      "file": "02 Parallax.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "2"
+    },
+    {
+      "file": "03 Meridian.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "3"
+    },
+    {
+      "file": "04 Glass Weather.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "4"
+    },
+    {
+      "file": "05 Northbound.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "5"
+    },
+    {
+      "file": "06 Equinox.flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "6"
+    }
+  ],
+  "folder": "03 Editions/Vela Quartet - Meridian (1998)",
+  "release": {
+    "artist": "Vela Quartet",
+    "barcode": null,
+    "country": "GB",
+    "credits": [],
+    "date": "1998-09-07",
+    "disambiguation": null,
+    "discogs": null,
+    "format": "CD",
+    "genres": [],
+    "has_mbid": true,
+    "images": [
+      "front (folder)"
+    ],
+    "labels": [
+      [
+        "Northlight",
+        "NL-07"
+      ]
+    ],
+    "media": [
+      {
+        "format": "CD",
+        "position": 1,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "Vela Quartet",
+            "files": 1,
+            "length_ms": 201000,
+            "number": "1",
+            "title": "First Light"
+          },
+          {
+            "artist": "Vela Quartet",
+            "files": 1,
+            "length_ms": 233000,
+            "number": "2",
+            "title": "Parallax"
+          },
+          {
+            "artist": "Vela Quartet",
+            "files": 1,
+            "length_ms": 287000,
+            "number": "3",
+            "title": "Meridian"
+          },
+          {
+            "artist": "Vela Quartet",
+            "files": 1,
+            "length_ms": 219000,
+            "number": "4",
+            "title": "Glass Weather"
+          },
+          {
+            "artist": "Vela Quartet",
+            "files": 1,
+            "length_ms": 245000,
+            "number": "5",
+            "title": "Northbound"
+          },
+          {
+            "artist": "Vela Quartet",
+            "files": 1,
+            "length_ms": 268000,
+            "number": "6",
+            "title": "Equinox"
+          }
+        ]
+      }
+    ],
+    "release_group": {
+      "primary_type": "album",
+      "secondary_types": [],
+      "title": "Meridian"
+    },
+    "source": "musicbrainz",
+    "status": "official",
+    "title": "Meridian"
+  },
+  "score": 1.0,
+  "source": "tag_mbid",
+  "status": "matched"
+}

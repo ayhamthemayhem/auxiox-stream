@@ -1,0 +1,110 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id, local_album_id, source, source_id, found_by, score, explanation, summary\n         FROM match_candidate WHERE local_album_id = ?1 ORDER BY score DESC, id",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "match_candidate",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "local_album_id",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "match_candidate",
+            "name": "local_album_id"
+          }
+        }
+      },
+      {
+        "name": "source",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "match_candidate",
+            "name": "source"
+          }
+        }
+      },
+      {
+        "name": "source_id",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "match_candidate",
+            "name": "source_id"
+          }
+        }
+      },
+      {
+        "name": "found_by",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "match_candidate",
+            "name": "found_by"
+          }
+        }
+      },
+      {
+        "name": "score",
+        "ordinal": 5,
+        "type_info": "Float",
+        "origin": {
+          "Table": {
+            "table": "match_candidate",
+            "name": "score"
+          }
+        }
+      },
+      {
+        "name": "explanation",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "match_candidate",
+            "name": "explanation"
+          }
+        }
+      },
+      {
+        "name": "summary",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "match_candidate",
+            "name": "summary"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "dc7b9180664bd2807f26f02c1a5b79b48a202edf111854ff7a956927a98d71aa"
+}

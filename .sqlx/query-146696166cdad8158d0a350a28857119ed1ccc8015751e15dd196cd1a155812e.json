@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE artist SET mbid = ?2, name = ?3, name_key = ?4, sort_name = COALESCE(?5, sort_name),\n                        disambiguation = COALESCE(?6, disambiguation), type = COALESCE(?7, type),\n                        gender = COALESCE(?8, gender), country = COALESCE(?9, country), area = COALESCE(?10, area),\n                        begin_date = COALESCE(?11, begin_date), end_date = COALESCE(?12, end_date),\n                        ended = COALESCE(?13, ended),\n                        source = CASE WHEN source = 'musicbrainz' THEN source ELSE 'musicbrainz' END,\n                        updated_at = ?14\n                 WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 14
+    },
+    "nullable": []
+  },
+  "hash": "146696166cdad8158d0a350a28857119ed1ccc8015751e15dd196cd1a155812e"
+}

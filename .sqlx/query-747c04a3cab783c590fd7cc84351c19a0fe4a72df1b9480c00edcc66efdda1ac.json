@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM release_group WHERE id = ?1 AND NOT EXISTS (SELECT 1 FROM release r WHERE r.release_group_id = ?1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "747c04a3cab783c590fd7cc84351c19a0fe4a72df1b9480c00edcc66efdda1ac"
+}

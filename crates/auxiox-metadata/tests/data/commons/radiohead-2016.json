@@ -1,0 +1,51 @@
+{
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1024&titles=File:Radiohead%202016.jpg&format=json&formatversion=2"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "content-type": "application/json; charset=utf-8" },
+        "body": {
+          "batchcomplete": true,
+          "query": {
+            "pages": [
+              {
+                "pageid": 49000001, "ns": 6, "title": "File:Radiohead 2016.jpg", "imagerepository": "local",
+                "imageinfo": [
+                  {
+                    "size": 2345678, "width": 4000, "height": 2667,
+                    "thumburl": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Radiohead_2016.jpg/1024px-Radiohead_2016.jpg",
+                    "thumbwidth": 1024, "thumbheight": 683,
+                    "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Radiohead_2016.jpg",
+                    "descriptionurl": "https://commons.wikimedia.org/wiki/File:Radiohead_2016.jpg",
+                    "extmetadata": {
+                      "Artist": { "value": "<a href=\"//commons.wikimedia.org/wiki/User:Example\" title=\"User:Example\">Example Photographer</a>", "source": "commons-desc-page" },
+                      "LicenseShortName": { "value": "CC BY-SA 4.0", "source": "commons-desc-page", "hidden": "" },
+                      "LicenseUrl": { "value": "https://creativecommons.org/licenses/by-sa/4.0", "source": "commons-desc-page", "hidden": "" },
+                      "AttributionRequired": { "value": "true", "source": "commons-desc-page", "hidden": "" },
+                      "Credit": { "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>", "source": "commons-desc-page", "hidden": "" }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo&iiprop=url%7Csize%7Cextmetadata&iiurlwidth=1024&titles=File%3ANo+such+file.jpg&format=json&formatversion=2"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "content-type": "application/json" },
+        "body": { "batchcomplete": true, "query": { "pages": [ { "ns": 6, "title": "File:No such file.jpg", "missing": true, "known": false } ] } }
+      }
+    }
+  ]
+}

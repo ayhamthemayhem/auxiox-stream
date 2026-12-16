@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT OR IGNORE INTO recording_work (recording_id, work_id, attributes) VALUES (?1, ?2, ?3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "0525e7d9697cd0d41d3e5117768ca5e639d0dd1e16e66e37c1b9c89480256969"
+}

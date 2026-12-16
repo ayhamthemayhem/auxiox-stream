@@ -1,0 +1,206 @@
+{
+  "by_user": false,
+  "candidates": [
+    {
+      "country": "GB",
+      "date": "2018-10-12",
+      "disambiguation": "Deluxe Remaster",
+      "formats": [
+        "CD",
+        "CD"
+      ],
+      "found_by": "tag_mbid",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "Meridian",
+      "track_count": 9
+    }
+  ],
+  "files": [
+    {
+      "file": "01 First Light (2018 Remaster).flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "1"
+    },
+    {
+      "file": "02 Parallax (2018 Remaster).flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "2"
+    },
+    {
+      "file": "03 Meridian (2018 Remaster).flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "3"
+    },
+    {
+      "file": "04 Glass Weather (2018 Remaster).flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "4"
+    },
+    {
+      "file": "05 Northbound (2018 Remaster).flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "5"
+    },
+    {
+      "file": "06 Equinox (2018 Remaster).flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "6"
+    },
+    {
+      "file": "01 Parallax (Demo).flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "1"
+    },
+    {
+      "file": "02 Undertow (Outtake).flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "2"
+    },
+    {
+      "file": "03 Meridian (Live in Oslo).flac",
+      "flag": null,
+      "link": "tag_mbid",
+      "track": "3"
+    }
+  ],
+  "folder": "03 Editions/Vela Quartet - Meridian (2018 Deluxe Remaster)",
+  "release": {
+    "artist": "Vela Quartet",
+    "barcode": null,
+    "country": "GB",
+    "credits": [
+      {
+        "attributes": [],
+        "category": "engineering",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Tomas Vey",
+        "note": null,
+        "role": "remastering",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [],
+        "unresolved": null
+      }
+    ],
+    "date": "2018-10-12",
+    "disambiguation": "Deluxe Remaster",
+    "discogs": null,
+    "format": "2×CD",
+    "genres": [],
+    "has_mbid": true,
+    "images": [
+      "front (folder)"
+    ],
+    "labels": [
+      [
+        "Northlight",
+        "NL-07X"
+      ]
+    ],
+    "media": [
+      {
+        "format": "CD",
+        "position": 1,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "Vela Quartet",
+            "files": 1,
+            "length_ms": 201000,
+            "number": "1",
+            "title": "First Light (2018 Remaster)"
+          },
+          {
+            "artist": "Vela Quartet",
+            "files": 1,
+            "length_ms": 233000,
+            "number": "2",
+            "title": "Parallax (2018 Remaster)"
+          },
+          {
+            "artist": "Vela Quartet",
+            "files": 1,
+            "length_ms": 287000,
+            "number": "3",
+            "title": "Meridian (2018 Remaster)"
+          },
+          {
+            "artist": "Vela Quartet",
+            "files": 1,
+            "length_ms": 219000,
+            "number": "4",
+            "title": "Glass Weather (2018 Remaster)"
+          },
+          {
+            "artist": "Vela Quartet",
+            "files": 1,
+            "length_ms": 245000,
+            "number": "5",
+            "title": "Northbound (2018 Remaster)"
+          },
+          {
+            "artist": "Vela Quartet",
+            "files": 1,
+            "length_ms": 268000,
+            "number": "6",
+            "title": "Equinox (2018 Remaster)"
+          }
+        ]
+      },
+      {
+        "format": "CD",
+        "position": 2,
+        "title": "Bonus",
+        "tracks": [
+          {
+            "artist": "Vela Quartet",
+            "files": 1,
+            "length_ms": 212000,
+            "number": "1",
+            "title": "Parallax (Demo)"
+          },
+          {
+            "artist": "Vela Quartet",
+            "files": 1,
+            "length_ms": 194000,
+            "number": "2",
+            "title": "Undertow (Outtake)"
+          },
+          {
+            "artist": "Vela Quartet",
+            "files": 1,
+            "length_ms": 341000,
+            "number": "3",
+            "title": "Meridian (Live in Oslo)"
+          }
+        ]
+      }
+    ],
+    "release_group": {
+      "primary_type": "album",
+      "secondary_types": [],
+      "title": "Meridian"
+    },
+    "source": "musicbrainz",
+    "status": "official",
+    "title": "Meridian"
+  },
+  "score": 1.0,
+  "source": "tag_mbid",
+  "status": "matched"
+}

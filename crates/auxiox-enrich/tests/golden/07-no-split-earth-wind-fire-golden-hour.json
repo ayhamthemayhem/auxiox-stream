@@ -1,0 +1,117 @@
+{
+  "by_user": false,
+  "candidates": [
+    {
+      "country": "US",
+      "date": "1977",
+      "disambiguation": null,
+      "formats": [
+        "CD"
+      ],
+      "found_by": "search",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "Golden Hour",
+      "track_count": 3
+    }
+  ],
+  "files": [
+    {
+      "file": "01 Golden Hour.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "1"
+    },
+    {
+      "file": "02 Sunward.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "2"
+    },
+    {
+      "file": "03 Ember.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "3"
+    }
+  ],
+  "folder": "07 No split/Earth, Wind & Fire - Golden Hour",
+  "release": {
+    "artist": "Earth, Wind & Fire",
+    "barcode": null,
+    "country": "US",
+    "credits": [
+      {
+        "attributes": [],
+        "category": "main_artists",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "June Hale",
+        "note": null,
+        "role": "featured_artist",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [
+          "3"
+        ],
+        "unresolved": null
+      }
+    ],
+    "date": "1977",
+    "disambiguation": null,
+    "discogs": null,
+    "format": "CD",
+    "genres": [],
+    "has_mbid": true,
+    "images": [
+      "front (folder)"
+    ],
+    "labels": [],
+    "media": [
+      {
+        "format": "CD",
+        "position": 1,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "Earth, Wind & Fire",
+            "files": 1,
+            "length_ms": 236000,
+            "number": "1",
+            "title": "Golden Hour"
+          },
+          {
+            "artist": "Earth, Wind & Fire",
+            "files": 1,
+            "length_ms": 219000,
+            "number": "2",
+            "title": "Sunward"
+          },
+          {
+            "artist": "Earth, Wind & Fire feat. June Hale",
+            "files": 1,
+            "length_ms": 248000,
+            "number": "3",
+            "title": "Ember"
+          }
+        ]
+      }
+    ],
+    "release_group": {
+      "primary_type": "album",
+      "secondary_types": [],
+      "title": "Golden Hour"
+    },
+    "source": "musicbrainz",
+    "status": "official",
+    "title": "Golden Hour"
+  },
+  "score": 1.0,
+  "source": "search",
+  "status": "matched"
+}

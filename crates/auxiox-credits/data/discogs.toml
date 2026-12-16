@@ -1,0 +1,333 @@
+# Discogs credit role strings → normalised roles (spec §6.3, CR-003).
+#
+# Keys match case-insensitively, and hyphens count as spaces, so "Written-By" and "Written By" are one key.
+# Instrument and voice names are MusicBrainz instrument names in lower case, so Discogs and MusicBrainz credits
+# for the same performance merge (CR-007).
+#
+# A Discogs role string is split on commas outside brackets ("Producer, Mixed By"). Each part is a phrase from
+# [roles], [instruments] or [voices], plus optional bracket qualifiers ("Guitar [Acoustic, 12-String]"). Each
+# qualifier is tried in this order:
+#   1. [role_qualifiers.<role>]              changes the role     ("Engineer [Mix]" → mixing_engineer)
+#   2. [instrument_qualifiers."<instrument>"] refines the instrument ("Bass Guitar [Fretless]" → fretless bass)
+#   3. for a performer with no instrument yet, an [instruments] phrase sets it ("Performer [Guitar]")
+#   4. [attributes]                          adds an attribute    ("Engineer [Assistant]")
+#   5. anything else becomes the note, in lower case ("Photography By [Cover]" → "cover")
+# Unknown phrases map to role `other` and keep their raw text for the unmapped roles report.
+
+# Bracket qualifiers that are credit attributes. "Co-" reads as "Co" because hyphens count as spaces.
+[attributes]
+"Additional" = "additional"
+"Assistant" = "assistant"
+"Associate" = "associate"
+"Co" = "co"
+"Co-producer" = "co"
+"Executive" = "executive"
+"Guest" = "guest"
+"Lead" = "lead"
+"Solo" = "solo"
+"Uncredited" = "uncredited"
+
+# Role phrases. A value is a role name, or a table with `role` and optional `instrument`, `attributes`, `note`.
+[roles]
+# Main artists
+"Featuring" = "featured_artist"
+"Remix" = "remixer"
+"Remixed By" = "remixer"
+"DJ Mix" = "dj_mix"
+
+# Writing
+"Written-By" = "writer"
+"Songwriter" = "writer"
+"Composed By" = "composer"
+"Composer" = "composer"
+"Music By" = "composer"
+"Lyrics By" = "lyricist"
+"Words By" = "lyricist"
+"Text By" = "lyricist"
+"Arranged By" = "arranger"
+"Arranger" = "arranger"
+"Orchestrated By" = "orchestrator"
+"Translated By" = "translator"
+"Libretto By" = "librettist"
+"Published By" = "publisher"
+
+# Performance
+"Performer" = "performer"
+"Musician" = "performer"
+"Instruments" = "performer"
+"Multi-Instruments" = "performer"
+"Vocals" = "vocals"
+"Voice" = "vocals"
+"Conductor" = "conductor"
+"Chorus Master" = "chorus_master"
+"Choirmaster" = "chorus_master"
+"Concertmaster" = "concertmaster"
+"Orchestra" = "orchestra"
+"Ensemble" = "ensemble"
+"Soloist" = "soloist"
+"Lead Guitar" = { role = "performer", instrument = "guitar", attributes = ["lead"] }
+"Rhythm Guitar" = { role = "performer", instrument = "guitar", note = "rhythm" }
+
+# Production
+"Producer" = "producer"
+"Co-producer" = { role = "producer", attributes = ["co"] }
+"Associate Producer" = { role = "producer", attributes = ["associate"] }
+"Additional Producer" = { role = "producer", attributes = ["additional"] }
+"Executive-Producer" = "executive_producer"
+"Programmed By" = "programming"
+"Programming" = "programming"
+"Drum Programming" = { role = "programming", note = "drums" }
+"Sampled By" = "sampling"
+"A&R" = "a_and_r"
+
+# Engineering
+"Engineer" = "recording_engineer"
+"Recorded By" = "recording_engineer"
+"Recording Engineer" = "recording_engineer"
+"Tracking By" = "recording_engineer"
+"Mixed By" = "mixing_engineer"
+"Mastered By" = "mastering_engineer"
+"Remastered By" = "remastering"
+"Lacquer Cut By" = "lacquer_cut"
+"Sound Engineer" = "sound_engineer"
+"Edited By" = "audio_editing"
+
+# Studios (Discogs usually gives these as company credits, but they also appear as roles)
+"Recorded At" = "recorded_at"
+"Mixed At" = "mixed_at"
+"Mastered At" = "mastered_at"
+"Edited At" = "edited_at"
+
+# Artwork and packaging
+"Art Direction" = "art_direction"
+"Creative Director" = "art_direction"
+"Design" = "design"
+"Designed By" = "design"
+"Design Concept" = "design"
+"Artwork" = "design"
+"Artwork By" = "design"
+"Cover" = { role = "design", note = "cover" }
+"Illustration" = "illustration"
+"Painting" = "illustration"
+"Drawing" = "illustration"
+"Photography By" = "photography"
+"Photography" = "photography"
+"Graphic Design" = "graphic_design"
+"Layout" = "graphic_design"
+"Typography" = "graphic_design"
+"Lettering" = "graphic_design"
+"Liner Notes" = "liner_notes"
+"Sleeve Notes" = "liner_notes"
+
+# Business
+"Copyright (c)" = "copyright"
+"Phonographic Copyright (p)" = "phonographic_copyright"
+"Distributed By" = "distributor"
+"Licensed From" = "licensor"
+"Licensed Through" = "licensor"
+"Management" = "management"
+
+# Instrument phrases: the credit is `performer` with this instrument.
+[instruments]
+# Guitars
+"Guitar" = "guitar"
+"Acoustic Guitar" = "acoustic guitar"
+"Electric Guitar" = "electric guitar"
+"Classical Guitar" = "classical guitar"
+"Slide Guitar" = "slide guitar"
+"Steel Guitar" = "steel guitar"
+"Pedal Steel Guitar" = "pedal steel guitar"
+"Lap Steel Guitar" = "lap steel guitar"
+"12-String Guitar" = "twelve-string guitar"
+"Banjo" = "banjo"
+"Mandolin" = "mandolin"
+"Ukulele" = "ukulele"
+"Sitar" = "sitar"
+"Lute" = "lute"
+"Harp" = "harp"
+
+# Basses
+"Bass" = "bass"
+"Bass Guitar" = "bass guitar"
+"Electric Bass" = "electric bass guitar"
+"Acoustic Bass" = "acoustic bass guitar"
+"Fretless Bass" = "fretless bass"
+"Double Bass" = "double bass"
+"Upright Bass" = "double bass"
+"Contrabass" = "double bass"
+"Bass Synthesizer" = "bass synthesizer"
+"Synth Bass" = "bass synthesizer"
+
+# Drums and percussion
+"Drums" = "drums (drum set)"
+"Drum Machine" = "drum machine"
+"Percussion" = "percussion"
+"Timpani" = "timpani"
+"Tambourine" = "tambourine"
+"Shaker" = "shaker"
+"Cowbell" = "cowbell"
+"Tabla" = "tabla"
+"Glockenspiel" = "glockenspiel"
+"Vibraphone" = "vibraphone"
+"Marimba" = "marimba"
+"Xylophone" = "xylophone"
+"Tubular Bells" = "tubular bells"
+
+# Keyboards
+"Keyboards" = "keyboard"
+"Keyboard" = "keyboard"
+"Piano" = "piano"
+"Grand Piano" = "grand piano"
+"Electric Piano" = "electric piano"
+"Organ" = "organ"
+"Hammond Organ" = "hammond organ"
+"Pipe Organ" = "pipe organ"
+"Synthesizer" = "synthesizer"
+"Synth" = "synthesizer"
+"Mellotron" = "mellotron"
+"Harpsichord" = "harpsichord"
+"Clavinet" = "clavinet"
+"Celesta" = "celesta"
+"Accordion" = "accordion"
+"Harmonium" = "harmonium"
+"Melodica" = "melodica"
+
+# Bowed strings
+"Strings" = "strings"
+"Violin" = "violin"
+"Fiddle" = "fiddle"
+"Viola" = "viola"
+"Cello" = "cello"
+
+# Woodwind
+"Woodwind" = "woodwind"
+"Flute" = "flute"
+"Piccolo Flute" = "piccolo"
+"Recorder" = "recorder"
+"Clarinet" = "clarinet"
+"Bass Clarinet" = "bass clarinet"
+"Oboe" = "oboe"
+"Bassoon" = "bassoon"
+"Saxophone" = "saxophone"
+"Soprano Saxophone" = "soprano saxophone"
+"Alto Saxophone" = "alto saxophone"
+"Tenor Saxophone" = "tenor saxophone"
+"Baritone Saxophone" = "baritone saxophone"
+"Harmonica" = "harmonica"
+"Tin Whistle" = "tin whistle"
+
+# Brass
+"Brass" = "brass"
+"Trumpet" = "trumpet"
+"Cornet" = "cornet"
+"Flugelhorn" = "flugelhorn"
+"Trombone" = "trombone"
+"Bass Trombone" = "bass trombone"
+"French Horn" = "horn"
+"Horn" = "horn"
+"Tuba" = "tuba"
+"Euphonium" = "euphonium"
+
+# Electronic and other
+"Effects" = "effects"
+"Electronics" = "electronic instruments"
+"Sampler" = "sampler"
+"Turntables" = "turntables"
+"Theremin" = "theremin"
+"Handclaps" = "handclaps"
+
+# Voice phrases: the credit is `vocals` with this voice type.
+[voices]
+"Lead Vocals" = "lead vocals"
+"Backing Vocals" = "background vocals"
+"Background Vocals" = "background vocals"
+"Choir" = "choir vocals"
+"Chorus" = "choir vocals"
+"Rap" = "rap"
+"Speech" = "spoken vocals"
+"Spoken Word" = "spoken vocals"
+"Narrator" = "spoken vocals"
+"Soprano Vocals" = "soprano vocals"
+"Mezzo-soprano Vocals" = "mezzo-soprano vocals"
+"Alto Vocals" = "alto vocals"
+"Countertenor Vocals" = "countertenor vocals"
+"Tenor Vocals" = "tenor vocals"
+"Baritone Vocals" = "baritone vocals"
+"Bass Vocals" = "bass vocals"
+
+# Qualifiers that change the role.
+[role_qualifiers.producer]
+"Executive" = "executive_producer"
+
+[role_qualifiers.recording_engineer]
+"Recording" = "recording_engineer"
+"Mix" = "mixing_engineer"
+"Mixing" = "mixing_engineer"
+"Mastering" = "mastering_engineer"
+"Remastering" = "remastering"
+"Lacquer Cut" = "lacquer_cut"
+"Sound" = "sound_engineer"
+"Editing" = "audio_editing"
+
+# Qualifiers that refine an instrument (or, for vocals with no voice type yet, set it).
+[instrument_qualifiers."bass guitar"]
+"Fretless" = "fretless bass"
+"Electric" = "electric bass guitar"
+"Acoustic" = "acoustic bass guitar"
+
+[instrument_qualifiers.bass]
+"Fretless" = "fretless bass"
+"Electric" = "electric bass guitar"
+"Acoustic" = "acoustic bass guitar"
+"Upright" = "double bass"
+"Double" = "double bass"
+"Synth" = "bass synthesizer"
+
+[instrument_qualifiers.guitar]
+"Acoustic" = "acoustic guitar"
+"Electric" = "electric guitar"
+"Classical" = "classical guitar"
+"12-String" = "twelve-string guitar"
+"Slide" = "slide guitar"
+"Steel" = "steel guitar"
+"Pedal Steel" = "pedal steel guitar"
+"Lap Steel" = "lap steel guitar"
+"Bass" = "bass guitar"
+
+[instrument_qualifiers.piano]
+"Electric" = "electric piano"
+"Grand" = "grand piano"
+"Upright" = "upright piano"
+
+[instrument_qualifiers.organ]
+"Hammond" = "hammond organ"
+"Pipe" = "pipe organ"
+
+[instrument_qualifiers.saxophone]
+"Soprano" = "soprano saxophone"
+"Alto" = "alto saxophone"
+"Tenor" = "tenor saxophone"
+"Baritone" = "baritone saxophone"
+
+[instrument_qualifiers.synthesizer]
+"Bass" = "bass synthesizer"
+
+[instrument_qualifiers.trombone]
+"Bass" = "bass trombone"
+
+[instrument_qualifiers.clarinet]
+"Bass" = "bass clarinet"
+
+[instrument_qualifiers.vocals]
+"Backing" = "background vocals"
+"Background" = "background vocals"
+"Lead" = "lead vocals"
+"Choir" = "choir vocals"
+"Chorus" = "choir vocals"
+"Rap" = "rap"
+"Spoken" = "spoken vocals"
+"Soprano" = "soprano vocals"
+"Alto" = "alto vocals"
+"Tenor" = "tenor vocals"
+"Baritone" = "baritone vocals"
+"Bass" = "bass vocals"

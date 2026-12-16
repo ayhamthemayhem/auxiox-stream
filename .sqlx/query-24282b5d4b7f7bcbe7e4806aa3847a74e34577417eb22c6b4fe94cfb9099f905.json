@@ -1,0 +1,74 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT f.is_lossless AS \"is_lossless: bool\", f.is_dsd AS \"is_dsd: bool\", f.dsd_rate, f.sample_rate, f.bit_depth\n           FROM audio_file f\n           JOIN file_track_link l ON l.audio_file_id = f.id\n           JOIN track t ON t.id = l.track_id\n           JOIN medium m ON m.id = t.medium_id\n           WHERE m.release_id = ?1 AND f.deleted_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "name": "is_lossless: bool",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "is_lossless"
+          }
+        }
+      },
+      {
+        "name": "is_dsd: bool",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "is_dsd"
+          }
+        }
+      },
+      {
+        "name": "dsd_rate",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "dsd_rate"
+          }
+        }
+      },
+      {
+        "name": "sample_rate",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "sample_rate"
+          }
+        }
+      },
+      {
+        "name": "bit_depth",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "bit_depth"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "24282b5d4b7f7bcbe7e4806aa3847a74e34577417eb22c6b4fe94cfb9099f905"
+}

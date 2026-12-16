@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT OR IGNORE INTO work_credit (work_id, artist_id, role, role_raw, credited_as, attributes, source)\n             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 7
+    },
+    "nullable": []
+  },
+  "hash": "66c8945be50fcec3a30e793914021965e6a7a6c1646221051d3e4de3a359a905"
+}

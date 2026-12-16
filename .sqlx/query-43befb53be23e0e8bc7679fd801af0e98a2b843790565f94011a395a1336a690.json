@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE release_group SET fetched_at = NULL WHERE mbid IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "43befb53be23e0e8bc7679fd801af0e98a2b843790565f94011a395a1336a690"
+}

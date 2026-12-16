@@ -1,0 +1,98 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT a.id AS artist_id, a.name, m.roles, m.begin_date, m.end_date, m.ended AS \"ended: bool\",\n                  m.original AS \"original: bool\"\n           FROM artist_member m JOIN artist a ON a.id = m.member_id\n           WHERE m.group_id = ?1 ORDER BY m.ended, m.begin_date IS NULL, m.begin_date, a.sort_name",
+  "describe": {
+    "columns": [
+      {
+        "name": "artist_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "roles",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_member",
+            "name": "roles"
+          }
+        }
+      },
+      {
+        "name": "begin_date",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_member",
+            "name": "begin_date"
+          }
+        }
+      },
+      {
+        "name": "end_date",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_member",
+            "name": "end_date"
+          }
+        }
+      },
+      {
+        "name": "ended: bool",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "artist_member",
+            "name": "ended"
+          }
+        }
+      },
+      {
+        "name": "original: bool",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "artist_member",
+            "name": "original"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "ef61503e93f1649c7935951c86129c87efa13a25519ae9dec2334feaccdaa5a1"
+}

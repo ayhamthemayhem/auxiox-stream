@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE artist SET discogs_id = ?2 WHERE id = ?1 AND discogs_id IS NULL\n           AND NOT EXISTS (SELECT 1 FROM artist a WHERE a.discogs_id = ?2 AND a.id <> ?1 AND a.mbid IS NOT NULL)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "ac0a4fa15835207ddb677e656761de9a73199e2cb488bfd69da24c2586ca3efd"
+}

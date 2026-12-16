@@ -1,0 +1,122 @@
+{
+  "by_user": false,
+  "candidates": [
+    {
+      "country": "GB",
+      "date": "2013",
+      "disambiguation": null,
+      "formats": [
+        "CD"
+      ],
+      "found_by": "tag_mbid",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "Lift",
+      "track_count": 4
+    },
+    {
+      "country": "JP",
+      "date": "2013",
+      "disambiguation": "Japan",
+      "formats": [
+        "CD"
+      ],
+      "found_by": "tag_mbid",
+      "score": 0.94,
+      "source": "musicbrainz",
+      "title": "Lift",
+      "track_count": 5
+    }
+  ],
+  "files": [
+    {
+      "file": "01 Updraft.flac",
+      "flag": null,
+      "link": "tags",
+      "track": "1"
+    },
+    {
+      "file": "02 Thermal.flac",
+      "flag": null,
+      "link": "tags",
+      "track": "2"
+    },
+    {
+      "file": "03 Crosswind.flac",
+      "flag": null,
+      "link": "tags",
+      "track": "3"
+    },
+    {
+      "file": "04 Landing.flac",
+      "flag": null,
+      "link": "tags",
+      "track": "4"
+    }
+  ],
+  "folder": "12 Mismatched MBIDs/Kite Theory - Lift",
+  "release": {
+    "artist": "Kite Theory",
+    "barcode": null,
+    "country": null,
+    "credits": [],
+    "date": "2013",
+    "disambiguation": null,
+    "discogs": null,
+    "format": null,
+    "genres": [],
+    "has_mbid": false,
+    "images": [
+      "front (folder)"
+    ],
+    "labels": [],
+    "media": [
+      {
+        "format": null,
+        "position": 1,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "Kite Theory",
+            "files": 1,
+            "length_ms": 210000,
+            "number": "1",
+            "title": "Updraft"
+          },
+          {
+            "artist": "Kite Theory",
+            "files": 1,
+            "length_ms": 225000,
+            "number": "2",
+            "title": "Thermal"
+          },
+          {
+            "artist": "Kite Theory",
+            "files": 1,
+            "length_ms": 198000,
+            "number": "3",
+            "title": "Crosswind"
+          },
+          {
+            "artist": "Kite Theory",
+            "files": 1,
+            "length_ms": 240000,
+            "number": "4",
+            "title": "Landing"
+          }
+        ]
+      }
+    ],
+    "release_group": {
+      "primary_type": "album",
+      "secondary_types": [],
+      "title": "Lift"
+    },
+    "source": "tags",
+    "status": null,
+    "title": "Lift"
+  },
+  "score": 1.0,
+  "source": null,
+  "status": "review"
+}

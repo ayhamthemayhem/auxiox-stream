@@ -1,0 +1,131 @@
+{
+  "by_user": false,
+  "candidates": [
+    {
+      "country": "GB",
+      "date": "2009",
+      "disambiguation": null,
+      "formats": [
+        "CD"
+      ],
+      "found_by": "search",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "Half Light",
+      "track_count": 8
+    }
+  ],
+  "files": [
+    {
+      "file": "01 Marsh.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "1"
+    },
+    {
+      "file": "02 Reeds.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "2"
+    },
+    {
+      "file": "05 Will-o'-the-Wisp.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "5"
+    }
+  ],
+  "folder": "11 Partial/Fen Lights - Half Light",
+  "release": {
+    "artist": "Fen Lights",
+    "barcode": null,
+    "country": "GB",
+    "credits": [],
+    "date": "2009",
+    "disambiguation": null,
+    "discogs": null,
+    "format": "CD",
+    "genres": [],
+    "has_mbid": true,
+    "images": [
+      "front (folder)"
+    ],
+    "labels": [],
+    "media": [
+      {
+        "format": "CD",
+        "position": 1,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "Fen Lights",
+            "files": 1,
+            "length_ms": 201000,
+            "number": "1",
+            "title": "Marsh"
+          },
+          {
+            "artist": "Fen Lights",
+            "files": 1,
+            "length_ms": 189000,
+            "number": "2",
+            "title": "Reeds"
+          },
+          {
+            "artist": "Fen Lights",
+            "files": 0,
+            "length_ms": 214000,
+            "number": "3",
+            "title": "Bog Cotton"
+          },
+          {
+            "artist": "Fen Lights",
+            "files": 0,
+            "length_ms": 222000,
+            "number": "4",
+            "title": "Peat"
+          },
+          {
+            "artist": "Fen Lights",
+            "files": 1,
+            "length_ms": 233000,
+            "number": "5",
+            "title": "Will-o'-the-Wisp"
+          },
+          {
+            "artist": "Fen Lights",
+            "files": 0,
+            "length_ms": 198000,
+            "number": "6",
+            "title": "Heron"
+          },
+          {
+            "artist": "Fen Lights",
+            "files": 0,
+            "length_ms": 240000,
+            "number": "7",
+            "title": "Low Water"
+          },
+          {
+            "artist": "Fen Lights",
+            "files": 0,
+            "length_ms": 260000,
+            "number": "8",
+            "title": "Fen Lights"
+          }
+        ]
+      }
+    ],
+    "release_group": {
+      "primary_type": "album",
+      "secondary_types": [],
+      "title": "Half Light"
+    },
+    "source": "musicbrainz",
+    "status": "official",
+    "title": "Half Light"
+  },
+  "score": 1.0,
+  "source": "search",
+  "status": "matched"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE local_album SET folder = ?2, group_key = ?3, title = ?4, artist_name = ?5, year = ?6, file_count = ?7,\n                disc_count = ?8, is_unsorted = ?9, tag_summary = ?10, updated_at = ?11, match_requested_at = ?11\n         WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 11
+    },
+    "nullable": []
+  },
+  "hash": "ecbaa3be66d76b3a4d447a329e29aae15e190daaa9f4b9056318638555d72b29"
+}

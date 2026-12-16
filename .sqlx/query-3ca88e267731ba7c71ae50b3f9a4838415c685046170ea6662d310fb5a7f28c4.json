@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO preferred_edition (release_group_id, user_id, release_id) VALUES (?1, ?2, ?3)\n                 ON CONFLICT (release_group_id, user_id) DO UPDATE SET release_id = excluded.release_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "3ca88e267731ba7c71ae50b3f9a4838415c685046170ea6662d310fb5a7f28c4"
+}

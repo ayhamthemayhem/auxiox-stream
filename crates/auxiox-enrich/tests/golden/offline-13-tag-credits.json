@@ -1,0 +1,42 @@
+[
+  {
+    "attributes": [],
+    "category": "performance",
+    "credited_as": "Dax Rowan",
+    "dates": [
+      null,
+      null
+    ],
+    "instrument": "bass",
+    "name": "Dax Rowan",
+    "note": null,
+    "role": "performer",
+    "sources": [
+      "tags"
+    ],
+    "tracks": [
+      "1"
+    ],
+    "unresolved": null
+  },
+  {
+    "attributes": [],
+    "category": "performance",
+    "credited_as": "D. Rowan",
+    "dates": [
+      null,
+      null
+    ],
+    "instrument": "bass",
+    "name": "D. Rowan",
+    "note": null,
+    "role": "performer",
+    "sources": [
+      "tags"
+    ],
+    "tracks": [
+      "2"
+    ],
+    "unresolved": null
+  }
+]

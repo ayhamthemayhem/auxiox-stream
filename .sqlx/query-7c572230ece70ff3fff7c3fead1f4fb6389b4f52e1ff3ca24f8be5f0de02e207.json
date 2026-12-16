@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO release_group (id, title, sort_title, disambiguation, primary_type, secondary_types,\n                                           first_release_date, artist_credit_id, mbid, group_key, source, in_library,\n                                           created_at, updated_at)\n                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 'musicbrainz', 0, ?11, ?11)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 11
+    },
+    "nullable": []
+  },
+  "hash": "7c572230ece70ff3fff7c3fead1f4fb6389b4f52e1ff3ca24f8be5f0de02e207"
+}

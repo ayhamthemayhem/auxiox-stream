@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM external_link WHERE entity_type = ?1 AND entity_id = ?2 AND source = ?3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "6177053f811bdce2f1a24a883ebced62a9906051fca442666291abe835b7894a"
+}

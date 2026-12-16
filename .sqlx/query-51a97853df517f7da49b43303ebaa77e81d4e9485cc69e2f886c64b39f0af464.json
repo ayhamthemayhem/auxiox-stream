@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE OR IGNORE image SET entity_id = ?2\n         WHERE entity_type = 'release' AND entity_id = ?1 AND source IN ('folder', 'embedded')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "51a97853df517f7da49b43303ebaa77e81d4e9485cc69e2f886c64b39f0af464"
+}

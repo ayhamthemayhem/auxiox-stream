@@ -4,6 +4,7 @@
 pub mod audio;
 pub mod bits;
 pub mod library;
+pub mod world;
 
 use std::io;
 use std::path::Path;

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO unmapped_role (source, role_raw, count, example, first_seen, last_seen) VALUES (?1, ?2, 1, ?3, ?4, ?4)\n         ON CONFLICT (source, role_raw) DO UPDATE SET count = unmapped_role.count + 1, example = excluded.example,\n             last_seen = excluded.last_seen",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "5284825ced7e593295d1903ed43936ecc54ccc43086d29bd8b833d33b7a47bb2"
+}

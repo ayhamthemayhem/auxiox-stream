@@ -1,0 +1,122 @@
+{
+  "by_user": false,
+  "candidates": [
+    {
+      "country": "US",
+      "date": "1979",
+      "disambiguation": null,
+      "formats": [
+        "12\" Vinyl"
+      ],
+      "found_by": "search",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "Night Shift",
+      "track_count": 5
+    }
+  ],
+  "files": [
+    {
+      "file": "A1 Neon Gutter.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "A1"
+    },
+    {
+      "file": "A2 Overpass.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "A2"
+    },
+    {
+      "file": "A3 Graveyard Shift.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "A3"
+    },
+    {
+      "file": "B1 Dawn Patrol.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "B1"
+    },
+    {
+      "file": "B2 Last Train.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "B2"
+    }
+  ],
+  "folder": "06 Vinyl/Nightjar - Night Shift (Vinyl Rip)",
+  "release": {
+    "artist": "Nightjar",
+    "barcode": null,
+    "country": "US",
+    "credits": [],
+    "date": "1979",
+    "disambiguation": null,
+    "discogs": null,
+    "format": "12\" Vinyl",
+    "genres": [],
+    "has_mbid": true,
+    "images": [
+      "front (folder)"
+    ],
+    "labels": [],
+    "media": [
+      {
+        "format": "12\" Vinyl",
+        "position": 1,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "Nightjar",
+            "files": 1,
+            "length_ms": 245000,
+            "number": "A1",
+            "title": "Neon Gutter"
+          },
+          {
+            "artist": "Nightjar",
+            "files": 1,
+            "length_ms": 212000,
+            "number": "A2",
+            "title": "Overpass"
+          },
+          {
+            "artist": "Nightjar",
+            "files": 1,
+            "length_ms": 287000,
+            "number": "A3",
+            "title": "Graveyard Shift"
+          },
+          {
+            "artist": "Nightjar",
+            "files": 1,
+            "length_ms": 233000,
+            "number": "B1",
+            "title": "Dawn Patrol"
+          },
+          {
+            "artist": "Nightjar",
+            "files": 1,
+            "length_ms": 301000,
+            "number": "B2",
+            "title": "Last Train"
+          }
+        ]
+      }
+    ],
+    "release_group": {
+      "primary_type": "album",
+      "secondary_types": [],
+      "title": "Night Shift"
+    },
+    "source": "musicbrainz",
+    "status": "official",
+    "title": "Night Shift"
+  },
+  "score": 1.0,
+  "source": "search",
+  "status": "matched"
+}

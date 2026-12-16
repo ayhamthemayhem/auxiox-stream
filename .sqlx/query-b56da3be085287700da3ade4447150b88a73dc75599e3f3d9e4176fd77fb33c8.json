@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO local_album (id, folder, group_key, title, artist_name, year, file_count, disc_count, is_unsorted,\n                                  tag_summary, match_requested_at, created_at, updated_at)\n         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11, ?11)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 11
+    },
+    "nullable": []
+  },
+  "hash": "b56da3be085287700da3ade4447150b88a73dc75599e3f3d9e4176fd77fb33c8"
+}

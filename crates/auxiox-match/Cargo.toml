@@ -1,0 +1,18 @@
+[package]
+name = "auxiox-match"
+description = "Auxiox release matching: candidate scoring and file-to-track alignment"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+auxiox-core.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

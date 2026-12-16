@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id FROM image WHERE entity_type = 'release' AND entity_id = ?1 AND kind = 'front'\n         ORDER BY CASE source WHEN 'folder' THEN 0 WHEN 'embedded' THEN 1 ELSE 2 END, position LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "image",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f5e6f66ded26c3ba3eb7f186493787036437f52a93666ef884d9d07dd636ece2"
+}

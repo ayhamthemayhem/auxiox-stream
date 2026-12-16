@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT DISTINCT rg.id AS \"id!\" FROM release_group rg\n           JOIN artist_credit_name acn ON acn.artist_credit_id = rg.artist_credit_id\n           WHERE acn.artist_id = ?1 AND rg.id <> ?2 AND rg.in_library = 1\n           ORDER BY rg.year LIMIT ?3",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d924944a663688e2557d27fd84c3695c761647f4da32672ec0ed9be3a4cb7c2e"
+}

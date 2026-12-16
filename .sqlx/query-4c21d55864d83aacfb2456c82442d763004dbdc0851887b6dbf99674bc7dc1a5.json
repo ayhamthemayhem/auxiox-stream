@@ -1,0 +1,136 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT a.id, a.name, a.sort_name, a.disambiguation, a.type AS kind, a.album_count, a.track_count,\n                  a.credit_count, a.image_id,\n                  (SELECT group_concat(al.name, ' ') FROM artist_alias al WHERE al.artist_id = a.id) AS aliases,\n                  (SELECT group_concat(DISTINCT c.role) FROM credit c WHERE c.artist_id = a.id AND c.hidden = 0) AS roles\n           FROM artist a\n           WHERE (a.in_library = 1 OR a.credit_count > 0) AND (a.mbid IS NULL OR a.mbid <> '89ad4ac3-39f7-470e-963a-56509c546377')",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "sort_name",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "sort_name"
+          }
+        }
+      },
+      {
+        "name": "disambiguation",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "disambiguation"
+          }
+        }
+      },
+      {
+        "name": "kind",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "type"
+          }
+        }
+      },
+      {
+        "name": "album_count",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "album_count"
+          }
+        }
+      },
+      {
+        "name": "track_count",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "track_count"
+          }
+        }
+      },
+      {
+        "name": "credit_count",
+        "ordinal": 7,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "credit_count"
+          }
+        }
+      },
+      {
+        "name": "image_id",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "image_id"
+          }
+        }
+      },
+      {
+        "name": "aliases",
+        "ordinal": 9,
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "name": "roles",
+        "ordinal": 10,
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "4c21d55864d83aacfb2456c82442d763004dbdc0851887b6dbf99674bc7dc1a5"
+}

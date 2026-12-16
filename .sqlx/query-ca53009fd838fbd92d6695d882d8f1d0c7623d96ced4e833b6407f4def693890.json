@@ -1,0 +1,117 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT t.id, t.title, ac.name AS \"artist?\", rg.title AS album, rg.year, rg.cover_image_id, r.format,\n                  (SELECT f.container FROM file_track_link l JOIN audio_file f ON f.id = l.audio_file_id\n                   WHERE l.track_id = t.id AND f.deleted_at IS NULL LIMIT 1) AS container,\n                  (SELECT CASE WHEN f.is_dsd THEN 'dsd' WHEN NOT f.is_lossless THEN 'lossy'\n                               WHEN COALESCE(f.bit_depth, 16) > 16 OR COALESCE(f.sample_rate, 44100) > 48000 THEN 'hires'\n                               ELSE 'lossless' END\n                   FROM file_track_link l JOIN audio_file f ON f.id = l.audio_file_id\n                   WHERE l.track_id = t.id AND f.deleted_at IS NULL LIMIT 1) AS quality\n           FROM track t\n           JOIN medium m ON m.id = t.medium_id\n           JOIN release r ON r.id = m.release_id\n           JOIN release_group rg ON rg.id = r.release_group_id\n           LEFT JOIN artist_credit ac ON ac.id = t.artist_credit_id\n           WHERE EXISTS (SELECT 1 FROM file_track_link l JOIN audio_file f ON f.id = l.audio_file_id\n                         WHERE l.track_id = t.id AND f.deleted_at IS NULL)",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "track",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "title",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "track",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "artist?",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "album",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "year",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "year"
+          }
+        }
+      },
+      {
+        "name": "cover_image_id",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "cover_image_id"
+          }
+        }
+      },
+      {
+        "name": "format",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "format"
+          }
+        }
+      },
+      {
+        "name": "container",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "container"
+          }
+        }
+      },
+      {
+        "name": "quality",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "ca53009fd838fbd92d6695d882d8f1d0c7623d96ced4e833b6407f4def693890"
+}

@@ -1,0 +1,122 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT area, gender, ended AS \"ended: bool\", discogs_id, wikidata_id, image_id, credit_count, fetched_at, source\n           FROM artist WHERE id = ?1",
+  "describe": {
+    "columns": [
+      {
+        "name": "area",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "area"
+          }
+        }
+      },
+      {
+        "name": "gender",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "gender"
+          }
+        }
+      },
+      {
+        "name": "ended: bool",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "ended"
+          }
+        }
+      },
+      {
+        "name": "discogs_id",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "discogs_id"
+          }
+        }
+      },
+      {
+        "name": "wikidata_id",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "wikidata_id"
+          }
+        }
+      },
+      {
+        "name": "image_id",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "image_id"
+          }
+        }
+      },
+      {
+        "name": "credit_count",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "credit_count"
+          }
+        }
+      },
+      {
+        "name": "fetched_at",
+        "ordinal": 7,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "fetched_at"
+          }
+        }
+      },
+      {
+        "name": "source",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "source"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "5f3a97f4d50ea8948f7327069edd6a2a14cd9a0e91889709c99985073715818f"
+}

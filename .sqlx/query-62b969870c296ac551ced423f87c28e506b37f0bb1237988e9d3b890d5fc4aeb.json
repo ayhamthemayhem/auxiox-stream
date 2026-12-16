@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE place SET mbid = COALESCE(mbid, ?2), discogs_id = COALESCE(discogs_id, ?3), name = ?4, name_key = ?5,\n                        type = COALESCE(?6, type), address = COALESCE(?7, address), area = COALESCE(?8, area),\n                        coordinates = COALESCE(?9, coordinates), disambiguation = COALESCE(?10, disambiguation),\n                        begin_date = COALESCE(?11, begin_date), end_date = COALESCE(?12, end_date), updated_at = ?13\n                 WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 13
+    },
+    "nullable": []
+  },
+  "hash": "62b969870c296ac551ced423f87c28e506b37f0bb1237988e9d3b890d5fc4aeb"
+}

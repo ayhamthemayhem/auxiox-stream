@@ -1,0 +1,342 @@
+{
+  "by_user": false,
+  "candidates": [
+    {
+      "country": "GB",
+      "date": "2004",
+      "disambiguation": null,
+      "formats": [
+        "12\" Vinyl"
+      ],
+      "found_by": "discogs_id",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "Slow Orbit",
+      "track_count": 4
+    }
+  ],
+  "files": [
+    {
+      "file": "01 Slow Orbit.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "A1"
+    },
+    {
+      "file": "02 Apogee.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "A2"
+    },
+    {
+      "file": "03 Perigee.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "B1"
+    },
+    {
+      "file": "04 Re-entry.flac",
+      "flag": null,
+      "link": "matcher",
+      "track": "B2"
+    }
+  ],
+  "folder": "13 Discogs credits/June Hale - Slow Orbit",
+  "release": {
+    "artist": "June Hale",
+    "barcode": "5060000004040",
+    "country": "GB",
+    "credits": [
+      {
+        "attributes": [],
+        "category": "main_artists",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Mira Sol",
+        "note": null,
+        "role": "featured_artist",
+        "sources": [
+          "discogs"
+        ],
+        "tracks": [
+          "B1"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "writing",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "June Hale",
+        "note": null,
+        "role": "writer",
+        "sources": [
+          "discogs"
+        ],
+        "tracks": [],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "performance",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": "keyboard",
+        "name": "Pell Orrin",
+        "note": null,
+        "role": "performer",
+        "sources": [
+          "discogs"
+        ],
+        "tracks": [],
+        "unresolved": "C1 to C3"
+      },
+      {
+        "attributes": [],
+        "category": "performance",
+        "credited_as": "D. Rowan",
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": "bass",
+        "name": "Dax Rowan",
+        "note": null,
+        "role": "performer",
+        "sources": [
+          "discogs"
+        ],
+        "tracks": [
+          "A1",
+          "A2"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "performance",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": "background vocals",
+        "name": "Lio Varga",
+        "note": null,
+        "role": "vocals",
+        "sources": [
+          "discogs"
+        ],
+        "tracks": [
+          "A2",
+          "B2"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "production",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Prince Ode",
+        "note": null,
+        "role": "producer",
+        "sources": [
+          "discogs"
+        ],
+        "tracks": [],
+        "unresolved": null
+      },
+      {
+        "attributes": [
+          "assistant"
+        ],
+        "category": "engineering",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Kai Ferro",
+        "note": null,
+        "role": "recording_engineer",
+        "sources": [
+          "discogs"
+        ],
+        "tracks": [],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "engineering",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Prince Ode",
+        "note": null,
+        "role": "mixing_engineer",
+        "sources": [
+          "discogs"
+        ],
+        "tracks": [],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "studios",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Orbit Room",
+        "note": null,
+        "role": "recorded_at",
+        "sources": [
+          "discogs",
+          "musicbrainz"
+        ],
+        "tracks": [],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "artwork",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Nora Sett",
+        "note": "cover",
+        "role": "photography",
+        "sources": [
+          "discogs"
+        ],
+        "tracks": [],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "business",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Orbit Sound",
+        "note": null,
+        "role": "phonographic_copyright",
+        "sources": [
+          "discogs"
+        ],
+        "tracks": [],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "other",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Ula Brenn",
+        "note": null,
+        "role": "other",
+        "sources": [
+          "discogs"
+        ],
+        "tracks": [],
+        "unresolved": null
+      }
+    ],
+    "date": "2004",
+    "disambiguation": null,
+    "discogs": 990001,
+    "format": "12\" Vinyl",
+    "genres": [],
+    "has_mbid": true,
+    "images": [
+      "front (folder)"
+    ],
+    "labels": [
+      [
+        "Orbit Sound",
+        "OS-004"
+      ]
+    ],
+    "media": [
+      {
+        "format": "12\" Vinyl",
+        "position": 1,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "June Hale",
+            "files": 1,
+            "length_ms": 254000,
+            "number": "A1",
+            "title": "Slow Orbit"
+          },
+          {
+            "artist": "June Hale",
+            "files": 1,
+            "length_ms": 231000,
+            "number": "A2",
+            "title": "Apogee"
+          },
+          {
+            "artist": "June Hale",
+            "files": 1,
+            "length_ms": 246000,
+            "number": "B1",
+            "title": "Perigee"
+          },
+          {
+            "artist": "June Hale",
+            "files": 1,
+            "length_ms": 289000,
+            "number": "B2",
+            "title": "Re-entry"
+          }
+        ]
+      }
+    ],
+    "release_group": {
+      "primary_type": "album",
+      "secondary_types": [],
+      "title": "Slow Orbit"
+    },
+    "source": "musicbrainz",
+    "status": "official",
+    "title": "Slow Orbit"
+  },
+  "score": 1.0,
+  "source": "discogs_id",
+  "status": "matched"
+}

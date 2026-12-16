@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT DISTINCT acn.artist_id AS \"id!\" FROM artist_credit_name acn\n           WHERE acn.artist_credit_id IN (\n               SELECT artist_credit_id FROM release WHERE id = ?1\n               UNION SELECT t.artist_credit_id FROM track t JOIN medium m ON m.id = t.medium_id WHERE m.release_id = ?1)",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit_name",
+            "name": "artist_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f2402ca0d1f29617ffd5eaff1389566eddda81b77fa3e7d4acd7abce86a3e9f9"
+}

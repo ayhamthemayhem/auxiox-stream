@@ -1,0 +1,120 @@
+# MusicBrainz relationships → normalised roles (spec §6.3, CR-001).
+#
+# Keys are the JSON `type` of a relationship, matched case-insensitively with hyphens read as spaces.
+# Attributes are the JSON `attributes` array. Each attribute is tried in this order:
+#   1. [refine.<type>]  changes the role and is consumed  (producer + executive → executive_producer)
+#   2. [attributes]     becomes a credit attribute        (engineer + assistant)
+#   3. ignore_attributes are dropped
+#   4. anything else: for instrument_types it is the instrument or voice type (one credit per instrument);
+#      for other types it becomes the note ("instrument arranger" + strings → note "strings")
+# A type not listed in [types] or `ignore` maps to role `other` and keeps its raw text.
+
+# Only relationships to these target types are credits; url, work, recording, release, release_group,
+# series, area and the rest are links between entities.
+credit_targets = ["artist", "label", "place"]
+
+# Relationship types to credit targets that are not credits. The non-credit types the spec names
+# (cover, included in, single from, performance, mashes up, streaming) are listed too, in case a caller
+# passes a credit target type for them.
+ignore = [
+    "dedicated to",
+    "tribute",
+    "named after",
+    "cover",
+    "included in",
+    "single from",
+    "performance",
+    "mashes up",
+    "streaming",
+    "free streaming",
+    "purchase for download",
+]
+
+# Types whose leftover attributes name the instrument or voice type.
+instrument_types = ["instrument", "vocal"]
+
+# Attributes with a free-text value that the plain `attributes` array cannot carry.
+ignore_attributes = ["task"]
+
+[attributes]
+"additional" = "additional"
+"assistant" = "assistant"
+"associate" = "associate"
+"co" = "co"
+"executive" = "executive"
+"guest" = "guest"
+"solo" = "solo"
+
+[types]
+# Main artists
+"remixer" = "remixer"
+"mix-DJ" = "dj_mix"
+
+# Writing (work relationships, and arrangers on recordings and releases)
+"composer" = "composer"
+"lyricist" = "lyricist"
+"writer" = "writer"
+"arranger" = "arranger"
+"instrument arranger" = "arranger"
+"vocal arranger" = "arranger"
+"orchestrator" = "orchestrator"
+"translator" = "translator"
+"librettist" = "librettist"
+"publishing" = "publisher"
+"published" = "publisher"
+
+# Performance
+"performer" = "performer"
+"instrument" = "performer"
+"vocal" = "vocals"
+"performing orchestra" = "orchestra"
+"conductor" = "conductor"
+"chorus master" = "chorus_master"
+"concertmaster" = "concertmaster"
+
+# Production
+"producer" = "producer"
+"programming" = "programming"
+"artists and repertoire" = "a_and_r"
+
+# Engineering
+"engineer" = "recording_engineer"
+"recording" = "recording_engineer"
+"field recordist" = "recording_engineer"
+"mix" = "mixing_engineer"
+"mastering" = "mastering_engineer"
+"remaster" = "remastering"
+"lacquer cut" = "lacquer_cut"
+"audio" = "sound_engineer"
+"sound" = "sound_engineer"
+"balance" = "sound_engineer"
+"editor" = "audio_editing"
+
+# Studios (place relationships)
+"recorded at" = "recorded_at"
+"mixed at" = "mixed_at"
+"mastered at" = "mastered_at"
+"edited at" = "edited_at"
+
+# Artwork and packaging
+"art direction" = "art_direction"
+"creative direction" = "art_direction"
+"design/illustration" = "design"
+"design" = "design"
+"artwork" = "design"
+"illustration" = "illustration"
+"graphic design" = "graphic_design"
+"photography" = "photography"
+"liner notes" = "liner_notes"
+
+# Business (mostly label relationships)
+"copyright" = "copyright"
+"phonographic copyright" = "phonographic_copyright"
+"licensor" = "licensor"
+"distributed" = "distributor"
+
+# Explicitly miscellaneous
+"misc" = "other"
+
+[refine.producer]
+"executive" = "executive_producer"

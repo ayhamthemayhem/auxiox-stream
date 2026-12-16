@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE recording SET mbid = ?2, title = ?3, artist_credit_id = ?4, length_ms = COALESCE(?5, length_ms),\n                        isrcs = ?6, video = ?7, disambiguation = ?8, first_release_date = ?9, source = 'musicbrainz',\n                        updated_at = ?10\n                 WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 10
+    },
+    "nullable": []
+  },
+  "hash": "1e37f3fd3dc5256dca2e8dc18cdae505d21fbf39e05869962cd5470340269233"
+}

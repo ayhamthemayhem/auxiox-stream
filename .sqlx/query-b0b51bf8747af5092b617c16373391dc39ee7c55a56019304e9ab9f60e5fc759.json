@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE artist SET in_library = 1 WHERE in_library = 0 AND credit_count > 0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "b0b51bf8747af5092b617c16373391dc39ee7c55a56019304e9ab9f60e5fc759"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM field_override WHERE entity_type = ?1 AND entity_id = ?2 AND field = ?3 AND IFNULL(user_id, '') = IFNULL(?4, '')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "6374d97717cf7f3ead3b60225d45352d446be367be2efcbdcf48064827fa984b"
+}

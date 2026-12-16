@@ -1,0 +1,100 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT r.id AS release_id, r.release_group_id, r.title, r.date,\n                  COALESCE(r.cover_image_id, rg.cover_image_id) AS cover_image_id, r.artist_credit_id,\n                  group_concat(DISTINCT c.role) AS \"roles!: String\", r.in_library AS \"in_library: bool\"\n           FROM credit c JOIN release r ON r.id = c.release_id JOIN release_group rg ON rg.id = r.release_group_id\n           WHERE c.place_id = ?1 AND c.hidden = 0\n           GROUP BY r.id ORDER BY r.in_library DESC, r.date, r.id",
+  "describe": {
+    "columns": [
+      {
+        "name": "release_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "release_group_id",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "release_group_id"
+          }
+        }
+      },
+      {
+        "name": "title",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "date",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "date"
+          }
+        }
+      },
+      {
+        "name": "cover_image_id",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "name": "artist_credit_id",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "artist_credit_id"
+          }
+        }
+      },
+      {
+        "name": "roles!: String",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "name": "in_library: bool",
+        "ordinal": 7,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "in_library"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "5eb41080f31a3dbfb8f4870ec96829ba368872caf5d4a3b78729df3d12509ff8"
+}

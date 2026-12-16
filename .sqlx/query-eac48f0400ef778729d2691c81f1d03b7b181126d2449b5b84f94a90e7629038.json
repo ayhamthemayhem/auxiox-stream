@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO field_override (id, entity_type, entity_id, field, value, user_id, created_at)\n         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 7
+    },
+    "nullable": []
+  },
+  "hash": "eac48f0400ef778729d2691c81f1d03b7b181126d2449b5b84f94a90e7629038"
+}

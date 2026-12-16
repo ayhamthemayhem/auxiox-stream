@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO credit (id, release_id, credit_key, scope_type, origin, artist_id, label_id, place_id,\n                                         credited_as, role, category, role_raw, instrument_id, instrument, attributes,\n                                         note, date_begin, date_end, unresolved_tracks, sources, confidence, position)\n                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20,\n                             ?21, ?22)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 22
+    },
+    "nullable": []
+  },
+  "hash": "a1b9c75814b142bf2479b9827baa8277cdee4c52aa7bc362333b79c16006b42d"
+}

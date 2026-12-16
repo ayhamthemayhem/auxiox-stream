@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE artist SET\n            album_count = (\n                SELECT COUNT(DISTINCT rg.id) FROM artist_credit_name acn\n                JOIN release_group rg ON rg.artist_credit_id = acn.artist_credit_id\n                WHERE acn.artist_id = artist.id AND rg.in_library = 1),\n            track_count = (\n                SELECT COUNT(DISTINCT t.id) FROM artist_credit_name acn\n                JOIN track t ON t.artist_credit_id = acn.artist_credit_id\n                JOIN file_track_link l ON l.track_id = t.id\n                JOIN audio_file f ON f.id = l.audio_file_id AND f.deleted_at IS NULL\n                WHERE acn.artist_id = artist.id),\n            credit_count = (\n                SELECT COUNT(DISTINCT c.release_id) FROM credit c JOIN release r ON r.id = c.release_id AND r.in_library = 1\n                WHERE c.artist_id = artist.id AND c.hidden = 0)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "1c2eefb6b69d7a6fc3dff9a7af5c961f40619ac2cb8d3a2f6f8c8bf20738d8a9"
+}

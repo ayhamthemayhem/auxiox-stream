@@ -1,0 +1,64 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT entity_type AS \"entity_type!: String\", id AS \"id!: String\", mbid AS \"mbid!: String\",\n                  name AS \"name!: String\", album_count AS \"album_count!: i64\"\n           FROM (\n             SELECT 'release_group' AS entity_type, id, mbid, title AS name, 0 AS album_count, enrich_priority AS p, 0 AS k\n               FROM release_group WHERE mbid IS NOT NULL AND fetched_at IS NULL AND in_library = 1\n             UNION ALL\n             SELECT 'artist', id, mbid, name, album_count, enrich_priority, 1\n               FROM artist WHERE mbid IS NOT NULL AND fetched_at IS NULL AND in_library = 1\n             UNION ALL\n             SELECT 'label', id, mbid, name, 0, 0, 2\n               FROM label WHERE mbid IS NOT NULL AND fetched_at IS NULL\n                AND (EXISTS (SELECT 1 FROM release_label rl JOIN release r ON r.id = rl.release_id\n                             WHERE rl.label_id = label.id AND r.in_library = 1)\n                     OR EXISTS (SELECT 1 FROM credit c WHERE c.label_id = label.id))\n             UNION ALL\n             SELECT 'place', id, mbid, name, 0, 0, 3\n               FROM place WHERE mbid IS NOT NULL AND fetched_at IS NULL\n                AND EXISTS (SELECT 1 FROM credit c WHERE c.place_id = place.id)\n           )\n           ORDER BY p DESC, k, id\n           LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "name": "entity_type!: String",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "name": "id!: String",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "place",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "mbid!: String",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "place",
+            "name": "mbid"
+          }
+        }
+      },
+      {
+        "name": "name!: String",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "place",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "album_count!: i64",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "d0e3b19b8e7126a3116f05ba12913d6ca2475aca7142114e06b1a5e3ab2795da"
+}

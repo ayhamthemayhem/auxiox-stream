@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM recording_work WHERE recording_id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "ba4c7134a35b57293b2ea067d77da5d7710bbce96caf769f8aa618cf95f35910"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE label SET fetched_at = NULL WHERE mbid IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "400be31171759faebdceb173cbefc7f2f67a774c7123f0809b8741fa40b99672"
+}

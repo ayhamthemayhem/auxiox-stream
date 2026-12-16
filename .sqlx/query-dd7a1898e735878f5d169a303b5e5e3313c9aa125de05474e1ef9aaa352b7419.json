@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO description (entity_type, entity_id, language, text, source, source_url, license, fetched_at)\n         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)\n         ON CONFLICT (entity_type, entity_id, language, source) DO UPDATE SET text = excluded.text,\n             source_url = excluded.source_url, license = excluded.license, fetched_at = excluded.fetched_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 8
+    },
+    "nullable": []
+  },
+  "hash": "dd7a1898e735878f5d169a303b5e5e3313c9aa125de05474e1ef9aaa352b7419"
+}

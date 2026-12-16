@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO label (id, name, name_key, disambiguation, type, country, label_code, mbid, source,\n                                    created_at, updated_at)\n                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 'musicbrainz', ?9, ?9)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 9
+    },
+    "nullable": []
+  },
+  "hash": "0012d933d4e544d137c1cdbfe67ac141034db8816da1890941c70bceecfc3e5b"
+}

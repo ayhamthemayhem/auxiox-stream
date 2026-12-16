@@ -1,0 +1,27 @@
+{
+  "exchanges": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://api.listenbrainz.org/1/popularity/release-group",
+        "body": { "release_group_mbids": ["b1392450-e666-3926-a536-22c65f834433", "00000000-0000-0000-0000-000000000000"] }
+      },
+      "response": {
+        "status": 200,
+        "headers": { "content-type": "application/json", "x-ratelimit-limit": "30", "x-ratelimit-remaining": "29", "x-ratelimit-reset-in": "9" },
+        "body": [
+          { "release_group_mbid": "b1392450-e666-3926-a536-22c65f834433", "total_listen_count": 12345678, "total_user_count": 456789 },
+          { "release_group_mbid": "00000000-0000-0000-0000-000000000000", "total_listen_count": null, "total_user_count": null }
+        ]
+      }
+    },
+    {
+      "request": { "method": "POST", "url": "https://api.listenbrainz.org/1/popularity/recording", "body": { "recording_mbids": ["4a7fea2e-545b-4c63-bc9a-9943cc3a29d7"] } },
+      "response": { "status": 200, "body": [ { "recording_mbid": "4a7fea2e-545b-4c63-bc9a-9943cc3a29d7", "total_listen_count": 987654, "total_user_count": 54321 } ] }
+    },
+    {
+      "request": { "method": "POST", "url": "https://api.listenbrainz.org/1/popularity/artist", "body": { "artist_mbids": ["a74b1b7f-71a5-4011-9441-d0b5e4122711"] } },
+      "response": { "status": 200, "body": [ { "artist_mbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711", "total_listen_count": 300000000, "total_user_count": 2000000 } ] }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE local_album SET match_requested_at = ?1 WHERE match_error IS NOT NULL AND match_by_user = 0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "fc79ef7c0436374a73d6a17b535654c3c78bfbf03850d32c11b675654f1a3523"
+}

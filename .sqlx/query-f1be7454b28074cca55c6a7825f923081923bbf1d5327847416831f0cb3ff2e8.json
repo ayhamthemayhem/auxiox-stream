@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO provenance (entity_type, entity_id, field, source, source_id, fetched_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)\n             ON CONFLICT (entity_type, entity_id, field, source) DO UPDATE SET source_id = excluded.source_id,\n                 fetched_at = excluded.fetched_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": []
+  },
+  "hash": "f1be7454b28074cca55c6a7825f923081923bbf1d5327847416831f0cb3ff2e8"
+}

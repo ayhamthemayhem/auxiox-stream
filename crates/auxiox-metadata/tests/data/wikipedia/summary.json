@@ -1,0 +1,28 @@
+{
+  "exchanges": [
+    {
+      "request": { "method": "GET", "url": "https://en.wikipedia.org/api/rest_v1/page/summary/OK_Computer" },
+      "response": {
+        "status": 200,
+        "headers": { "content-type": "application/json; charset=utf-8; profile=\"https://www.mediawiki.org/wiki/Specs/Summary/1.4.2\"" },
+        "body": {
+          "type": "standard",
+          "title": "OK Computer",
+          "displaytitle": "<span class=\"mw-page-title-main\"><i>OK Computer</i></span>",
+          "wikibase_item": "Q202996",
+          "lang": "en",
+          "extract": "OK Computer is the third studio album by the English rock band Radiohead.",
+          "content_urls": { "desktop": { "page": "https://en.wikipedia.org/wiki/OK_Computer" }, "mobile": { "page": "https://en.m.wikipedia.org/wiki/OK_Computer" } }
+        }
+      }
+    },
+    {
+      "request": { "method": "GET", "url": "https://en.wikipedia.org/api/rest_v1/page/summary/AC%2FDC" },
+      "response": {
+        "status": 200,
+        "headers": { "content-type": "application/json" },
+        "body": { "title": "AC/DC", "extract": "AC/DC are an Australian rock band.", "wikibase_item": "Q131195" }
+      }
+    }
+  ]
+}

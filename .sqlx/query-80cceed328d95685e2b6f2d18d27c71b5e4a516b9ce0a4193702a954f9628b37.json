@@ -1,0 +1,105 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT r.id AS release_id, r.release_group_id, r.title, r.date, rl.catalog_number,\n                  COALESCE(r.cover_image_id, rg.cover_image_id) AS cover_image_id, r.artist_credit_id,\n                  r.in_library AS \"in_library: bool\"\n           FROM release_label rl JOIN release r ON r.id = rl.release_id JOIN release_group rg ON rg.id = r.release_group_id\n           WHERE rl.label_id = ?1\n           ORDER BY r.in_library DESC, rl.catalog_number, r.date",
+  "describe": {
+    "columns": [
+      {
+        "name": "release_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "release_group_id",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "release_group_id"
+          }
+        }
+      },
+      {
+        "name": "title",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "date",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "date"
+          }
+        }
+      },
+      {
+        "name": "catalog_number",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_label",
+            "name": "catalog_number"
+          }
+        }
+      },
+      {
+        "name": "cover_image_id",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "name": "artist_credit_id",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "artist_credit_id"
+          }
+        }
+      },
+      {
+        "name": "in_library: bool",
+        "ordinal": 7,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "in_library"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "80cceed328d95685e2b6f2d18d27c71b5e4a516b9ce0a4193702a954f9628b37"
+}

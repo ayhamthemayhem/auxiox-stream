@@ -1,0 +1,43 @@
+# File tag credits → normalised roles (spec CR-009), following what MusicBrainz Picard writes.
+#
+# Tag keys are upper case. PERFORMER values use "Name (instrument)"; ID3 involved-people frames arrive as
+# "TIPL:<role>" and musician credits as "TMCL:<instrument>", each with the person's name as the value.
+
+# Leading words of a performer instrument that are attributes: Picard writes "additional guitar", "guest piano".
+performer_prefixes = ["additional", "guest", "solo"]
+
+# Plain tag keys.
+[keys]
+"COMPOSER" = "composer"
+"LYRICIST" = "lyricist"
+"WRITER" = "writer"
+"ARRANGER" = "arranger"
+"CONDUCTOR" = "conductor"
+"PRODUCER" = "producer"
+"ENGINEER" = "recording_engineer"
+"MIXER" = "mixing_engineer"
+"DJMIXER" = "dj_mix"
+"REMIXER" = "remixer"
+
+# ID3 TIPL roles (Picard writes producer, engineer, mix, DJ-mix and arranger).
+[tipl]
+"producer" = "producer"
+"engineer" = "recording_engineer"
+"mix" = "mixing_engineer"
+"DJ-mix" = "dj_mix"
+"arranger" = "arranger"
+"composer" = "composer"
+"lyricist" = "lyricist"
+"conductor" = "conductor"
+"mastering" = "mastering_engineer"
+"recording" = "recording_engineer"
+
+# Performer "instruments" that are really roles. Other instruments ending in "vocals" are vocals with that voice
+# type; everything else is performer with that instrument.
+[performer_roles]
+"vocals" = "vocals"
+"vocal" = "vocals"
+"voice" = "vocals"
+"orchestra" = "orchestra"
+"chorus master" = "chorus_master"
+"concertmaster" = "concertmaster"

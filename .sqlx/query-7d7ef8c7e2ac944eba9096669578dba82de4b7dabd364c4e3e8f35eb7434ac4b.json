@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT OR IGNORE INTO external_link (entity_type, entity_id, kind, url, source) VALUES (?1, ?2, ?3, ?4, ?5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "7d7ef8c7e2ac944eba9096669578dba82de4b7dabd364c4e3e8f35eb7434ac4b"
+}

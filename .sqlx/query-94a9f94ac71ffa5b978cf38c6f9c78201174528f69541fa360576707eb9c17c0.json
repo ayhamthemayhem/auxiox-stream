@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM work_credit WHERE work_id = ?1 AND source = ?2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "94a9f94ac71ffa5b978cf38c6f9c78201174528f69541fa360576707eb9c17c0"
+}

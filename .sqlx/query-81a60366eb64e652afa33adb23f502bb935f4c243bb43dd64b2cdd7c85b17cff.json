@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT source, listeners, plays, fetched_at FROM listener_stat WHERE entity_type = ?1 AND entity_id = ?2 ORDER BY source",
+  "describe": {
+    "columns": [
+      {
+        "name": "source",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "listener_stat",
+            "name": "source"
+          }
+        }
+      },
+      {
+        "name": "listeners",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "listener_stat",
+            "name": "listeners"
+          }
+        }
+      },
+      {
+        "name": "plays",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "listener_stat",
+            "name": "plays"
+          }
+        }
+      },
+      {
+        "name": "fetched_at",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "listener_stat",
+            "name": "fetched_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "81a60366eb64e652afa33adb23f502bb935f4c243bb43dd64b2cdd7c85b17cff"
+}

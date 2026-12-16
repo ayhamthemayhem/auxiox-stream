@@ -1,0 +1,21 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT (SELECT COUNT(*) FROM release_group WHERE mbid IS NOT NULL AND fetched_at IS NULL AND in_library = 1)\n                + (SELECT COUNT(*) FROM artist WHERE mbid IS NOT NULL AND fetched_at IS NULL AND in_library = 1)\n           AS \"n!: i64\"",
+  "describe": {
+    "columns": [
+      {
+        "name": "n!: i64",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "416cb87aeabae4b58dc030726429cb8525778d649042b0472a6cddd55c054a58"
+}

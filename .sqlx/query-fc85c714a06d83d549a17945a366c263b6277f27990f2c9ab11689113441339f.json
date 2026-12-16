@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE release_group SET group_key = group_key || ':' || id WHERE group_key = ?1 AND id <> ?2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "fc85c714a06d83d549a17945a366c263b6277f27990f2c9ab11689113441339f"
+}

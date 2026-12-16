@@ -1,0 +1,64 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT c.role AS \"role!\", c.category AS \"category!\", c.instrument,\n                  COUNT(DISTINCT c.release_id) AS \"releases!: i64\",\n                  COALESCE(SUM(CASE WHEN c.scope_type = 'release' THEN r.track_count\n                                    ELSE (SELECT COUNT(*) FROM credit_track ct WHERE ct.credit_id = c.id) END), 0) AS \"tracks!: i64\"\n           FROM credit c JOIN release r ON r.id = c.release_id AND r.in_library = 1\n           WHERE c.artist_id = ?1 AND c.hidden = 0\n           GROUP BY c.role, c.category, c.instrument\n           ORDER BY 4 DESC, c.role",
+  "describe": {
+    "columns": [
+      {
+        "name": "role!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "role"
+          }
+        }
+      },
+      {
+        "name": "category!",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "name": "instrument",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "instrument"
+          }
+        }
+      },
+      {
+        "name": "releases!: i64",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "tracks!: i64",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "daac60801cd44143b1292e8e8f1347ed6abed536922da2f930244e777f9e928c"
+}

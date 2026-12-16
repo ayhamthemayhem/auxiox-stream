@@ -1,0 +1,309 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT c.id, c.release_id, c.scope_type, c.origin, c.artist_id, a.name AS \"artist_name?\", a.mbid AS artist_mbid,\n                  c.label_id, l.name AS \"label_name?\", c.place_id, p.name AS \"place_name?\", c.credited_as, c.role,\n                  c.category, c.role_raw, c.instrument, c.attributes, c.note, c.date_begin, c.date_end,\n                  c.unresolved_tracks, c.sources, c.confidence, c.hidden AS \"hidden: bool\",\n                  (SELECT group_concat(ct.track_id) FROM credit_track ct WHERE ct.credit_id = c.id) AS track_ids\n           FROM credit c\n           LEFT JOIN artist a ON a.id = c.artist_id\n           LEFT JOIN label l ON l.id = c.label_id\n           LEFT JOIN place p ON p.id = c.place_id\n           WHERE c.release_id = ?1\n           ORDER BY c.position",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "release_id",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "release_id"
+          }
+        }
+      },
+      {
+        "name": "scope_type",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "scope_type"
+          }
+        }
+      },
+      {
+        "name": "origin",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "origin"
+          }
+        }
+      },
+      {
+        "name": "artist_id",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "artist_id"
+          }
+        }
+      },
+      {
+        "name": "artist_name?",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "artist_mbid",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "mbid"
+          }
+        }
+      },
+      {
+        "name": "label_id",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "label_id"
+          }
+        }
+      },
+      {
+        "name": "label_name?",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "label",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "place_id",
+        "ordinal": 9,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "place_id"
+          }
+        }
+      },
+      {
+        "name": "place_name?",
+        "ordinal": 10,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "place",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "credited_as",
+        "ordinal": 11,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "credited_as"
+          }
+        }
+      },
+      {
+        "name": "role",
+        "ordinal": 12,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "role"
+          }
+        }
+      },
+      {
+        "name": "category",
+        "ordinal": 13,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "name": "role_raw",
+        "ordinal": 14,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "role_raw"
+          }
+        }
+      },
+      {
+        "name": "instrument",
+        "ordinal": 15,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "instrument"
+          }
+        }
+      },
+      {
+        "name": "attributes",
+        "ordinal": 16,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "attributes"
+          }
+        }
+      },
+      {
+        "name": "note",
+        "ordinal": 17,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "note"
+          }
+        }
+      },
+      {
+        "name": "date_begin",
+        "ordinal": 18,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "date_begin"
+          }
+        }
+      },
+      {
+        "name": "date_end",
+        "ordinal": 19,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "date_end"
+          }
+        }
+      },
+      {
+        "name": "unresolved_tracks",
+        "ordinal": 20,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "unresolved_tracks"
+          }
+        }
+      },
+      {
+        "name": "sources",
+        "ordinal": 21,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "sources"
+          }
+        }
+      },
+      {
+        "name": "confidence",
+        "ordinal": 22,
+        "type_info": "Float",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "confidence"
+          }
+        }
+      },
+      {
+        "name": "hidden: bool",
+        "ordinal": 23,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "hidden"
+          }
+        }
+      },
+      {
+        "name": "track_ids",
+        "ordinal": 24,
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "5a82c4a1da33e11a93dec948a7b1f790959f73d84b2414bf2a41c99dce3d59a1"
+}

@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT a.id AS artist_id, a.name, wc.role, wc.credited_as FROM work_credit wc JOIN artist a ON a.id = wc.artist_id\n         WHERE wc.work_id = ?1 ORDER BY wc.role, a.sort_name",
+  "describe": {
+    "columns": [
+      {
+        "name": "artist_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "role",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "work_credit",
+            "name": "role"
+          }
+        }
+      },
+      {
+        "name": "credited_as",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "work_credit",
+            "name": "credited_as"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "3bcfd19626d7c5ce13969eb0b3e64d6243fd8c02d5f5f5d94bb6cd4aefbfe683"
+}

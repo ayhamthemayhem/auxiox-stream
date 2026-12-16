@@ -1,0 +1,172 @@
+{
+  "by_user": false,
+  "candidates": [
+    {
+      "country": "GB",
+      "date": "2011-04-18",
+      "disambiguation": null,
+      "formats": [
+        "CD"
+      ],
+      "found_by": "search",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "Hollow Coast",
+      "track_count": 8
+    },
+    {
+      "country": "XW",
+      "date": "2011-04-18",
+      "disambiguation": null,
+      "formats": [
+        "Digital Media"
+      ],
+      "found_by": "search",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "Hollow Coast",
+      "track_count": 8
+    }
+  ],
+  "files": [
+    {
+      "file": "01 - Tidewater.flac",
+      "flag": null,
+      "link": "tags",
+      "track": "1"
+    },
+    {
+      "file": "02 - Salt in the Lamps.flac",
+      "flag": null,
+      "link": "tags",
+      "track": "2"
+    },
+    {
+      "file": "03 - Breakwater Hymn.flac",
+      "flag": null,
+      "link": "tags",
+      "track": "3"
+    },
+    {
+      "file": "04 - Low Tide Radio.flac",
+      "flag": null,
+      "link": "tags",
+      "track": "4"
+    },
+    {
+      "file": "05 - Cormorant.flac",
+      "flag": null,
+      "link": "tags",
+      "track": "5"
+    },
+    {
+      "file": "06 - The Long Pier.flac",
+      "flag": null,
+      "link": "tags",
+      "track": "6"
+    },
+    {
+      "file": "07 - Harbour Lights Out.flac",
+      "flag": null,
+      "link": "tags",
+      "track": "7"
+    },
+    {
+      "file": "08 - Hollow Coast.flac",
+      "flag": null,
+      "link": "tags",
+      "track": "8"
+    }
+  ],
+  "folder": "02 Untagged/The Lanterns - Hollow Coast",
+  "release": {
+    "artist": "Various Artists",
+    "barcode": null,
+    "country": null,
+    "credits": [],
+    "date": null,
+    "disambiguation": "Unsorted",
+    "discogs": null,
+    "format": null,
+    "genres": [],
+    "has_mbid": false,
+    "images": [],
+    "labels": [],
+    "media": [
+      {
+        "format": null,
+        "position": 1,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "Various Artists",
+            "files": 1,
+            "length_ms": 214000,
+            "number": "1",
+            "title": "01 - Tidewater"
+          },
+          {
+            "artist": "Various Artists",
+            "files": 1,
+            "length_ms": 187000,
+            "number": "2",
+            "title": "02 - Salt in the Lamps"
+          },
+          {
+            "artist": "Various Artists",
+            "files": 1,
+            "length_ms": 263000,
+            "number": "3",
+            "title": "03 - Breakwater Hymn"
+          },
+          {
+            "artist": "Various Artists",
+            "files": 1,
+            "length_ms": 198000,
+            "number": "4",
+            "title": "04 - Low Tide Radio"
+          },
+          {
+            "artist": "Various Artists",
+            "files": 1,
+            "length_ms": 241000,
+            "number": "5",
+            "title": "05 - Cormorant"
+          },
+          {
+            "artist": "Various Artists",
+            "files": 1,
+            "length_ms": 305000,
+            "number": "6",
+            "title": "06 - The Long Pier"
+          },
+          {
+            "artist": "Various Artists",
+            "files": 1,
+            "length_ms": 176000,
+            "number": "7",
+            "title": "07 - Harbour Lights Out"
+          },
+          {
+            "artist": "Various Artists",
+            "files": 1,
+            "length_ms": 322000,
+            "number": "8",
+            "title": "08 - Hollow Coast"
+          }
+        ]
+      }
+    ],
+    "release_group": {
+      "primary_type": "album",
+      "secondary_types": [],
+      "title": "The Lanterns - Hollow Coast"
+    },
+    "source": "tags",
+    "status": null,
+    "title": "The Lanterns - Hollow Coast"
+  },
+  "score": 1.0,
+  "source": null,
+  "status": "review"
+}

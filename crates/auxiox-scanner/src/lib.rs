@@ -3,6 +3,7 @@
 
 pub mod album;
 pub mod analysis;
+pub mod credits;
 pub mod discover;
 pub mod gapless;
 pub mod grouping;

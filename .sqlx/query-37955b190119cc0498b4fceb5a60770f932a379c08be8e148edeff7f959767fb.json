@@ -1,0 +1,98 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT DISTINCT rg.id AS \"id!\", rg.title AS \"title!\", rg.primary_type, rg.secondary_types AS \"secondary_types!\",\n                  rg.first_release_date, rg.mbid, rg.in_library AS \"in_library!: bool\"\n           FROM release_group rg JOIN artist_credit_name acn ON acn.artist_credit_id = rg.artist_credit_id\n           WHERE acn.artist_id = ?1 AND rg.in_library = 0\n           ORDER BY rg.first_release_date IS NULL, rg.first_release_date, rg.title",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "title!",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "primary_type",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "primary_type"
+          }
+        }
+      },
+      {
+        "name": "secondary_types!",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "secondary_types"
+          }
+        }
+      },
+      {
+        "name": "first_release_date",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "first_release_date"
+          }
+        }
+      },
+      {
+        "name": "mbid",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "mbid"
+          }
+        }
+      },
+      {
+        "name": "in_library!: bool",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "in_library"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "37955b190119cc0498b4fceb5a60770f932a379c08be8e148edeff7f959767fb"
+}

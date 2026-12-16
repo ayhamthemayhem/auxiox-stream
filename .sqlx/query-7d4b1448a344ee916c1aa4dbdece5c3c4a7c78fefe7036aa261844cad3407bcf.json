@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM search_doc",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "7d4b1448a344ee916c1aa4dbdece5c3c4a7c78fefe7036aa261844cad3407bcf"
+}

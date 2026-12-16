@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO artist (id, name, sort_name, name_key, discogs_id, source, in_library, created_at, updated_at)\n         VALUES (?1, ?2, ?3, ?4, ?5, 'discogs', 0, ?6, ?6)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": []
+  },
+  "hash": "1b93480e13048d8e2befa04edb5eedaaba3b3d87410f2a5fa8af7d31a1fbaaea"
+}

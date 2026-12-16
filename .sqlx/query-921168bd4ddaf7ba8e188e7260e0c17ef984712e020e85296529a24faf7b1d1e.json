@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM artist WHERE source = 'tags'\n           AND NOT EXISTS (SELECT 1 FROM artist_credit_name a WHERE a.artist_id = artist.id)\n           AND NOT EXISTS (SELECT 1 FROM credit c WHERE c.artist_id = artist.id)\n           AND NOT EXISTS (SELECT 1 FROM work_credit w WHERE w.artist_id = artist.id)\n           AND NOT EXISTS (SELECT 1 FROM artist_member m WHERE m.group_id = artist.id OR m.member_id = artist.id)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "921168bd4ddaf7ba8e188e7260e0c17ef984712e020e85296529a24faf7b1d1e"
+}

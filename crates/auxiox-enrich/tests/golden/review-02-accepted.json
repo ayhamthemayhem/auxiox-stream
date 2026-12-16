@@ -1,0 +1,434 @@
+{
+  "by_user": true,
+  "candidates": [
+    {
+      "country": "GB",
+      "date": "2011-04-18",
+      "disambiguation": null,
+      "formats": [
+        "CD"
+      ],
+      "found_by": "search",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "Hollow Coast",
+      "track_count": 8
+    },
+    {
+      "country": "XW",
+      "date": "2011-04-18",
+      "disambiguation": null,
+      "formats": [
+        "Digital Media"
+      ],
+      "found_by": "search",
+      "score": 1.0,
+      "source": "musicbrainz",
+      "title": "Hollow Coast",
+      "track_count": 8
+    }
+  ],
+  "files": [
+    {
+      "file": "01 - Tidewater.flac",
+      "flag": null,
+      "link": "user",
+      "track": "1"
+    },
+    {
+      "file": "02 - Salt in the Lamps.flac",
+      "flag": null,
+      "link": "user",
+      "track": "2"
+    },
+    {
+      "file": "03 - Breakwater Hymn.flac",
+      "flag": null,
+      "link": "user",
+      "track": "3"
+    },
+    {
+      "file": "04 - Low Tide Radio.flac",
+      "flag": null,
+      "link": "user",
+      "track": "4"
+    },
+    {
+      "file": "05 - Cormorant.flac",
+      "flag": null,
+      "link": "user",
+      "track": "5"
+    },
+    {
+      "file": "06 - The Long Pier.flac",
+      "flag": null,
+      "link": "user",
+      "track": "6"
+    },
+    {
+      "file": "07 - Harbour Lights Out.flac",
+      "flag": null,
+      "link": "user",
+      "track": "7"
+    },
+    {
+      "file": "08 - Hollow Coast.flac",
+      "flag": null,
+      "link": "user",
+      "track": "8"
+    }
+  ],
+  "folder": "02 Untagged/The Lanterns - Hollow Coast",
+  "release": {
+    "artist": "The Lanterns",
+    "barcode": "5060000000417",
+    "country": "GB",
+    "credits": [
+      {
+        "attributes": [],
+        "category": "writing",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Rhys Calder",
+        "note": null,
+        "role": "composer",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "writing",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Mae Lund",
+        "note": null,
+        "role": "composer",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [
+          "5"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "writing",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Rhys Calder",
+        "note": null,
+        "role": "lyricist",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "performance",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": "guitar",
+        "name": "Rhys Calder",
+        "note": null,
+        "role": "performer",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "performance",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": "bass guitar",
+        "name": "Mae Lund",
+        "note": null,
+        "role": "performer",
+        "sources": [
+          "discogs",
+          "musicbrainz"
+        ],
+        "tracks": [
+          "1",
+          "2",
+          "3"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "performance",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": "lead vocals",
+        "name": "Rhys Calder",
+        "note": null,
+        "role": "vocals",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [],
+        "unresolved": null
+      },
+      {
+        "attributes": [
+          "guest"
+        ],
+        "category": "performance",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": "background vocals",
+        "name": "June Hale",
+        "note": null,
+        "role": "vocals",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [
+          "3"
+        ],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "production",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Ada Kerr",
+        "note": null,
+        "role": "producer",
+        "sources": [
+          "discogs",
+          "musicbrainz"
+        ],
+        "tracks": [],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "engineering",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Tomas Vey",
+        "note": null,
+        "role": "mastering_engineer",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "studios",
+        "credited_as": null,
+        "dates": [
+          "2010-09",
+          "2010-10"
+        ],
+        "instrument": null,
+        "name": "Saltmarsh Studio",
+        "note": null,
+        "role": "recorded_at",
+        "sources": [
+          "discogs",
+          "musicbrainz"
+        ],
+        "tracks": [],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "studios",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Saltmarsh Studio",
+        "note": null,
+        "role": "mixed_at",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "artwork",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Ines Moll",
+        "note": null,
+        "role": "design",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [],
+        "unresolved": null
+      },
+      {
+        "attributes": [],
+        "category": "business",
+        "credited_as": null,
+        "dates": [
+          null,
+          null
+        ],
+        "instrument": null,
+        "name": "Driftwood Records",
+        "note": null,
+        "role": "phonographic_copyright",
+        "sources": [
+          "musicbrainz"
+        ],
+        "tracks": [],
+        "unresolved": null
+      }
+    ],
+    "date": "2011-04-18",
+    "disambiguation": null,
+    "discogs": 990101,
+    "format": "CD",
+    "genres": [
+      "release: Indie Folk (musicbrainz)",
+      "release_group: Indie Folk (musicbrainz)",
+      "release_group: folk (musicbrainz)",
+      "release_group: Indie Folk (tags)"
+    ],
+    "has_mbid": true,
+    "images": [
+      "front (coverartarchive)",
+      "back (coverartarchive)",
+      "front (folder)"
+    ],
+    "labels": [
+      [
+        "Driftwood Records",
+        "DW-041"
+      ]
+    ],
+    "media": [
+      {
+        "format": "CD",
+        "position": 1,
+        "title": null,
+        "tracks": [
+          {
+            "artist": "The Lanterns",
+            "files": 2,
+            "length_ms": 214000,
+            "number": "1",
+            "title": "Tidewater"
+          },
+          {
+            "artist": "The Lanterns",
+            "files": 2,
+            "length_ms": 187000,
+            "number": "2",
+            "title": "Salt in the Lamps"
+          },
+          {
+            "artist": "The Lanterns",
+            "files": 2,
+            "length_ms": 263000,
+            "number": "3",
+            "title": "Breakwater Hymn"
+          },
+          {
+            "artist": "The Lanterns",
+            "files": 2,
+            "length_ms": 198000,
+            "number": "4",
+            "title": "Low Tide Radio"
+          },
+          {
+            "artist": "The Lanterns",
+            "files": 2,
+            "length_ms": 241000,
+            "number": "5",
+            "title": "Cormorant"
+          },
+          {
+            "artist": "The Lanterns",
+            "files": 2,
+            "length_ms": 305000,
+            "number": "6",
+            "title": "The Long Pier"
+          },
+          {
+            "artist": "The Lanterns",
+            "files": 2,
+            "length_ms": 176000,
+            "number": "7",
+            "title": "Harbour Lights Out"
+          },
+          {
+            "artist": "The Lanterns",
+            "files": 2,
+            "length_ms": 322000,
+            "number": "8",
+            "title": "Hollow Coast"
+          }
+        ]
+      }
+    ],
+    "release_group": {
+      "primary_type": "album",
+      "secondary_types": [],
+      "title": "Hollow Coast"
+    },
+    "source": "musicbrainz",
+    "status": "official",
+    "title": "Hollow Coast"
+  },
+  "score": 1.0,
+  "source": "user",
+  "status": "matched"
+}

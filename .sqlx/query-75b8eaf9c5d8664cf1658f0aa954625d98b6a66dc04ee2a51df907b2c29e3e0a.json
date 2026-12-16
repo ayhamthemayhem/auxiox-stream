@@ -1,0 +1,126 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT rg.id, rg.title, rg.year, rg.quality, rg.cover_image_id, rg.edition_count, ac.name AS \"artist?\",\n                  (SELECT group_concat(DISTINCT l.name) FROM release r JOIN release_label rl ON rl.release_id = r.id\n                   JOIN label l ON l.id = rl.label_id WHERE r.release_group_id = rg.id AND r.in_library = 1) AS labels,\n                  (SELECT group_concat(DISTINCT r.format) FROM release r WHERE r.release_group_id = rg.id AND r.in_library = 1) AS formats,\n                  (SELECT group_concat(DISTINCT g.name) FROM entity_genre eg JOIN genre g ON g.id = eg.genre_id\n                   WHERE eg.entity_type = 'release_group' AND eg.entity_id = rg.id) AS genres,\n                  (SELECT group_concat(DISTINCT f.container) FROM release r JOIN medium m ON m.release_id = r.id\n                   JOIN track t ON t.medium_id = m.id JOIN file_track_link l ON l.track_id = t.id\n                   JOIN audio_file f ON f.id = l.audio_file_id\n                   WHERE r.release_group_id = rg.id AND f.deleted_at IS NULL) AS containers\n           FROM release_group rg LEFT JOIN artist_credit ac ON ac.id = rg.artist_credit_id\n           WHERE rg.in_library = 1",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "title",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "year",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "year"
+          }
+        }
+      },
+      {
+        "name": "quality",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "quality"
+          }
+        }
+      },
+      {
+        "name": "cover_image_id",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "cover_image_id"
+          }
+        }
+      },
+      {
+        "name": "edition_count",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "edition_count"
+          }
+        }
+      },
+      {
+        "name": "artist?",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "labels",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "name": "formats",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "name": "genres",
+        "ordinal": 9,
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "name": "containers",
+        "ordinal": 10,
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "75b8eaf9c5d8664cf1658f0aa954625d98b6a66dc04ee2a51df907b2c29e3e0a"
+}
