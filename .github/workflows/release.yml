@@ -155,6 +155,10 @@ jobs:
         run: pip3 install --user cargo-zigbuild
       - name: Build
         shell: bash
+        env:
+          # AcoustID application key built into release binaries (ADR 0004). Unset: empty,
+          # and every server then needs its own key in the config or admin page.
+          AUXIOX_ACOUSTID_APP_KEY: ${{ secrets.ACOUSTID_APP_KEY }}
         run: |
           if [ "$ZIG" = "true" ]; then
             cargo zigbuild --release --locked -p auxiox-server --target "$TARGET"
