@@ -347,7 +347,8 @@ enabled = false
                 "etc/auxiox.toml",
                 "[server]\ndata_dir = \"data\"\n[library]\npaths = [\"music\", \"/abs/music\"]\n",
             )?;
-            let (c, _) = Config::load(Some(&jail.directory().join("etc/auxiox.toml"))).map_err(|e| e.to_string())?;
+            let (c, _) =
+                Config::load(Some(&jail.directory().join("etc").join("auxiox.toml"))).map_err(|e| e.to_string())?;
             let etc = std::path::absolute(jail.directory().join("etc")).unwrap();
             assert_eq!(c.server.data_dir, etc.join("data"));
             assert_eq!(c.library.paths[0], etc.join("music"));

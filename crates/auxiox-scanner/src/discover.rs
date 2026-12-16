@@ -87,16 +87,16 @@ mod tests {
     fn finds_audio_and_covers_skipping_ignored() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
-        let album = root.join("Artist/Album");
+        let album = root.join("Artist").join("Album");
         std::fs::create_dir_all(album.join("@eaDir")).unwrap();
         std::fs::create_dir_all(root.join(".hidden")).unwrap();
         std::fs::write(album.join("01.flac"), b"x").unwrap();
         std::fs::write(album.join("notes.txt"), b"x").unwrap();
         std::fs::write(album.join("Folder.jpg"), b"x").unwrap();
         std::fs::write(album.join("cover.png"), b"x").unwrap();
-        std::fs::write(album.join("@eaDir/01.flac"), b"x").unwrap();
+        std::fs::write(album.join("@eaDir").join("01.flac"), b"x").unwrap();
         std::fs::write(album.join(".02.flac"), b"x").unwrap();
-        std::fs::write(root.join(".hidden/03.mp3"), b"x").unwrap();
+        std::fs::write(root.join(".hidden").join("03.mp3"), b"x").unwrap();
 
         let mut d = Discovery::default();
         walk(root, root, &mut d);

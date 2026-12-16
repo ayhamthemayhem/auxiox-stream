@@ -36,9 +36,11 @@ jobs:
       - name: Clippy
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Tests
-        run: cargo test --workspace --locked
+        run: cargo test --workspace --locked --no-fail-fast
       - name: Network tests (GitHub API over TLS)
         run: cargo test -p auxiox-server --locked -- --ignored
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
   deny:
     name: Licences and advisories

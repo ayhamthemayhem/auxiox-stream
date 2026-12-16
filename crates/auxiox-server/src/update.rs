@@ -668,7 +668,14 @@ mod tests {
     async fn reaches_the_github_api() {
         #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
-        let cfg = UpdateConfig { enabled: true, repo: Some("rust-lang/rust".into()), ..UpdateConfig::default() };
+        // CI passes its token: unauthenticated requests share 60 an hour per runner address.
+        let github_token = std::env::var("GITHUB_TOKEN").ok().filter(|t| !t.is_empty());
+        let cfg = UpdateConfig {
+            enabled: true,
+            repo: Some("rust-lang/rust".into()),
+            github_token,
+            ..UpdateConfig::default()
+        };
         let (events, _) = broadcast::channel(4);
         let (restart, _) = watch::channel(false);
         if in_docker() {
@@ -679,8 +686,14 @@ mod tests {
         // rust-lang/rust releases carry no Auxiox builds: reaching that verdict proves
         // the request, TLS and parsing worked.
         let err = status.error.unwrap_or_default();
-        assert!(status.latest_version.is_some() || err.contains("has no build"), "{err}");
         assert!(!err.contains("cannot reach"), "{err}");
+        // Any answer from GitHub proves the connection and TLS; a rate limit is GitHub's
+        // budget for a shared address, not an Auxiox failure.
+        if err.contains("rate limit") {
+            warn!("GitHub answered, but rate-limited: {err}");
+            return;
+        }
+        assert!(status.latest_version.is_some() || err.contains("has no build"), "{err}");
     }
 
     #[test]
