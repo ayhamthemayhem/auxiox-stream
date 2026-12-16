@@ -5,7 +5,10 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** A one-time message for the next page ("Matched …" after a review decision). */
+			flash?: string;
+		}
 		// interface Platform {}
 	}
 }

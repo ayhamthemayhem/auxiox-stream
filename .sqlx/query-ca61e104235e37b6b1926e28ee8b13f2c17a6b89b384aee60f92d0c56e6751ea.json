@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT r.id, r.title, r.disambiguation, r.date, r.country, r.status, r.barcode, r.format,\n                  r.track_count, r.local_track_count, r.duration_ms, r.quality, r.cover_image_id,\n                  r.in_library AS \"in_library: bool\", r.mbid,\n                  (SELECT group_concat(COALESCE(l.name, '') || char(31) || COALESCE(rl.catalog_number, ''), char(30))\n                   FROM release_label rl LEFT JOIN label l ON l.id = rl.label_id\n                   WHERE rl.release_id = r.id ORDER BY rl.position) AS labels\n           FROM release r WHERE r.release_group_id = ?1\n           ORDER BY r.in_library DESC, r.date IS NULL, r.date, r.id",
+  "query": "SELECT r.id, r.title, r.disambiguation, r.date, r.country, r.status, r.barcode, r.format,\n                  r.track_count, r.local_track_count, r.duration_ms, r.quality, r.cover_image_id,\n                  r.in_library AS \"in_library: bool\", r.mbid,\n                  (SELECT group_concat(COALESCE(l.id, '') || char(31) || COALESCE(l.name, '') || char(31)\n                                       || COALESCE(rl.catalog_number, ''), char(30))\n                   FROM release_label rl LEFT JOIN label l ON l.id = rl.label_id\n                   WHERE rl.release_id = r.id ORDER BY rl.position) AS labels\n           FROM release r WHERE r.release_group_id = ?1\n           ORDER BY r.in_library DESC, r.date IS NULL, r.date, r.id",
   "describe": {
     "columns": [
       {
@@ -197,5 +197,5 @@
       true
     ]
   },
-  "hash": "1d790082849ab80ee6e67cbb5db290ed85023ab39e4371fde2748e0fce87f1d2"
+  "hash": "ca61e104235e37b6b1926e28ee8b13f2c17a6b89b384aee60f92d0c56e6751ea"
 }

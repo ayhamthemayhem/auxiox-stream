@@ -1,0 +1,293 @@
+<script lang="ts">
+	// One search box for everything (§6.10): results as you type (debounced 120 ms),
+	// grouped by type, as an ARIA combobox (arrow keys, Enter, Escape).
+	import { goto } from '$app/navigation';
+	import { ApiError, searchLibrary, type Schemas } from '#lib/api/client.js';
+	import { groupLabel, hitHref } from '#lib/search.js';
+	import Cover from './Cover.svelte';
+	import Icon from './Icon.svelte';
+
+	let { id = 'search' }: { id?: string } = $props();
+
+	let q = $state('');
+	let groups = $state<Schemas['SearchGroup'][]>([]);
+	let searched = $state('');
+	let open = $state(false);
+	let active = $state(-1);
+	let error = $state<string | null>(null);
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	let controller: AbortController | null = null;
+
+	interface Option {
+		key: string;
+		href: string;
+		hit?: Schemas['SearchHit'];
+		type?: string;
+	}
+
+	const allHref = $derived(`/search?q=${encodeURIComponent(q.trim())}`);
+	const options = $derived<Option[]>([
+		...groups.flatMap((g) =>
+			g.hits.map((hit) => ({
+				key: `${g.type}:${hit.id}`,
+				href: hitHref(g.type, hit),
+				hit,
+				type: g.type
+			}))
+		),
+		...(q.trim() ? [{ key: 'all', href: allHref }] : [])
+	]);
+	// Earlier results stay up while the next ones load.
+	const expanded = $derived(open && !!q.trim() && !!searched);
+
+	function oninput() {
+		clearTimeout(timer);
+		active = -1;
+		const text = q.trim();
+		if (!text) {
+			controller?.abort();
+			groups = [];
+			searched = '';
+			return;
+		}
+		timer = setTimeout(() => void run(text), 120);
+	}
+
+	async function run(text: string) {
+		controller?.abort();
+		const c = new AbortController();
+		controller = c;
+		try {
+			const res = await searchLibrary(text, 5, c.signal);
+			if (c.signal.aborted) return;
+			groups = res.groups;
+			error = null;
+		} catch (e) {
+			if (c.signal.aborted) return;
+			groups = [];
+			error = e instanceof ApiError ? e.message : 'Search failed';
+		}
+		searched = text;
+		open = true;
+	}
+
+	function close() {
+		open = false;
+		active = -1;
+	}
+
+	function choose(o: Option | undefined) {
+		const href = o?.href ?? allHref;
+		close();
+		q = '';
+		groups = [];
+		searched = '';
+		void goto(href);
+	}
+
+	function onkeydown(e: KeyboardEvent) {
+		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+			if (!expanded) {
+				open = true;
+				return;
+			}
+			e.preventDefault();
+			const n = options.length;
+			if (!n) return;
+			active = e.key === 'ArrowDown' ? (active + 1) % n : (active - 1 + n) % n;
+			document.getElementById(`${id}-opt-${active}`)?.scrollIntoView({ block: 'nearest' });
+		} else if (e.key === 'Enter') {
+			if (!q.trim()) return;
+			e.preventDefault();
+			choose(active >= 0 ? options[active] : undefined);
+		} else if (e.key === 'Escape') {
+			if (expanded) {
+				e.preventDefault();
+				close();
+			} else q = '';
+		}
+	}
+
+	const indexOf = (key: string) => options.findIndex((o) => o.key === key);
+</script>
+
+<div class="search" role="search">
+	<label for={id} class="sr-only">Search the library</label>
+	<span class="icon" aria-hidden="true"><Icon name="search" size={16} /></span>
+	<input
+		{id}
+		class="input"
+		type="search"
+		placeholder="Search"
+		autocomplete="off"
+		spellcheck="false"
+		role="combobox"
+		aria-autocomplete="list"
+		aria-expanded={expanded}
+		aria-controls="{id}-results"
+		aria-activedescendant={expanded && active >= 0 ? `${id}-opt-${active}` : undefined}
+		bind:value={q}
+		{oninput}
+		{onkeydown}
+		onfocus={() => (open = true)}
+		onblur={close}
+	/>
+	<!-- pointerdown keeps the focus in the input so a click can follow the link. -->
+	<div
+		id="{id}-results"
+		class="results"
+		role="listbox"
+		aria-label="Search results"
+		hidden={!expanded}
+		tabindex="-1"
+		onpointerdown={(e) => e.preventDefault()}
+	>
+		{#if error}
+			<div class="note error small">{error}</div>
+		{:else if !groups.length}
+			<div class="note muted small">No matches</div>
+		{/if}
+		{#each groups as g (g.type)}
+			<div class="group" role="group" aria-labelledby="{id}-g-{g.type}">
+				<div class="gl" id="{id}-g-{g.type}">{groupLabel(g.type)}</div>
+				{#each g.hits as hit (hit.id)}
+					{@const i = indexOf(`${g.type}:${hit.id}`)}
+					<a
+						id="{id}-opt-{i}"
+						class="opt"
+						class:active={i === active}
+						role="option"
+						aria-selected={i === active}
+						href={hitHref(g.type, hit)}
+						tabindex="-1"
+						onclick={(e) => {
+							e.preventDefault();
+							choose(options[i]);
+						}}
+					>
+						{#if g.type === 'artist' || g.type === 'person' || g.type === 'release_group'}
+							<span class="pic">
+								<Cover
+									id={hit.image_id}
+									title={hit.name}
+									size={64}
+									round={g.type !== 'release_group'}
+								/>
+							</span>
+						{/if}
+						<span class="txt">
+							<span class="name">{hit.name}</span>
+							{#if hit.subtitle}<span class="sub small muted">{hit.subtitle}</span>{/if}
+						</span>
+					</a>
+				{/each}
+			</div>
+		{/each}
+		{#if q.trim()}
+			{@const i = indexOf('all')}
+			<a
+				id="{id}-opt-{i}"
+				class="opt all small"
+				class:active={i === active}
+				role="option"
+				aria-selected={i === active}
+				href={allHref}
+				tabindex="-1"
+				onclick={(e) => {
+					e.preventDefault();
+					choose(options[i]);
+				}}
+			>
+				All results for “{q.trim()}”
+			</a>
+		{/if}
+	</div>
+</div>
+
+<style>
+	.search {
+		position: relative;
+	}
+	.icon {
+		position: absolute;
+		left: 0.65rem;
+		top: 50%;
+		transform: translateY(-50%);
+		color: var(--fg-muted);
+		display: grid;
+	}
+	.input {
+		padding: 0.5rem 0.6rem 0.5rem 2rem;
+		border-radius: 999px;
+		font-size: 0.9rem;
+	}
+	.results {
+		position: absolute;
+		top: calc(100% + 6px);
+		left: 0;
+		width: min(380px, calc(100vw - 2rem));
+		max-height: min(70vh, 520px);
+		overflow-y: auto;
+		background: var(--bg-elev);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow);
+		padding: 0.35rem;
+		z-index: 40;
+	}
+	.results[hidden] {
+		display: none;
+	}
+	.note {
+		padding: 0.5rem 0.6rem;
+	}
+	.gl {
+		font-size: 0.7rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		font-weight: 700;
+		color: var(--fg-muted);
+		padding: 0.5rem 0.6rem 0.25rem;
+	}
+	.opt {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.4rem 0.6rem;
+		border-radius: var(--radius-sm);
+		min-width: 0;
+	}
+	.opt:hover,
+	.opt.active {
+		background: var(--bg-hover);
+	}
+	.opt.active {
+		box-shadow: inset 0 0 0 2px var(--accent-soft);
+	}
+	.pic {
+		width: 32px;
+		flex-shrink: 0;
+	}
+	.txt {
+		display: grid;
+		min-width: 0;
+	}
+	.name,
+	.sub {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.name {
+		font-weight: 600;
+		font-size: 0.92rem;
+	}
+	.all {
+		color: var(--accent);
+		font-weight: 600;
+		border-top: 1px solid var(--border);
+		border-radius: 0;
+		margin-top: 0.25rem;
+		padding-top: 0.6rem;
+	}
+</style>

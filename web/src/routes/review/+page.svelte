@@ -1,0 +1,282 @@
+<script lang="ts">
+	// Review queue (REV-001): albums the matcher was unsure about, with the matching
+	// progress (SRC-002), sorting and "accept all above 0.85".
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
+	import Cover from '#lib/components/Cover.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { percent, relativeTime } from '#lib/format.js';
+	import { live } from '#lib/stores/live.svelte.js';
+	import { session } from '#lib/stores/session.svelte.js';
+
+	const SORTS = [
+		{ value: 'score', label: 'Score' },
+		{ value: 'artist', label: 'Artist' },
+		{ value: 'added', label: 'Date added' }
+	];
+	const STATUSES = [
+		{ value: 'review', label: 'Needs review' },
+		{ value: 'unmatched', label: 'Unmatched' },
+		{ value: 'not_on_musicbrainz', label: 'Not on MusicBrainz' },
+		{ value: 'matched', label: 'Matched' }
+	];
+	const BULK = 0.85;
+
+	let data = $state<Schemas['ReviewPage'] | null>(null);
+	let error = $state<string | null>(null);
+	let forbidden = $state(false);
+	let busy = $state(false);
+	let message = $state<string | null>(null);
+	$effect(() => {
+		if (page.state.flash) message = page.state.flash;
+	});
+
+	const sort = $derived(page.url.searchParams.get('sort') || 'score');
+	const status = $derived(page.url.searchParams.get('status') || 'review');
+
+	$effect(() => {
+		void live.libraryVersion;
+		void load(status, sort);
+	});
+
+	async function load(st: string, so: string) {
+		error = null;
+		try {
+			data = await call(api.GET('/api/v1/review', { params: { query: { status: st, sort: so } } }));
+			forbidden = false;
+		} catch (e) {
+			data = null;
+			forbidden = e instanceof ApiError && e.status === 403;
+			error = forbidden ? null : String((e as Error).message ?? e);
+		}
+	}
+
+	function setParam(key: string, value: string) {
+		const url = new URL(page.url.href);
+		url.searchParams.set(key, value);
+		void goto(url, { replace: true, reset: false });
+	}
+
+	const above = $derived(
+		status === 'review' ? (data?.items.filter((i) => (i.score ?? 0) >= BULK).length ?? 0) : 0
+	);
+
+	async function bulkAccept() {
+		if (!confirm(`Accept the best candidate of ${above} albums with a score of ${BULK} or more?`))
+			return;
+		busy = true;
+		message = null;
+		try {
+			const r = await call(api.POST('/api/v1/review/bulk-accept', { body: { min_score: BULK } }));
+			message = `Accepted ${r.count} ${r.count === 1 ? 'album' : 'albums'}.`;
+			await load(status, sort);
+		} catch (e) {
+			message = String((e as Error).message ?? e);
+		} finally {
+			busy = false;
+		}
+	}
+
+	const folderName = (p: string) => p.split(/[/\\]/).filter(Boolean).pop() ?? p;
+	const progressPct = $derived(
+		data?.progress.total ? Math.round((data.progress.matched / data.progress.total) * 100) : 0
+	);
+</script>
+
+<svelte:head><title>Review · Auxiox</title></svelte:head>
+
+<div class="page narrow">
+	<div class="page-head">
+		<h1>Review matches</h1>
+		{#if session.isAdmin}
+			<a class="btn ghost" href="/admin/metadata"><Icon name="sources" size={18} /> Sources</a>
+		{/if}
+	</div>
+
+	{#if forbidden || (session.loaded && !session.isAdmin)}
+		<div class="card">
+			<h2>Only admins can review matches</h2>
+			<p class="muted">Ask an admin of this server to check albums the matcher was unsure about.</p>
+		</div>
+	{:else if error}
+		<p class="error" role="alert">{error}</p>
+	{:else if data}
+		{@const p = data.progress}
+		<div class="card progress">
+			<div class="row">
+				<strong>{p.text}</strong>
+				<span class="small muted">
+					{p.review} to review · {p.unmatched} unmatched · {p.not_on_musicbrainz} not on MusicBrainz
+					{#if p.pending}· {p.pending} waiting{/if}
+					{#if p.enrich_pending}· {p.enrich_pending} being enriched{/if}
+				</span>
+			</div>
+			<div
+				class="bar"
+				role="progressbar"
+				aria-label="Albums matched"
+				aria-valuemin="0"
+				aria-valuemax={p.total}
+				aria-valuenow={p.matched}
+			>
+				<div class="fill" style:width="{progressPct}%"></div>
+			</div>
+		</div>
+
+		<div class="tools">
+			<label class="field">
+				Show
+				<select
+					class="input"
+					value={status}
+					onchange={(e) => setParam('status', e.currentTarget.value)}
+				>
+					{#each STATUSES as s (s.value)}<option value={s.value}>{s.label}</option>{/each}
+				</select>
+			</label>
+			<label class="field">
+				Sort by
+				<select
+					class="input"
+					value={sort}
+					onchange={(e) => setParam('sort', e.currentTarget.value)}
+				>
+					{#each SORTS as s (s.value)}<option value={s.value}>{s.label}</option>{/each}
+				</select>
+			</label>
+			{#if status === 'review'}
+				<button class="btn primary" disabled={busy || !above} onclick={bulkAccept}>
+					<Icon name="check" size={16} /> Accept all above {BULK}
+					{#if above}<span class="badge">{above}</span>{/if}
+				</button>
+			{/if}
+		</div>
+		{#if message}<p class="note" role="status">{message}</p>{/if}
+
+		<ul class="items">
+			{#each data.items as it (it.id)}
+				<li>
+					<a class="item" href="/review/{it.id}">
+						<span class="pic">
+							<Cover id={it.cover_image_id} title={it.title ?? folderName(it.folder)} size={64} />
+						</span>
+						<span class="txt">
+							<span class="t">{it.title ?? folderName(it.folder)}</span>
+							<span class="small muted">
+								{it.artist ?? 'Unknown artist'}{it.year ? ` · ${it.year}` : ''} · {it.file_count}
+								files · added {relativeTime(it.added_at)}
+							</span>
+							<span class="small faint folder">{it.folder}</span>
+							{#if it.error}<span class="small error">{it.error}</span>{/if}
+						</span>
+						<span class="score">
+							{#if it.score != null}<span class="badge accent">{percent(it.score)}</span>{/if}
+							<span class="small muted">
+								{it.candidate_count}
+								{it.candidate_count === 1 ? 'candidate' : 'candidates'}
+							</span>
+						</span>
+					</a>
+				</li>
+			{:else}
+				<li class="muted empty">
+					{status === 'review'
+						? 'Nothing to review. Every album was matched or set aside.'
+						: 'No albums.'}
+				</li>
+			{/each}
+		</ul>
+	{:else}
+		<p class="muted">Loading…</p>
+	{/if}
+</div>
+
+<style>
+	.narrow {
+		max-width: 1000px;
+	}
+	.progress {
+		display: grid;
+		gap: 0.6rem;
+	}
+	.row {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.5rem 1rem;
+		flex-wrap: wrap;
+	}
+	.bar {
+		height: 6px;
+		border-radius: 6px;
+		background: var(--bg-sunken);
+		overflow: hidden;
+	}
+	.fill {
+		height: 100%;
+		background: var(--accent);
+	}
+	.tools {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		gap: 0.75rem;
+		margin: 1.25rem 0 1rem;
+	}
+	.tools select {
+		width: auto;
+	}
+	.note {
+		margin: 0 0 1rem;
+	}
+	.items {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.5rem;
+	}
+	.item {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		padding: 0.6rem 0.75rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--bg-elev);
+	}
+	.item:hover {
+		border-color: var(--accent);
+	}
+	.item:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	.pic {
+		width: 52px;
+		flex-shrink: 0;
+	}
+	.txt {
+		display: grid;
+		flex: 1;
+		min-width: 0;
+	}
+	.t {
+		font-weight: 650;
+	}
+	.folder {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.score {
+		display: grid;
+		justify-items: end;
+		gap: 0.2rem;
+		flex-shrink: 0;
+	}
+	.empty {
+		padding: 1rem 0;
+	}
+</style>

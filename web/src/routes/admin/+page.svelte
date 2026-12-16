@@ -153,7 +153,13 @@
 </script>
 
 <div class="page narrow">
-	<div class="page-head"><h1>Administration</h1></div>
+	<div class="page-head">
+		<h1>Administration</h1>
+		<nav class="subnav" aria-label="Administration pages">
+			<a class="btn" href="/admin/metadata"><Icon name="sources" size={18} /> Metadata sources</a>
+			<a class="btn" href="/review"><Icon name="review" size={18} /> Review queue</a>
+		</nav>
+	</div>
 	{#if message}<p class="error" role="alert">{message}</p>{/if}
 
 	<!-- Updates -->
@@ -387,6 +393,11 @@
 <style>
 	.narrow {
 		max-width: 900px;
+	}
+	.subnav {
+		display: flex;
+		gap: 0.5rem;
+		flex-wrap: wrap;
 	}
 	.first {
 		margin-top: 0;

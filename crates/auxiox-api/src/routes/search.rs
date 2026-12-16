@@ -10,7 +10,7 @@ use crate::dto::*;
 use crate::error::{ApiError, ApiResult};
 use crate::state::AppState;
 
-#[utoipa::path(get, path = "/api/v1/search", tag = "library", params(SearchQuery),
+#[utoipa::path(get, path = "/api/v1/search", tag = "library", operation_id = "search_library", params(SearchQuery),
     responses((status = 200, body = SearchResults)))]
 pub async fn search(
     State(state): State<AppState>,

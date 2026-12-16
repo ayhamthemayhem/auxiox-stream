@@ -197,7 +197,8 @@ pub async fn editions(db: &Db, release_group_id: &str) -> Result<Vec<EditionRow>
         r#"SELECT r.id, r.title, r.disambiguation, r.date, r.country, r.status, r.barcode, r.format,
                   r.track_count, r.local_track_count, r.duration_ms, r.quality, r.cover_image_id,
                   r.in_library AS "in_library: bool", r.mbid,
-                  (SELECT group_concat(COALESCE(l.name, '') || char(31) || COALESCE(rl.catalog_number, ''), char(30))
+                  (SELECT group_concat(COALESCE(l.id, '') || char(31) || COALESCE(l.name, '') || char(31)
+                                       || COALESCE(rl.catalog_number, ''), char(30))
                    FROM release_label rl LEFT JOIN label l ON l.id = rl.label_id
                    WHERE rl.release_id = r.id ORDER BY rl.position) AS labels
            FROM release r WHERE r.release_group_id = ?1
@@ -385,8 +386,9 @@ pub async fn release_track_credit_names(db: &Db, release_id: &str) -> Result<Vec
 
 pub async fn genres(db: &Db, entity_type: &str, entity_id: &str) -> Result<Vec<String>> {
     Ok(sqlx::query_scalar!(
-        "SELECT g.name FROM entity_genre eg JOIN genre g ON g.id = eg.genre_id
-         WHERE eg.entity_type = ?1 AND eg.entity_id = ?2 ORDER BY eg.weight DESC, g.name",
+        r#"SELECT g.name AS "name!" FROM entity_genre eg JOIN genre g ON g.id = eg.genre_id
+           WHERE eg.entity_type = ?1 AND eg.entity_id = ?2
+           GROUP BY g.id ORDER BY MAX(eg.weight) DESC, g.name"#,
         entity_type,
         entity_id
     )

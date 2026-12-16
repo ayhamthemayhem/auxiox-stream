@@ -10,8 +10,10 @@ use auxiox_enrich::candidate::CandidateSummary;
 use auxiox_enrich::pipeline::Outcome;
 use auxiox_enrich::review::{self as rv, Assignment, ManualQuery};
 use axum::Json;
+use axum::body::Body;
 use axum::extract::{Path, Query, State};
-use axum::http::StatusCode;
+use axum::http::{HeaderValue, StatusCode, header};
+use axum::response::{IntoResponse, Response};
 
 use crate::auth::Admin;
 use crate::dto::*;
@@ -107,6 +109,10 @@ fn candidate(c: matching::CandidateRow) -> Candidate {
     let summary: Option<CandidateSummary> = serde_json::from_str(&c.summary).ok();
     let score: Option<auxiox_match::Score> = serde_json::from_str(&c.explanation).ok();
     let s = summary.unwrap_or_default();
+    // Remote artwork goes through the server (rate limit, cache, no third-party requests
+    // from the browser).
+    let cover_path =
+        s.cover_url.as_ref().map(|_| format!("/api/v1/review/{}/candidates/{}/cover", c.local_album_id, c.id));
     let (parts, line, alignment) = match score {
         Some(sc) => (
             sc.parts
@@ -161,8 +167,8 @@ fn candidate(c: matching::CandidateRow) -> Candidate {
         formats: s.formats,
         track_count: s.track_count as i64,
         status: s.status,
-        cover_url: s.cover_url,
-        url: discogs_url.or(Some(s.url).filter(|u| !u.is_empty())),
+        cover_url: cover_path,
+        url: crate::util::web_url(discogs_url.or(Some(s.url))),
         tracks: s
             .tracks
             .into_iter()
@@ -217,7 +223,7 @@ async fn detail(state: &AppState, id: &str) -> ApiResult<ReviewDetail> {
     })
 }
 
-#[utoipa::path(get, path = "/api/v1/review/{id}", tag = "review", params(("id" = String, Path)),
+#[utoipa::path(get, path = "/api/v1/review/{id}", tag = "review", operation_id = "get_review_item", params(("id" = String, Path)),
     responses((status = 200, body = ReviewDetail), (status = 404, body = crate::error::Problem)))]
 pub async fn get(State(state): State<AppState>, _a: Admin, Path(id): Path<String>) -> ApiResult<Json<ReviewDetail>> {
     Ok(Json(detail(&state, &id).await?))
@@ -225,7 +231,7 @@ pub async fn get(State(state): State<AppState>, _a: Admin, Path(id): Path<String
 
 /// Manual search by title, artist or barcode, or a pasted MusicBrainz/Discogs URL (REV-004).
 /// The results are added to the album's candidates.
-#[utoipa::path(post, path = "/api/v1/review/{id}/search", tag = "review", params(("id" = String, Path)),
+#[utoipa::path(post, path = "/api/v1/review/{id}/search", tag = "review", operation_id = "search_candidates", params(("id" = String, Path)),
     request_body = ReviewSearch, responses((status = 200, body = ReviewDetail)))]
 pub async fn search(
     State(state): State<AppState>,
@@ -256,6 +262,17 @@ async fn result(state: &AppState, local_album_id: &str, out: Outcome) -> ApiResu
     Ok(MatchResult { status: status.into(), release_id, album_id, score })
 }
 
+/// After a decision or a refresh: orphans, counts and the search index at once (the old tag
+/// album may be gone), then the metadata lane enriches what the decision brought in.
+async fn after_decision(state: &AppState) -> ApiResult<()> {
+    auxiox_enrich::worker::refresh(&state.metadata.enricher).await.map_err(enrich_error)?;
+    if crate::metadata::queue_worker(&state.db, 0).await? {
+        state.control.wake_jobs();
+    }
+    let _ = state.events.send(auxiox_core::events::Event::LibraryChanged(Default::default()));
+    Ok(())
+}
+
 /// Accepts a candidate, optionally with the user's file ↔ track pairing (REV-002, REV-003).
 #[utoipa::path(post, path = "/api/v1/review/{id}/accept", tag = "review", params(("id" = String, Path)),
     request_body = AcceptBody, responses((status = 200, body = MatchResult), (status = 400, body = crate::error::Problem)))]
@@ -270,7 +287,7 @@ pub async fn accept(
     let out = rv::accept(&state.metadata.enricher, &id, &b.candidate_id, assignments.as_deref(), now_ms())
         .await
         .map_err(enrich_error)?;
-    let _ = state.events.send(auxiox_core::events::Event::LibraryChanged(Default::default()));
+    after_decision(&state).await?;
     Ok(Json(result(&state, &id, out).await?))
 }
 
@@ -291,7 +308,7 @@ pub async fn not_on_musicbrainz(
         super::admin::queue_scan(&state, &ScanPayload { force: true, only: vec![folder] }, 10).await?;
     }
     let release_id = matching::match_album(&state.db, &id).await?.and_then(|a| a.release_id);
-    let _ = state.events.send(auxiox_core::events::Event::LibraryChanged(Default::default()));
+    after_decision(&state).await?;
     Ok(Json(MatchResult { status: "not_on_musicbrainz".into(), release_id, album_id: None, score: None }))
 }
 
@@ -320,7 +337,7 @@ pub async fn bulk_accept(
         return Err(ApiError::bad_request("min_score must be between 0 and 1"));
     }
     let n = rv::bulk_accept(&state.metadata.enricher, b.min_score, now_ms()).await.map_err(enrich_error)?;
-    let _ = state.events.send(auxiox_core::events::Event::LibraryChanged(Default::default()));
+    after_decision(&state).await?;
     Ok(Json(Count { count: n as u64 }))
 }
 
@@ -340,6 +357,37 @@ pub async fn refresh_release(
         last = Some(rv::refresh(&state.metadata.enricher, &m.local_album_id, now_ms()).await.map_err(enrich_error)?);
     }
     let out = last.unwrap_or(Outcome::Skipped);
-    let _ = state.events.send(auxiox_core::events::Event::LibraryChanged(Default::default()));
+    after_decision(&state).await?;
     Ok(Json(result(&state, &first.local_album_id, out).await?))
+}
+
+/// A candidate's cover (REV-002), fetched from the Cover Art Archive through the metadata
+/// client: rate limited and cached on disk.
+#[utoipa::path(get, path = "/api/v1/review/{id}/candidates/{candidate_id}/cover", tag = "review",
+    params(("id" = String, Path), ("candidate_id" = String, Path)),
+    responses((status = 200, content_type = "image/*", description = "Image bytes"),
+              (status = 404, body = crate::error::Problem), (status = 503, body = crate::error::Problem)))]
+pub async fn candidate_cover(
+    State(state): State<AppState>,
+    _a: Admin,
+    Path((id, candidate_id)): Path<(String, String)>,
+) -> ApiResult<Response> {
+    let c = matching::candidate(&state.db, &candidate_id)
+        .await?
+        .filter(|c| c.local_album_id == id)
+        .ok_or_else(|| ApiError::not_found("candidate"))?;
+    let url = serde_json::from_str::<CandidateSummary>(&c.summary)
+        .ok()
+        .and_then(|s| s.cover_url)
+        .filter(|u| u.starts_with("https://coverartarchive.org/"))
+        .ok_or_else(|| ApiError::not_found("cover"))?;
+    let bytes = auxiox_metadata::coverart::download(&state.metadata.enricher.md, &url).await.map_err(|e| match e {
+        auxiox_metadata::FetchError::NotFound => ApiError::not_found("cover"),
+        other => ApiError::new(StatusCode::SERVICE_UNAVAILABLE, "source-unavailable", other.to_string()),
+    })?;
+    let mime = image::guess_format(&bytes).map_err(|_| ApiError::not_found("cover"))?.to_mime_type();
+    let mut res = Body::from(bytes).into_response();
+    res.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static(mime));
+    res.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("private, max-age=86400"));
+    Ok(res)
 }

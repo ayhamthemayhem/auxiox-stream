@@ -27,7 +27,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get"];
+        get: operations["get_metadata_admin"];
         put?: never;
         post?: never;
         delete?: never;
@@ -762,7 +762,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get"];
+        get: operations["get_review_item"];
         put?: never;
         post?: never;
         delete?: never;
@@ -782,6 +782,26 @@ export interface paths {
         put?: never;
         /** Accepts a candidate, optionally with the user's file ↔ track pairing (REV-002, REV-003). */
         post: operations["accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review/{id}/candidates/{candidate_id}/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A candidate's cover (REV-002), fetched from the Cover Art Archive through the metadata
+         *     client: rate limited and cached on disk.
+         */
+        get: operations["candidate_cover"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -838,7 +858,7 @@ export interface paths {
          * Manual search by title, artist or barcode, or a pasted MusicBrainz/Discogs URL (REV-004).
          *     The results are added to the album's candidates.
          */
-        post: operations["search"];
+        post: operations["search_candidates"];
         delete?: never;
         options?: never;
         head?: never;
@@ -852,7 +872,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["search"];
+        get: operations["search_library"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1031,7 +1051,10 @@ export interface components {
             aliases: components["schemas"]["Alias"][];
             area?: string | null;
             collaborators: components["schemas"]["Collaborator"][];
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description Releases in the library that credit this artist (any role); `roles` counts per role.
+             */
             credit_count: number;
             descriptions: components["schemas"]["Description"][];
             /** @description Release groups as main artist that are not in the library. */
@@ -1101,6 +1124,7 @@ export interface components {
             artist?: string | null;
             barcode?: string | null;
             country?: string | null;
+            /** @description The front cover, served by this server (`/api/v1/review/{id}/candidates/{candidate_id}/cover`). */
             cover_url?: string | null;
             date?: string | null;
             disambiguation?: string | null;
@@ -1599,7 +1623,10 @@ export interface components {
         };
         /** @description A track that can be played: the result of "play all" lists. */
         PlayableTrack: {
+            /** @description The album (release group) and edition the track is on, for "now playing". */
+            album_id: string;
             artist_credit?: string | null;
+            cover_image_id?: string | null;
             /** Format: int64 */
             disc: number;
             /** @description The best local file for the track. */
@@ -1609,6 +1636,7 @@ export interface components {
             /** Format: int64 */
             position: number;
             release_id: string;
+            release_title: string;
             title: string;
             track_id: string;
         };
@@ -1962,7 +1990,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_metadata_admin: {
         parameters: {
             query?: never;
             header?: never;
@@ -3132,7 +3160,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_review_item: {
         parameters: {
             query?: never;
             header?: never;
@@ -3194,6 +3222,45 @@ export interface operations {
             };
         };
     };
+    candidate_cover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Image bytes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": unknown;
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     not_on_musicbrainz: {
         parameters: {
             query?: never;
@@ -3246,7 +3313,7 @@ export interface operations {
             };
         };
     };
-    search: {
+    search_candidates: {
         parameters: {
             query?: never;
             header?: never;
@@ -3271,7 +3338,7 @@ export interface operations {
             };
         };
     };
-    search: {
+    search_library: {
         parameters: {
             query: {
                 /**

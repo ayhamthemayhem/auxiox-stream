@@ -72,3 +72,30 @@ mod tests {
         assert_eq!(decode_cursor(None).unwrap(), None);
     }
 }
+
+/// A link from source data, kept only when it is a plain web address: the PWA puts these in
+/// `href`, and a `javascript:` or `data:` URL there would run in the page.
+pub fn web_url(url: Option<String>) -> Option<String> {
+    url.map(|u| u.trim().to_owned()).filter(|u| {
+        let lower = u.to_ascii_lowercase();
+        (lower.starts_with("https://") || lower.starts_with("http://")) && !u.chars().any(char::is_control)
+    })
+}
+
+#[cfg(test)]
+mod web_url_tests {
+    use super::web_url;
+
+    #[test]
+    fn keeps_only_web_addresses() {
+        let w = |s: &str| web_url(Some(s.to_owned()));
+        assert_eq!(w(" https://musicbrainz.org/x "), Some("https://musicbrainz.org/x".into()));
+        assert_eq!(w("HTTP://example.org"), Some("HTTP://example.org".into()));
+        assert_eq!(w("javascript:alert(1)"), None);
+        assert_eq!(w("JavaScript:alert(1)"), None);
+        assert_eq!(w("data:text/html,x"), None);
+        assert_eq!(w("//example.org"), None);
+        assert_eq!(w("https://a.org/\nx"), None, "control characters");
+        assert_eq!(web_url(None), None);
+    }
+}

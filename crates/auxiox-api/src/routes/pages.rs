@@ -15,7 +15,7 @@ use crate::auth::{Admin, Auth};
 use crate::dto::*;
 use crate::error::{ApiError, ApiResult};
 use crate::state::AppState;
-use crate::util::{json_etag, ts};
+use crate::util::{json_etag, ts, web_url};
 
 // ---------------------------------------------------------------------------------------
 // Conversions shared with the library routes
@@ -44,7 +44,7 @@ pub(crate) async fn descriptions(state: &AppState, entity_type: &str, id: &str) 
             language: d.language,
             text: d.text,
             source: d.source,
-            source_url: d.source_url,
+            source_url: web_url(d.source_url),
             license: d.license,
             fetched_at: ts(d.fetched_at),
         })
@@ -55,7 +55,7 @@ pub(crate) async fn links(state: &AppState, entity_type: &str, id: &str) -> ApiR
     Ok(pages::links(&state.db, entity_type, id)
         .await?
         .into_iter()
-        .map(|l| ExternalLink { kind: l.kind, url: l.url, source: l.source })
+        .filter_map(|l| Some(ExternalLink { url: web_url(Some(l.url))?, kind: l.kind, source: l.source }))
         .collect())
 }
 
@@ -84,7 +84,7 @@ pub(crate) async fn images(state: &AppState, entity_type: &str, id: &str) -> Api
             id: i.id,
             kind: i.kind,
             source: i.source,
-            source_url: i.source_url,
+            source_url: web_url(i.source_url),
             attribution: i.attribution,
             license: i.license,
             comment: i.comment,
@@ -363,7 +363,7 @@ pub(crate) async fn discogs_extras(state: &AppState, release_id: &str) -> ApiRes
         v.as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default()
     };
     Ok(Some(DiscogsExtras {
-        url: str_of(&v["url"]),
+        url: web_url(str_of(&v["url"])),
         formats: v["formats"]
             .as_array()
             .map(|a| {
@@ -544,9 +544,17 @@ pub async fn artist_credits(
 
 pub(crate) async fn playable(state: &AppState, rows: Vec<credits::CreditedTrack>) -> ApiResult<Vec<PlayableTrack>> {
     let mut texts = CreditTexts::default();
+    let mut releases: HashMap<String, Option<auxiox_db::browse::ReleaseRow>> = HashMap::new();
     let mut out = Vec::with_capacity(rows.len());
     for t in rows {
+        if !releases.contains_key(&t.release_id) {
+            releases.insert(t.release_id.clone(), auxiox_db::browse::release(&state.db, &t.release_id).await?);
+        }
+        let release = releases.get(&t.release_id).and_then(Option::as_ref);
         out.push(PlayableTrack {
+            album_id: release.map(|r| r.release_group_id.clone()).unwrap_or_default(),
+            release_title: release.map(|r| r.title.clone()).unwrap_or_default(),
+            cover_image_id: release.and_then(|r| r.cover_image_id.clone()),
             artist_credit: texts.get(state, t.artist_credit_id.as_deref()).await?,
             track_id: t.track_id,
             release_id: t.release_id,

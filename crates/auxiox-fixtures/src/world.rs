@@ -1337,6 +1337,22 @@ impl WorldTransport {
                 },
             }] }] } }));
         }
+        // The photos the Commons answers above point to (full size and thumbnail).
+        if let Some(rest) = path.strip_prefix("https://upload.wikimedia.org/wikipedia/commons/") {
+            let known = w
+                .wikidata
+                .values()
+                .filter_map(|(_, _, img)| img.as_deref())
+                .any(|f| rest.contains(&f.replace(' ', "_")));
+            if !known {
+                return not_found();
+            }
+            return HttpResponse {
+                status: 200,
+                headers: vec![("content-type".into(), "image/jpeg".into())],
+                body: cover_jpeg(rest.len() as u64, 64),
+            };
+        }
         if let Some(kind) = path.strip_prefix("https://api.listenbrainz.org/1/popularity/") {
             let body: Value = req.body.as_deref().and_then(|b| serde_json::from_slice(b).ok()).unwrap_or_default();
             let (list, id_key) = match kind {

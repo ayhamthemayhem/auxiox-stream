@@ -1,0 +1,425 @@
+<script lang="ts">
+	// Metadata sources (§6.1, SRC-001): switches and status per source, API keys (write
+	// only: the page shows where a value comes from, never the value), unmapped roles
+	// (CR-003) and the matching runs.
+	import { goto } from '$app/navigation';
+	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
+	import Icon from '#lib/components/Icon.svelte';
+	import { percent, relativeTime, sourceName } from '#lib/format.js';
+	import { live } from '#lib/stores/live.svelte.js';
+	import { session } from '#lib/stores/session.svelte.js';
+
+	let data = $state<Schemas['MetadataAdmin'] | null>(null);
+	let error = $state<string | null>(null);
+	let message = $state<string | null>(null);
+	let busy = $state<string | null>(null);
+	let secrets = $state<Record<string, string>>({});
+	let onlyUnmatched = $state(true);
+
+	$effect(() => {
+		if (session.loaded && !session.isAdmin) void goto('/', { replace: true });
+	});
+
+	$effect(() => {
+		void live.libraryVersion;
+		void load();
+	});
+
+	async function load() {
+		try {
+			data = await call(api.GET('/api/v1/admin/metadata'));
+			error = null;
+		} catch (e) {
+			error =
+				e instanceof ApiError && e.status === 403 ? 'Only admins can see this page.' : String(e);
+		}
+	}
+
+	async function run(label: string, f: () => Promise<string | void>) {
+		busy = label;
+		message = null;
+		try {
+			message = (await f()) || null;
+		} catch (e) {
+			message = String((e as Error).message ?? e);
+		} finally {
+			busy = null;
+		}
+	}
+
+	const toggle = (s: Schemas['SourceInfo'], enabled: boolean) =>
+		run(`source:${s.source}`, async () => {
+			data = await call(
+				api.PUT('/api/v1/admin/metadata/sources/{source}', {
+					params: { path: { source: s.source } },
+					body: { enabled }
+				})
+			);
+		});
+
+	const saveSecret = (e: SubmitEvent, s: Schemas['SecretInfo']) => {
+		e.preventDefault();
+		const value = secrets[s.name]?.trim();
+		if (!value) return;
+		return run(`secret:${s.name}`, async () => {
+			data = await call(
+				api.PUT('/api/v1/admin/metadata/secrets/{name}', {
+					params: { path: { name: s.name } },
+					body: { value }
+				})
+			);
+			secrets[s.name] = '';
+			return `${label(s.name)} saved.`;
+		});
+	};
+
+	const clearSecret = (s: Schemas['SecretInfo']) =>
+		run(`secret:${s.name}`, async () => {
+			if (!confirm(`Remove the ${label(s.name)} stored here?`)) return;
+			data = await call(
+				api.PUT('/api/v1/admin/metadata/secrets/{name}', {
+					params: { path: { name: s.name } },
+					body: { value: null }
+				})
+			);
+			return `${label(s.name)} removed.`;
+		});
+
+	const runNow = () =>
+		run('run', async () => {
+			await call(api.POST('/api/v1/admin/metadata/run'));
+			return 'Matching and enrichment started.';
+		});
+
+	const rematchAll = () =>
+		run('rematch', async () => {
+			const what = onlyUnmatched ? 'every album that is not matched yet' : 'every album';
+			if (!confirm(`Match ${what} again? Decisions made by users are kept.`)) return;
+			const r = await call(
+				api.POST('/api/v1/admin/metadata/rematch', { body: { only_unmatched: onlyUnmatched } })
+			);
+			return `${r.count} albums queued for matching.`;
+		});
+
+	const refreshAll = () =>
+		run('refresh', async () => {
+			if (!confirm('Fetch every matched album again from the sources? This can take a while.'))
+				return;
+			await call(api.POST('/api/v1/admin/metadata/refresh'));
+			return 'Refresh started.';
+		});
+
+	const SECRET_LABELS: Record<string, string> = {
+		discogs_token: 'Discogs token',
+		acoustid_api_key: 'AcoustID API key',
+		acoustid_user_key: 'AcoustID user key',
+		lastfm_api_key: 'Last.fm API key'
+	};
+	const label = (name: string) => SECRET_LABELS[name] ?? name.replace(/_/g, ' ');
+	const ORIGIN: Record<string, string> = {
+		settings: 'Set here',
+		config: 'From the config file',
+		unset: 'Not set'
+	};
+</script>
+
+<svelte:head><title>Metadata sources · Auxiox</title></svelte:head>
+
+<div class="page narrow">
+	<a class="back small muted" href="/admin"><Icon name="back" size={16} /> Administration</a>
+	<div class="page-head">
+		<h1>Metadata sources</h1>
+		<a class="btn ghost" href="/review"><Icon name="review" size={18} /> Review queue</a>
+	</div>
+	{#if error}<p class="error" role="alert">{error}</p>{/if}
+	{#if message}<p class="note" role="status">{message}</p>{/if}
+
+	{#if data}
+		{@const p = data.progress}
+		<section class="section first" aria-labelledby="h-match">
+			<h2 id="h-match">Matching</h2>
+			<div class="card">
+				<div class="row">
+					<div>
+						<div class="strong">{p.text}</div>
+						<div class="small muted">
+							{p.review} to review · {p.unmatched} unmatched · {p.not_on_musicbrainz} not on MusicBrainz
+							· {p.pending} waiting · {p.enrich_pending} waiting for enrichment
+						</div>
+						<div class="small muted">
+							Accepted automatically from {percent(data.auto_accept_threshold)}, sent to review from {percent(
+								data.review_threshold
+							)}
+							{#if data.offline}· <strong>offline mode: no requests to the sources</strong>{/if}
+						</div>
+					</div>
+				</div>
+				<div class="actions">
+					<button class="btn primary" onclick={runNow} disabled={!!busy}>
+						<Icon name="play" size={16} /> Run now
+					</button>
+					<button class="btn" onclick={rematchAll} disabled={!!busy}>
+						<Icon name="review" size={16} /> Rematch all
+					</button>
+					<label class="check small">
+						<input type="checkbox" bind:checked={onlyUnmatched} /> only albums not matched yet
+					</label>
+					<button class="btn" onclick={refreshAll} disabled={!!busy}>
+						<Icon name="refresh" size={16} /> Refresh all
+					</button>
+				</div>
+			</div>
+		</section>
+
+		<section class="section" aria-labelledby="h-sources">
+			<h2 id="h-sources">Sources</h2>
+			<div class="card tight">
+				<table class="list">
+					<thead>
+						<tr>
+							<th>Source</th><th>Status</th><th class="num">Requests</th><th class="num">
+								Cached
+							</th><th>On</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each data.sources as s (s.source)}
+							<tr>
+								<td class="strong">{sourceName(s.source)}</td>
+								<td>
+									{#if s.enabled}
+										<span class="badge ok">active</span>
+									{:else if s.switched_off}
+										<span class="badge">switched off here</span>
+									{:else if s.off_in_config}
+										<span class="badge">off in the config file</span>
+									{:else}
+										<span class="badge">not available</span>
+									{/if}
+									{#if s.reason}<div class="small muted">{s.reason}</div>{/if}
+									{#if s.last_error}
+										<div class="small error">
+											{s.last_error}{#if s.last_error_at}
+												· {relativeTime(s.last_error_at)}{/if}
+										</div>
+									{/if}
+								</td>
+								<td class="num tabular">{s.requests.toLocaleString()}</td>
+								<td class="num tabular">{s.cache_hits.toLocaleString()}</td>
+								<td>
+									<input
+										type="checkbox"
+										role="switch"
+										class="switch"
+										checked={!s.switched_off && !s.off_in_config}
+										disabled={s.off_in_config || !!busy}
+										aria-label="Use {sourceName(s.source)}"
+										title={s.off_in_config ? 'Switched off in the config file' : undefined}
+										onchange={(e) => toggle(s, e.currentTarget.checked)}
+									/>
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="section" aria-labelledby="h-keys">
+			<h2 id="h-keys">API keys</h2>
+			<p class="small muted">
+				Keys are stored encrypted and never shown again. A key set here replaces the one in the
+				config file; remove it to use the config file's again.
+			</p>
+			<div class="card keys">
+				{#each data.secrets as s (s.name)}
+					<form class="key" onsubmit={(e) => saveSecret(e, s)}>
+						<div class="kl">
+							<label class="strong" for="secret-{s.name}">{label(s.name)}</label>
+							<div class="small muted">
+								<span class="badge" class:accent={s.origin === 'settings'}>
+									{ORIGIN[s.origin] ?? s.origin}
+								</span>
+								<code>{s.config_key}</code>
+								{#if s.updated_at}· changed {relativeTime(s.updated_at)}{/if}
+							</div>
+						</div>
+						<input
+							id="secret-{s.name}"
+							class="input"
+							type="password"
+							autocomplete="off"
+							placeholder={s.origin === 'unset' ? 'Enter a key' : 'Enter a new key to replace it'}
+							bind:value={secrets[s.name]}
+						/>
+						<button class="btn" type="submit" disabled={!!busy || !secrets[s.name]?.trim()}>
+							Save
+						</button>
+						{#if s.origin === 'settings'}
+							<button
+								class="btn ghost danger"
+								type="button"
+								onclick={() => clearSecret(s)}
+								disabled={!!busy}
+							>
+								Remove
+							</button>
+						{/if}
+					</form>
+				{/each}
+			</div>
+		</section>
+
+		<section class="section" aria-labelledby="h-roles">
+			<h2 id="h-roles">Unmapped roles</h2>
+			<p class="small muted">
+				Credit roles the sources use that Auxiox does not know yet. They show as written under
+				“Other”.
+			</p>
+			<div class="card tight">
+				<table class="list">
+					<thead>
+						<tr>
+							<th>Role as written</th><th>Source</th><th class="num">Credits</th><th>
+								Example
+							</th><th>Last seen</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each data.unmapped_roles as r (r.source + r.role_raw)}
+							<tr>
+								<td class="strong">{r.role_raw}</td>
+								<td>{sourceName(r.source)}</td>
+								<td class="num tabular">{r.count}</td>
+								<td class="small muted">{r.example ?? ''}</td>
+								<td class="small muted">{relativeTime(r.last_seen)}</td>
+							</tr>
+						{:else}
+							<tr><td colspan="5" class="muted">Every role is mapped.</td></tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	{:else if !error}
+		<p class="muted">Loading…</p>
+	{/if}
+</div>
+
+<style>
+	.narrow {
+		max-width: 960px;
+	}
+	.back {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.2rem;
+		margin-bottom: 1.25rem;
+		font-weight: 600;
+	}
+	.first {
+		margin-top: 0;
+	}
+	.note {
+		margin: 0 0 1rem;
+	}
+	.strong {
+		font-weight: 650;
+	}
+	.row {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 0.75rem;
+		align-items: center;
+		margin-top: 1rem;
+	}
+	.check {
+		display: inline-flex;
+		gap: 0.35rem;
+		align-items: center;
+	}
+	.tight {
+		padding: 0.25rem 0.75rem 0.5rem;
+		overflow-x: auto;
+	}
+	.num {
+		text-align: right;
+	}
+	.badge.ok {
+		color: var(--ok);
+	}
+	.switch {
+		appearance: none;
+		width: 2.4rem;
+		height: 1.4rem;
+		border-radius: 999px;
+		background: var(--bg-sunken);
+		border: 1px solid var(--border);
+		position: relative;
+		cursor: pointer;
+		transition: background 0.15s;
+		margin: 0;
+	}
+	.switch::after {
+		content: '';
+		position: absolute;
+		top: 2px;
+		left: 2px;
+		width: calc(1.4rem - 6px);
+		height: calc(1.4rem - 6px);
+		border-radius: 50%;
+		background: var(--bg-elev);
+		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+		transition: transform 0.15s;
+	}
+	.switch:checked {
+		background: var(--accent);
+		border-color: var(--accent);
+	}
+	.switch:checked::after {
+		transform: translateX(1rem);
+	}
+	.switch:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+	.switch:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	.keys {
+		display: grid;
+		gap: 1rem;
+	}
+	.key {
+		display: grid;
+		grid-template-columns: minmax(12rem, 1fr) minmax(10rem, 1.2fr) auto auto;
+		gap: 0.6rem;
+		align-items: center;
+	}
+	.kl .small {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		align-items: center;
+		margin-top: 0.2rem;
+	}
+	code {
+		font-family: var(--mono);
+		font-size: 0.85em;
+	}
+	@media (max-width: 760px) {
+		.key {
+			grid-template-columns: 1fr auto;
+		}
+		.kl {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

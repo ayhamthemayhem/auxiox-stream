@@ -51,12 +51,9 @@ fn labels(packed: Option<&str>) -> Vec<LabelRef> {
         .split('\u{1e}')
         .filter(|s| !s.is_empty())
         .map(|entry| {
-            let (name, cat) = entry.split_once('\u{1f}').unwrap_or((entry, ""));
-            LabelRef {
-                id: None,
-                name: (!name.is_empty()).then(|| name.to_string()),
-                catalog_number: (!cat.is_empty()).then(|| cat.to_string()),
-            }
+            // label ID, name, catalogue number
+            let mut f = entry.split('\u{1f}').map(|v| (!v.is_empty()).then(|| v.to_string()));
+            LabelRef { id: f.next().flatten(), name: f.next().flatten(), catalog_number: f.next().flatten() }
         })
         .collect()
 }

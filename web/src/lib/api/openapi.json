@@ -34,7 +34,7 @@
         "tags": [
           "admin"
         ],
-        "operationId": "get",
+        "operationId": "get_metadata_admin",
         "responses": {
           "200": {
             "content": {
@@ -1600,7 +1600,7 @@
         "tags": [
           "review"
         ],
-        "operationId": "get",
+        "operationId": "get_review_item",
         "parameters": [
           {
             "name": "id",
@@ -1671,6 +1671,59 @@
             }
           },
           "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/review/{id}/candidates/{candidate_id}/cover": {
+      "get": {
+        "tags": [
+          "review"
+        ],
+        "summary": "A candidate's cover (REV-002), fetched from the Cover Art Archive through the metadata\nclient: rate limited and cached on disk.",
+        "operationId": "candidate_cover",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Image bytes",
+            "content": {
+              "image/*": {}
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
             "content": {
               "application/json": {
                 "schema": {
@@ -1759,7 +1812,7 @@
           "review"
         ],
         "summary": "Manual search by title, artist or barcode, or a pasted MusicBrainz/Discogs URL (REV-004).\nThe results are added to the album's candidates.",
-        "operationId": "search",
+        "operationId": "search_candidates",
         "parameters": [
           {
             "name": "id",
@@ -1798,7 +1851,7 @@
         "tags": [
           "library"
         ],
-        "operationId": "search",
+        "operationId": "search_library",
         "parameters": [
           {
             "name": "q",
@@ -2473,7 +2526,8 @@
           },
           "credit_count": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "description": "Releases in the library that credit this artist (any role); `roles` counts per role."
           },
           "descriptions": {
             "type": "array",
@@ -2800,7 +2854,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "The front cover, served by this server (`/api/v1/review/{id}/candidates/{candidate_id}/cover`)."
           },
           "date": {
             "type": [
@@ -4621,12 +4676,24 @@
         "required": [
           "track_id",
           "release_id",
+          "album_id",
+          "release_title",
           "title",
           "disc",
           "position"
         ],
         "properties": {
+          "album_id": {
+            "type": "string",
+            "description": "The album (release group) and edition the track is on, for \"now playing\"."
+          },
           "artist_credit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cover_image_id": {
             "type": [
               "string",
               "null"
@@ -4655,6 +4722,9 @@
             "format": "int64"
           },
           "release_id": {
+            "type": "string"
+          },
+          "release_title": {
             "type": "string"
           },
           "title": {

@@ -53,3 +53,96 @@ export function relativeTime(iso: string | null | undefined, now = Date.now()): 
 export function plural(n: number, word: string) {
 	return n === 1 ? word : word + 's';
 }
+
+export function capitalize(s: string): string {
+	return s ? s[0].toUpperCase() + s.slice(1) : s;
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** MusicBrainz partial dates: "2010", "Sep 2010", "15 Sep 2010". */
+export function partialDate(d: string | null | undefined): string {
+	if (!d) return '';
+	const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/.exec(d);
+	if (!m) return d;
+	const [, y, mo, day] = m;
+	const month = mo ? MONTHS[Number(mo) - 1] : undefined;
+	if (!month) return y;
+	return day ? `${Number(day)} ${month} ${y}` : `${month} ${y}`;
+}
+
+/** "1998 · this edition 2008": the original year, and the edition's when it differs. */
+export function yearLine(
+	original: number | null | undefined,
+	editionDate: string | null | undefined
+): string {
+	const edition = editionDate ? Number(editionDate.slice(0, 4)) || null : null;
+	if (original && edition && edition !== original) return `${original} · this edition ${edition}`;
+	return String(original ?? edition ?? '');
+}
+
+const TYPE_LABELS: Record<string, string> = {
+	ep: 'EP',
+	'dj-mix': 'DJ mix',
+	'mixtape/street': 'Mixtape',
+	spokenword: 'Spoken word',
+	audiobook: 'Audiobook',
+	'audio drama': 'Audio drama'
+};
+
+/** Release group types as badges: "Album", "EP", "DJ mix". */
+export function typeLabel(t: string): string {
+	return TYPE_LABELS[t.toLowerCase()] ?? capitalize(t);
+}
+
+/** "2008–2015", "since 2008", "until 2015". */
+export function lifeSpan(begin?: string | null, end?: string | null, ended = false): string {
+	const b = begin?.slice(0, 4);
+	const e = end?.slice(0, 4);
+	if (b && e) return b === e ? b : `${b}–${e}`;
+	if (b) return ended ? `${b}–?` : `since ${b}`;
+	if (e) return `until ${e}`;
+	return '';
+}
+
+/** 1994 → "1990s". */
+export function decadeLabel(decade: number): string {
+	return `${decade}s`;
+}
+
+export function decadeOf(year: number): number {
+	return Math.floor(year / 10) * 10;
+}
+
+const SOURCE_NAMES: Record<string, string> = {
+	musicbrainz: 'MusicBrainz',
+	discogs: 'Discogs',
+	tags: 'File tags',
+	user: 'Edited',
+	wikipedia: 'Wikipedia',
+	wikidata: 'Wikidata',
+	commons: 'Wikimedia Commons',
+	coverartarchive: 'Cover Art Archive',
+	lastfm: 'Last.fm',
+	listenbrainz: 'ListenBrainz',
+	acoustid: 'AcoustID',
+	folder: 'Image in the album folder',
+	embedded: 'Embedded in the files',
+	official: 'Official site',
+	bandcamp: 'Bandcamp',
+	allmusic: 'AllMusic',
+	youtube: 'YouTube',
+	soundcloud: 'SoundCloud',
+	streaming: 'Streaming'
+};
+
+/** Names of metadata sources and link kinds: "MusicBrainz", "Last.fm", "Official site". */
+export function sourceName(source: string): string {
+	return SOURCE_NAMES[source] ?? capitalize(source.replace(/_/g, ' '));
+}
+
+/** "98 %" */
+export function percent(x: number): string {
+	// A no-break space keeps the number and the sign on one line.
+	return `${Math.round(x * 100)}\u00a0%`;
+}

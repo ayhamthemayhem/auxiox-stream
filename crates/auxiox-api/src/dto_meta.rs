@@ -264,6 +264,7 @@ pub struct ArtistAbout {
     pub links: Vec<ExternalLink>,
     /// Release groups as main artist that are not in the library.
     pub discography_elsewhere: Vec<DiscographyEntry>,
+    /// Releases in the library that credit this artist (any role); `roles` counts per role.
     pub credit_count: i64,
     pub roles: Vec<RoleCount>,
     pub collaborators: Vec<Collaborator>,
@@ -311,6 +312,10 @@ pub struct CreditTracksQuery {
 pub struct PlayableTrack {
     pub track_id: String,
     pub release_id: String,
+    /// The album (release group) and edition the track is on, for "now playing".
+    pub album_id: String,
+    pub release_title: String,
+    pub cover_image_id: Option<String>,
     pub title: String,
     pub artist_credit: Option<String>,
     pub disc: i64,
@@ -560,6 +565,7 @@ pub struct Candidate {
     pub formats: Vec<String>,
     pub track_count: i64,
     pub status: Option<String>,
+    /// The front cover, served by this server (`/api/v1/review/{id}/candidates/{candidate_id}/cover`).
     pub cover_url: Option<String>,
     pub url: Option<String>,
     pub tracks: Vec<CandidateTrack>,

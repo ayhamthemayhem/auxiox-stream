@@ -15,6 +15,9 @@ use crate::dto::StreamQuery;
 use crate::error::{ApiError, ApiResult};
 use crate::state::AppState;
 
+/// Read size for streamed bodies.
+const CHUNK: usize = 64 * 1024;
+
 #[utoipa::path(get, path = "/api/v1/stream/{id}", tag = "stream",
     params(("id" = String, Path, description = "Audio file ID"), StreamQuery),
     responses((status = 200, content_type = "audio/*", description = "The whole file"),
@@ -67,7 +70,7 @@ pub async fn stream(
         Range::Full => b
             .status(StatusCode::OK)
             .header(header::CONTENT_LENGTH, len)
-            .body(Body::from_stream(ReaderStream::new(original.file)))
+            .body(Body::from_stream(ReaderStream::with_capacity(original.file, CHUNK)))
             .map_err(ApiError::internal),
         Range::Partial { start, end } => {
             b = b
@@ -75,7 +78,7 @@ pub async fn stream(
                 .header(header::CONTENT_RANGE, format!("bytes {start}-{end}/{len}"))
                 .header(header::CONTENT_LENGTH, end - start + 1);
             let part = original.slice(start, end).await.map_err(ApiError::internal)?;
-            b.body(Body::from_stream(ReaderStream::new(part))).map_err(ApiError::internal)
+            b.body(Body::from_stream(ReaderStream::with_capacity(part, CHUNK))).map_err(ApiError::internal)
         }
     }
 }

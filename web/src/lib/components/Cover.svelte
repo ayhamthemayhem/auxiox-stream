@@ -3,19 +3,24 @@
 
 	let {
 		id,
+		url = null,
 		title = '',
 		size = 256,
 		round = false
 	}: {
 		id?: string | null;
+		/** A served image URL, instead of an image ID. */
+		url?: string | null;
 		title?: string;
 		size?: 64 | 128 | 256 | 512 | 1024;
 		round?: boolean;
 	} = $props();
 
 	let failed = $state(false);
-	const src = $derived(failed ? null : imageUrl(id, size));
-	const larger = $derived(size < 1024 ? imageUrl(id, (size * 2) as 128 | 256 | 512 | 1024) : null);
+	const src = $derived(failed ? null : (url ?? imageUrl(id, size)));
+	const larger = $derived(
+		!url && size < 1024 ? imageUrl(id, (size * 2) as 128 | 256 | 512 | 1024) : null
+	);
 
 	// A stable colour per title for the placeholder.
 	const hue = $derived([...title].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 17));

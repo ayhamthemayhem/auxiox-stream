@@ -190,8 +190,8 @@ pub async fn rebuild(db: &Db) -> Result<u64> {
 
     for w in sqlx::query!(
         r#"SELECT w.id, w.title, w.disambiguation,
-                  (SELECT group_concat(DISTINCT a.name) FROM work_credit wc JOIN artist a ON a.id = wc.artist_id
-                   WHERE wc.work_id = w.id) AS writers
+                  (SELECT group_concat(name, ', ') FROM (SELECT DISTINCT a.name FROM work_credit wc
+                   JOIN artist a ON a.id = wc.artist_id WHERE wc.work_id = w.id ORDER BY a.sort_name)) AS writers
            FROM work w"#
     )
     .fetch_all(&db.pool)
@@ -275,6 +275,10 @@ pub async fn rebuild(db: &Db) -> Result<u64> {
     sqlx::query!("DELETE FROM search_doc").execute(&mut *tx).await?;
     let n = docs.len() as u64;
     for d in docs {
+        let text = searchable(&d.text);
+        let artist_text = d.artist_text.as_deref().map(searchable);
+        let album_text = d.album_text.as_deref().map(searchable);
+        let label_text = d.label_text.as_deref().map(searchable);
         sqlx::query!(
             "INSERT INTO search_doc (entity_type, entity_id, name, subtitle, text, artist_text, album_text, label_text,
                                      genre_text, roles, format, quality, year, image_id, boost)
@@ -283,10 +287,10 @@ pub async fn rebuild(db: &Db) -> Result<u64> {
             d.entity_id,
             d.name,
             d.subtitle,
-            d.text,
-            d.artist_text,
-            d.album_text,
-            d.label_text,
+            text,
+            artist_text,
+            album_text,
+            label_text,
             d.genre_text,
             d.roles,
             d.format,
@@ -415,6 +419,18 @@ struct Row {
     year: Option<i64>,
     image_id: Option<String>,
     boost: f64,
+}
+
+/// Folded text plus, for words with punctuation inside, the word without it, so that "acdc"
+/// finds "AC/DC" and "rem" finds "R.E.M.".
+fn searchable(folded: &str) -> String {
+    let compact: Vec<String> = folded
+        .split_whitespace()
+        .filter(|w| w.chars().any(|c| !c.is_alphanumeric()))
+        .map(|w| w.chars().filter(|c| c.is_alphanumeric()).collect::<String>())
+        .filter(|w| !w.is_empty())
+        .collect();
+    if compact.is_empty() { folded.to_owned() } else { format!("{folded} {}", compact.join(" ")) }
 }
 
 fn trigrams(s: &str) -> HashSet<String> {
@@ -646,5 +662,14 @@ mod tests {
         assert!(text_score("radiohed", "radiohead", "Radiohead") > 0.3);
         assert_eq!(text_score("zzzz", "radiohead", "Radiohead"), 0.0);
         assert!(similarity("earth wind fire", "earth wind & fire") > 0.6);
+    }
+
+    #[test]
+    fn punctuation_inside_words_is_optional() {
+        assert_eq!(searchable("ac/dc"), "ac/dc acdc");
+        assert_eq!(searchable("r.e.m. live"), "r.e.m. live rem");
+        assert_eq!(searchable("hollow coast"), "hollow coast");
+        assert_eq!(searchable("- (live)"), "- (live) live");
+        assert!(text_score("acdc", &searchable("ac/dc"), "AC/DC") >= 0.8);
     }
 }

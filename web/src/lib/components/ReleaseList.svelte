@@ -1,0 +1,102 @@
+<script lang="ts">
+	// Releases on a label (with catalogue numbers) or made at a studio (with what was done
+	// there) (PER-005).
+	import type { Schemas } from '#lib/api/client.js';
+	import { partialDate } from '#lib/format.js';
+	import Cover from './Cover.svelte';
+
+	let { releases }: { releases: Schemas['EntityRelease'][] } = $props();
+</script>
+
+<ul class="releases">
+	{#each releases as r (r.release_id)}
+		<li class:out={!r.in_library}>
+			<a class="rel" href="/albums/{r.album_id}?edition={r.release_id}">
+				<span class="thumb"><Cover id={r.cover_image_id} title={r.title} size={64} /></span>
+				<span class="txt">
+					<span class="t">{r.title}</span>
+					<span class="small muted">
+						{r.artist_credit ?? ''}{r.date ? ` · ${partialDate(r.date)}` : ''}
+					</span>
+				</span>
+			</a>
+			<span class="small muted what">
+				{#if r.catalog_number}<code>{r.catalog_number}</code>{/if}
+				{#if r.roles.length}{r.roles.join(', ')}{/if}
+				{#if !r.in_library}<span class="badge">not in library</span>{/if}
+			</span>
+		</li>
+	{:else}
+		<li class="muted">No releases in the library.</li>
+	{/each}
+</ul>
+
+<style>
+	.releases {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.25rem;
+	}
+	li {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.35rem 0.5rem;
+		border-radius: var(--radius-sm);
+	}
+	li:hover {
+		background: var(--bg-hover);
+	}
+	li.out {
+		opacity: 0.55;
+	}
+	.rel {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		min-width: 0;
+	}
+	.thumb {
+		width: 44px;
+		flex-shrink: 0;
+	}
+	.txt {
+		display: grid;
+		min-width: 0;
+	}
+	.t {
+		font-weight: 600;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.rel:hover .t {
+		color: var(--accent);
+	}
+	.what {
+		display: flex;
+		gap: 0.5rem;
+		align-items: center;
+		flex-shrink: 0;
+	}
+	code {
+		font-family: var(--mono);
+		font-size: 0.85em;
+		background: var(--bg-sunken);
+		padding: 0.1rem 0.35rem;
+		border-radius: 4px;
+	}
+	@media (max-width: 760px) {
+		li {
+			flex-direction: column;
+			align-items: start;
+			gap: 0.2rem;
+		}
+		.what {
+			padding-left: calc(44px + 0.75rem);
+		}
+	}
+</style>

@@ -6,8 +6,11 @@
 	import { setUnauthorizedHandler } from '#lib/api/client.js';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import JobProgress from '#lib/components/JobProgress.svelte';
+	import NowPlaying from '#lib/components/NowPlaying.svelte';
+	import SearchBox from '#lib/components/SearchBox.svelte';
 	import UpdateBanner from '#lib/components/UpdateBanner.svelte';
 	import { live } from '#lib/stores/live.svelte.js';
+	import { player } from '#lib/stores/player.svelte.js';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { theme } from '#lib/stores/theme.svelte.js';
 	import type { LayoutProps } from './$types';
@@ -18,15 +21,19 @@
 	const PUBLIC = ['/login', '/setup'];
 	const isPublic = $derived(PUBLIC.includes(page.url.pathname));
 
-	const nav: { href: string; label: string; icon: IconName; admin?: boolean }[] = [
-		{ href: '/', label: 'Home', icon: 'home' },
-		{ href: '/albums', label: 'Albums', icon: 'album' },
-		{ href: '/artists', label: 'Artists', icon: 'artist' },
-		{ href: '/tracks', label: 'Tracks', icon: 'tracks' },
-		{ href: '/settings', label: 'Settings', icon: 'settings' },
-		{ href: '/admin', label: 'Admin', icon: 'admin', admin: true }
-	];
-	const visibleNav = $derived(nav.filter((n) => !n.admin || session.isAdmin));
+	// `mobile`: only in the bottom tab bar (the sidebar has the search box instead).
+	const nav: { href: string; label: string; icon: IconName; admin?: boolean; mobile?: boolean }[] =
+		[
+			{ href: '/', label: 'Home', icon: 'home' },
+			{ href: '/search', label: 'Search', icon: 'search', mobile: true },
+			{ href: '/albums', label: 'Albums', icon: 'album' },
+			{ href: '/artists', label: 'Artists', icon: 'artist' },
+			{ href: '/tracks', label: 'Tracks', icon: 'tracks' },
+			{ href: '/settings', label: 'Settings', icon: 'settings' },
+			{ href: '/review', label: 'Review', icon: 'review', admin: true },
+			{ href: '/admin', label: 'Admin', icon: 'admin', admin: true }
+		];
+	const visibleNav = $derived(nav.filter((n) => (!n.admin || session.isAdmin) && !n.mobile));
 
 	function active(href: string) {
 		const p = page.url.pathname;
@@ -36,6 +43,7 @@
 	onMount(() => {
 		theme.init();
 		setUnauthorizedHandler(() => {
+			player.stop();
 			session.setMe(null);
 			live.stop();
 			void goto('/login');
@@ -52,6 +60,7 @@
 			if (path !== '/setup') void goto('/setup', { replace: true });
 		} else if (!session.me) {
 			live.stop();
+			player.stop();
 			if (path !== '/login') void goto('/login', { replace: true });
 		} else {
 			live.start();
@@ -86,6 +95,7 @@
 				<img src="/icon.svg" alt="" width="28" height="28" />
 				<span>Auxiox</span>
 			</a>
+			<div class="find"><SearchBox /></div>
 			<nav>
 				{#each visibleNav as n (n.href)}
 					<a
@@ -109,15 +119,17 @@
 			</div>
 		</aside>
 
-		<main class="content">
+		<main class="content" class:with-player={!!player.current}>
 			{@render children()}
 		</main>
+		<NowPlaying />
 
 		<nav class="tabbar">
 			{#each nav.filter((n) => !n.admin) as n (n.href)}
 				<a
 					href={n.href}
-					class:active={active(n.href) || (n.href === '/settings' && active('/admin'))}
+					class:active={active(n.href) ||
+						(n.href === '/settings' && (active('/admin') || active('/review')))}
 					aria-current={active(n.href) ? 'page' : undefined}
 				>
 					<Icon name={n.icon} size={22} />
@@ -201,9 +213,15 @@
 	.dot.on {
 		background: var(--ok);
 	}
+	.find {
+		padding: 0 0.1rem 0.6rem;
+	}
 	.content {
 		margin-left: var(--sidebar);
 		min-height: 100vh;
+	}
+	.content.with-player {
+		padding-bottom: var(--player);
 	}
 	.tabbar {
 		display: none;
@@ -216,6 +234,9 @@
 		.content {
 			margin-left: 0;
 			padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom));
+		}
+		.content.with-player {
+			padding-bottom: calc(var(--tabbar) + var(--player) + env(safe-area-inset-bottom));
 		}
 		.tabbar {
 			position: fixed;

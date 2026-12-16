@@ -234,6 +234,11 @@ pub async fn scan(db: &Db, req: ScanRequest, progress: Progress<'_>) -> Result<S
         files::delete_empty_local_albums(db).await?;
         lib::cleanup_orphans(db).await?;
         lib::refresh_artist_counts(db).await?;
+        // Tag credits and titles changed: the person pages' counts and search follow, also
+        // when nothing is left for the metadata worker (offline mode, already matched).
+        auxiox_db::credits::refresh_credit_counts(db).await?;
+        progress("indexing", 0, 0);
+        auxiox_db::search::rebuild(db).await?;
     }
     files::prune_deleted(db, now - KEEP_DELETED_DAYS * DAY_MS).await?;
 

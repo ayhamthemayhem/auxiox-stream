@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT w.id, w.title, w.disambiguation,\n                  (SELECT group_concat(DISTINCT a.name) FROM work_credit wc JOIN artist a ON a.id = wc.artist_id\n                   WHERE wc.work_id = w.id) AS writers\n           FROM work w",
+  "query": "SELECT w.id, w.title, w.disambiguation,\n                  (SELECT group_concat(name, ', ') FROM (SELECT DISTINCT a.name FROM work_credit wc\n                   JOIN artist a ON a.id = wc.artist_id WHERE wc.work_id = w.id ORDER BY a.sort_name)) AS writers\n           FROM work w",
   "describe": {
     "columns": [
       {
@@ -53,5 +53,5 @@
       true
     ]
   },
-  "hash": "53c42056de1c714647f678064a4a459447ace7ea0364eee4da27e999956044fc"
+  "hash": "cffbf3a4c8b7fd349fb754bcf20059276c6ae7ea1fb7337af8ad953b877218e0"
 }

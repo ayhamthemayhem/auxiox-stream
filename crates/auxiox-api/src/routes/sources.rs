@@ -79,7 +79,7 @@ async fn admin_view(state: &AppState) -> ApiResult<MetadataAdmin> {
     })
 }
 
-#[utoipa::path(get, path = "/api/v1/admin/metadata", tag = "admin", responses((status = 200, body = MetadataAdmin)))]
+#[utoipa::path(get, path = "/api/v1/admin/metadata", tag = "admin", operation_id = "get_metadata_admin", responses((status = 200, body = MetadataAdmin)))]
 pub async fn get(State(state): State<AppState>, _a: Admin) -> ApiResult<Json<MetadataAdmin>> {
     Ok(Json(admin_view(&state).await?))
 }

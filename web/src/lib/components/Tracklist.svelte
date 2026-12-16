@@ -1,0 +1,231 @@
+<script lang="ts">
+	// Tracklist by medium (§6.7 section 1): disc format and title, per-track artist when it
+	// differs from the album's, local quality, missing tracks greyed; a track expands to
+	// show its credits.
+	import type { Schemas } from '#lib/api/client.js';
+	import { creditDetails, creditHref, fullTrackCredits, groupByRole } from '#lib/credits.js';
+	import { duration } from '#lib/format.js';
+	import { player } from '#lib/stores/player.svelte.js';
+	import Credits from './Credits.svelte';
+	import Icon from './Icon.svelte';
+
+	let {
+		release,
+		credits,
+		onplay
+	}: {
+		release: Schemas['ReleaseDetail'];
+		credits: Schemas['CreditEntry'][];
+		/** Plays the release from this track. */
+		onplay: (trackId: string) => void;
+	} = $props();
+
+	let open = $state<Record<string, boolean>>({});
+	const multiDisc = $derived(release.media.length > 1);
+
+	function fileSummary(t: Schemas['Track']) {
+		const f = t.files[0];
+		if (!f) return 'Not in library';
+		return [f.codec?.toUpperCase(), f.quality].filter(Boolean).join(' · ');
+	}
+</script>
+
+{#each release.media as medium (medium.id)}
+	{#if multiDisc || medium.title}
+		<h3 class="disc">
+			<Icon name="disc" size={16} />
+			<span>Disc {medium.position}{medium.title ? ` — ${medium.title}` : ''}</span>
+			{#if medium.format}<span class="faint small">{medium.format}</span>{/if}
+		</h3>
+	{/if}
+	<ol class="tracklist">
+		{#each medium.tracks as t (t.id)}
+			{@const playing = player.current?.track_id === t.id}
+			{@const tc = fullTrackCredits(credits, t.id)}
+			<li id="track-{t.id}" class:missing={!t.files.length} class:playing>
+				<div class="row">
+					{#if t.files.length}
+						<button class="no tabular" onclick={() => onplay(t.id)} aria-label="Play {t.title}">
+							<span class="num">{t.number}</span>
+							<span class="icon"><Icon name="play" size={15} /></span>
+						</button>
+					{:else}
+						<span class="no tabular muted"><span class="num">{t.number}</span></span>
+					{/if}
+					<span class="title">
+						<span class="name">{t.title}</span>
+						{#if t.artist_credit.length}
+							<span class="small muted"><Credits credit={t.artist_credit} /></span>
+						{/if}
+					</span>
+					<span class="fmt small faint">{fileSummary(t)}</span>
+					<span class="len tabular muted">{duration(t.length_ms)}</span>
+					{#if tc.length}
+						<button
+							class="more"
+							aria-expanded={!!open[t.id]}
+							aria-controls="tc-{t.id}"
+							aria-label="Credits for {t.title}"
+							onclick={() => (open[t.id] = !open[t.id])}
+						>
+							<Icon name="chevron" size={16} />
+						</button>
+					{:else}
+						<span></span>
+					{/if}
+				</div>
+				{#if open[t.id]}
+					<div class="tc small" id="tc-{t.id}">
+						{#each groupByRole(tc) as g (g.category)}
+							{#each g.roles as r (r.key)}
+								<div>
+									<span class="role">{r.name}</span>
+									<span class="faint">—</span>
+									{#each r.credits as c, i (c.id)}
+										{@const href = creditHref(c)}
+										{@const d = creditDetails({ ...c, track_numbers: [] })}
+										{#if href}<a class="link" {href}>
+												{c.name}
+											</a>{:else}{c.name}{/if}{#if d.length}<span class="muted extra">
+												({d.join(', ')})
+											</span>{/if}{#if !c.track_ids.length}<span class="faint extra">
+												(all tracks)
+											</span>{/if}{#if i < r.credits.length - 1},
+										{/if}
+									{/each}
+								</div>
+							{/each}
+						{/each}
+					</div>
+				{/if}
+			</li>
+		{/each}
+	</ol>
+{/each}
+
+<style>
+	.disc {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.95rem;
+		margin: 1.25rem 0 0.4rem;
+		color: var(--fg-muted);
+	}
+	.disc:first-child {
+		margin-top: 0;
+	}
+	.tracklist {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.tracklist li {
+		border-radius: var(--radius-sm);
+		scroll-margin-top: 4rem;
+	}
+	.tracklist li:hover,
+	.tracklist li:target {
+		background: var(--bg-hover);
+	}
+	.tracklist li.missing {
+		opacity: 0.45;
+	}
+	.tracklist li.playing .name {
+		color: var(--accent);
+	}
+	.row {
+		display: grid;
+		grid-template-columns: 2.5rem 1fr auto 3.5rem 2rem;
+		gap: 0.75rem;
+		align-items: center;
+		padding: 0.45rem 0.5rem;
+	}
+	.no {
+		display: grid;
+		place-items: center end;
+		border: 0;
+		background: none;
+		padding: 0;
+		color: var(--fg-muted);
+		cursor: pointer;
+		height: 1.8rem;
+	}
+	button.no:focus-visible {
+		outline: 2px solid var(--accent);
+		border-radius: 4px;
+	}
+	.no > * {
+		grid-area: 1 / 1;
+	}
+	.no .icon {
+		display: none;
+		color: var(--accent);
+	}
+	button.no:hover .num,
+	button.no:focus-visible .num {
+		visibility: hidden;
+	}
+	button.no:hover .icon,
+	button.no:focus-visible .icon {
+		display: grid;
+	}
+	.title {
+		display: grid;
+		min-width: 0;
+	}
+	.name {
+		font-weight: 550;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.len {
+		text-align: right;
+	}
+	.more {
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border: 0;
+		border-radius: 50%;
+		background: none;
+		color: var(--fg-muted);
+		cursor: pointer;
+		transition: transform 0.15s;
+	}
+	.more:hover {
+		background: var(--bg-hover);
+	}
+	.more[aria-expanded='true'] {
+		transform: rotate(180deg);
+	}
+	.more:focus-visible {
+		outline: 2px solid var(--accent);
+	}
+	.extra {
+		margin-left: 0.25em;
+	}
+	.tc {
+		display: grid;
+		gap: 0.2rem;
+		padding: 0.1rem 0.5rem 0.7rem calc(2.5rem + 1.25rem);
+		line-height: 1.55;
+	}
+	.role {
+		font-weight: 650;
+	}
+	@media (max-width: 760px) {
+		.row {
+			grid-template-columns: 2rem 1fr 3rem 2rem;
+			gap: 0.5rem;
+		}
+		.fmt {
+			display: none;
+		}
+		.tc {
+			padding-left: 2.5rem;
+		}
+	}
+</style>

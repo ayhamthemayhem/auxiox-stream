@@ -148,8 +148,10 @@ impl Api {
     }
 }
 
+/// A field of every element (the elements themselves for an empty field name).
 fn names(list: &Value, field: &str) -> Vec<String> {
-    list.as_array().unwrap().iter().map(|v| v[field].as_str().unwrap_or_default().to_owned()).collect()
+    let pick = |v: &Value| if field.is_empty() { v.clone() } else { v[field].clone() };
+    list.as_array().unwrap().iter().map(|v| pick(v).as_str().unwrap_or_default().to_owned()).collect()
 }
 
 #[tokio::test]
@@ -228,6 +230,12 @@ async fn album_page_has_every_section() {
     let editions = album["editions"].as_array().unwrap();
     assert!(editions.iter().any(|e| e["in_library"] == true), "{editions:?}");
     assert!(editions.iter().any(|e| e["in_library"] == false), "{editions:?}");
+    let cd = editions.iter().find(|e| e["in_library"] == true).unwrap();
+    assert!(cd["labels"][0]["id"].is_string(), "edition labels link to the label page: {cd}");
+    let genres = names(&album["genres"], "");
+    let mut unique = genres.clone();
+    unique.dedup();
+    assert_eq!(genres, unique, "a genre from two sources is listed once");
     // About, genres and tags, listener data, links, more by this artist.
     let about = &album["about"];
     let description = &about["descriptions"][0];
@@ -266,6 +274,19 @@ async fn album_page_has_every_section() {
 #[tokio::test]
 async fn person_credits_play_all() {
     let api = Api::new().await;
+    // The band photo comes from Wikimedia Commons, through the server.
+    let band = api.find("artist", "the lanterns").await;
+    let band = api.get(&format!("/api/v1/library/artists/{}", band["id"].as_str().unwrap())).await;
+    let photo = band["about"]["image_id"].as_str().unwrap_or_else(|| panic!("{}", band["about"]));
+    let r = api.send(Method::GET, &format!("/api/v1/images/{photo}?size=256"), None, &[]).await;
+    assert_eq!((r.status, r.header(header::CONTENT_TYPE)), (StatusCode::OK, "image/jpeg"));
+    let image = &band["about"]["image"];
+    assert!(image["attribution"].as_str().is_some_and(|a| a.contains("Example Photographer")), "{image}");
+    assert_eq!(image["license"], "CC BY-SA 4.0");
+
+    // Case, diacritics and punctuation inside names are all optional (SRCH-002).
+    assert_eq!(api.find("artist", "acdc").await["name"], "AC/DC");
+
     let mae = api.find("artist", "mae lund").await;
     let id = mae["id"].as_str().unwrap();
     let person = api.get(&format!("/api/v1/library/artists/{id}")).await;
@@ -277,6 +298,7 @@ async fn person_credits_play_all() {
     let bass =
         api.get(&format!("/api/v1/library/artists/{id}/credits/tracks?role=performer&instrument=bass%20guitar")).await;
     assert_eq!(names(&bass, "title"), ["Tidewater", "Salt in the Lamps", "Breakwater Hymn"]);
+    assert!(bass[0]["album_id"].as_str().is_some_and(|a| !a.is_empty()) && bass[0]["release_title"] == "Hollow Coast");
     // Every track can be played.
     for t in bass.as_array().unwrap() {
         let file = t["file_id"].as_str().expect("playable");
@@ -307,11 +329,48 @@ async fn review_accept_and_overrides_survive_refresh() {
         .find(|c| c["source_id"] == fake_mbid("release:hollow-coast").as_str())
         .unwrap_or_else(|| panic!("{}", detail["candidates"]));
     assert!(!cd["parts"].as_array().unwrap().is_empty() && !cd["alignment"].as_array().unwrap().is_empty());
+    // Candidate covers are served by this server, never linked from the Cover Art Archive.
+    let cover = cd["cover_url"].as_str().unwrap_or_else(|| panic!("{cd}"));
+    assert!(cover.starts_with("/api/v1/review/"), "{cover}");
+    let r = api.send(Method::GET, cover, None, &[]).await;
+    assert_eq!((r.status, r.header(header::CONTENT_TYPE)), (StatusCode::OK, "image/jpeg"));
+    let other = format!(
+        "/api/v1/review/{}/candidates/{}/cover",
+        items[1 - items.iter().position(|i| i["id"] == id).unwrap()]["id"].as_str().unwrap(),
+        cd["id"].as_str().unwrap()
+    );
+    assert_eq!(
+        api.send(Method::GET, &other, None, &[]).await.status,
+        StatusCode::NOT_FOUND,
+        "candidate of another album"
+    );
     let result =
         api.ok(Method::POST, &format!("/api/v1/review/{id}/accept"), json!({ "candidate_id": cd["id"] })).await;
     let release_id = result["release_id"].as_str().unwrap_or_else(|| panic!("{result}")).to_owned();
     let after = api.get("/api/v1/review").await;
     assert_eq!(after["items"].as_array().unwrap().len(), 1);
+    // Search follows the decision at once: the tag-only album is gone, its tracks lead to the
+    // matched album.
+    let res = api.get("/api/v1/search?q=hollow%20coast").await;
+    for group in res["groups"].as_array().unwrap() {
+        for hit in group["hits"].as_array().unwrap() {
+            match group["type"].as_str().unwrap() {
+                "release_group" => {
+                    let r = api
+                        .send(
+                            Method::GET,
+                            &format!("/api/v1/library/release-groups/{}", hit["id"].as_str().unwrap()),
+                            None,
+                            &[],
+                        )
+                        .await;
+                    assert_eq!(r.status, StatusCode::OK, "stale album hit {hit}");
+                }
+                "track" => assert!(hit["album_id"].is_string(), "stale track hit {hit}"),
+                _ => {}
+            }
+        }
+    }
 
     // An override and a hidden credit, then a forced refresh from the sources.
     let uri = format!("/api/v1/library/releases/{release_id}");

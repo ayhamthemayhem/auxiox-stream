@@ -69,3 +69,18 @@ export async function call<T>(
 export function imageUrl(id: string | null | undefined, size: 64 | 128 | 256 | 512 | 1024 = 256) {
 	return id ? `/api/v1/images/${encodeURIComponent(id)}?size=${size}` : null;
 }
+
+/** URL of an audio file's original stream (STR-001); cookie auth, like images. */
+export function streamUrl(fileId: string) {
+	return `/api/v1/stream/${encodeURIComponent(fileId)}`;
+}
+
+/** GET /api/v1/search: grouped results, best group first (§6.10). */
+export function searchLibrary(q: string, limit?: number, signal?: AbortSignal) {
+	return call(api.GET('/api/v1/search', { params: { query: { q, limit } }, signal }));
+}
+
+/** GET /api/v1/review/{id}: files, candidates and alignment (§6.5). */
+export function reviewDetail(id: string) {
+	return call(api.GET('/api/v1/review/{id}', { params: { path: { id } } }));
+}

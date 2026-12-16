@@ -24,6 +24,7 @@
 	--radius-sm: 6px;
 	--sidebar: 232px;
 	--tabbar: 60px;
+	--player: 68px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -296,6 +297,9 @@ table.list th {
 }
 
 @media (max-width: 760px) {
+	:root {
+		--player: 92px;
+	}
 	.page {
 		padding: 1.1rem 1rem 2rem;
 	}

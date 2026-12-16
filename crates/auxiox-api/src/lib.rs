@@ -41,7 +41,7 @@ use routes::{admin, auth as auth_routes, images, library, pages, review, search,
         pages::artist_credits, pages::artist_credit_tracks, pages::artist_works, pages::label, pages::place, pages::work,
         pages::set_override, pages::delete_override, pages::patch_credit, pages::set_preferred_edition,
         review::list, review::get_progress, review::get, review::search, review::accept, review::not_on_musicbrainz,
-        review::rematch, review::bulk_accept, review::refresh_release,
+        review::rematch, review::bulk_accept, review::refresh_release, review::candidate_cover,
         search::search,
         sources::get, sources::set_secret, sources::set_source, sources::run, sources::rematch_all, sources::refresh_all,
         images::image,
@@ -133,6 +133,7 @@ pub fn router(state: AppState) -> Router {
         .route("/review/{id}/accept", post(review::accept))
         .route("/review/{id}/not-on-musicbrainz", post(review::not_on_musicbrainz))
         .route("/review/{id}/rematch", post(review::rematch))
+        .route("/review/{id}/candidates/{candidate_id}/cover", get(review::candidate_cover))
         .route("/admin/metadata", get(sources::get))
         .route("/admin/metadata/secrets/{name}", axum::routing::put(sources::set_secret))
         .route("/admin/metadata/sources/{source}", axum::routing::put(sources::set_source))
@@ -184,6 +185,21 @@ mod tests {
         for part in text.split("#/components/schemas/").skip(1) {
             let name: String = part.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
             assert!(schemas.contains_key(&name), "unresolved schema reference {name}");
+        }
+    }
+
+    /// Operation IDs name the generated client's types; two routes with one ID get wrong types.
+    #[test]
+    fn operation_ids_are_unique() {
+        let doc: serde_json::Value = serde_json::from_str(&super::openapi_json()).unwrap();
+        let mut seen = std::collections::HashMap::new();
+        for (path, ops) in doc["paths"].as_object().unwrap() {
+            for (method, op) in ops.as_object().unwrap() {
+                let id = op["operationId"].as_str().unwrap_or_default().to_owned();
+                if let Some(other) = seen.insert(id.clone(), format!("{method} {path}")) {
+                    panic!("operationId {id} is used by {other} and {method} {path}");
+                }
+            }
         }
     }
 }

@@ -362,5 +362,10 @@ async fn offline_mode_keeps_tag_credits() {
         v["credits"].as_array().unwrap().iter().any(|c| c["name"] == "Oskar Bell" && c["role"] == "composer"),
         "{v:#}"
     );
+    // Search works from the scan alone: people from tag credits, albums and tracks.
+    for (q, kind, name) in [("oskar bell", "artist", "Oskar Bell"), ("slow orbit", "release_group", "Slow Orbit")] {
+        let hits = auxiox_db::search::search(&db, &auxiox_db::search::parse(q), 5).await.unwrap();
+        assert!(hits.iter().any(|h| h.entity_type == kind && h.name == name), "{q}: {hits:?}");
+    }
     let _ = root;
 }
