@@ -297,7 +297,10 @@ pub fn golden(name: &str, actual: &Value) {
         std::fs::write(&path, &text).unwrap();
         return;
     }
-    let expected = std::fs::read_to_string(&path).unwrap_or_else(|_| panic!("missing golden file {}", path.display()));
+    let expected = std::fs::read_to_string(&path)
+        .unwrap_or_else(|_| panic!("missing golden file {}", path.display()))
+        // A Windows checkout may have turned the line endings into CRLF.
+        .replace("\r\n", "\n");
     if expected != text {
         let diff: Vec<String> = expected
             .lines()

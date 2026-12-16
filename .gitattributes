@@ -1,0 +1,2 @@
+# Golden test files are compared byte for byte: keep LF on every platform.
+crates/auxiox-enrich/tests/golden/*.json text eol=lf
