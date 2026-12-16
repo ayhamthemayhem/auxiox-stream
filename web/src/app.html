@@ -3,8 +3,7 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<meta name="theme-color" content="#f7f6f4" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#0d0c0e" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13,11 +12,15 @@
 		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<script>
-			// Apply the saved theme before first paint (allowed by its CSP hash).
+			// Apply the saved theme before first paint (allowed by its CSP hash). Dark unless
+			// the user chose light or the system setting.
 			try {
 				var t = localStorage.getItem('auxiox.theme');
-				if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-			} catch (e) {}
+				if (t !== 'system')
+					document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+			} catch (e) {
+				document.documentElement.setAttribute('data-theme', 'dark');
+			}
 		</script>
 		%sveltekit.head%
 	</head>

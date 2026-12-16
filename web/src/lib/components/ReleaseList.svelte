@@ -74,7 +74,9 @@
 		text-overflow: ellipsis;
 	}
 	.rel:hover .t {
-		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		text-decoration-thickness: 1px;
 	}
 	.what {
 		display: flex;
@@ -87,7 +89,7 @@
 		font-size: 0.85em;
 		background: var(--bg-sunken);
 		padding: 0.1rem 0.35rem;
-		border-radius: 4px;
+		border-radius: 0;
 	}
 	@media (max-width: 760px) {
 		li {

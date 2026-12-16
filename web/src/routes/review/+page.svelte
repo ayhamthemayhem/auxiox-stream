@@ -209,13 +209,13 @@
 	}
 	.bar {
 		height: 6px;
-		border-radius: 6px;
+		border-radius: 0;
 		background: var(--bg-sunken);
 		overflow: hidden;
 	}
 	.fill {
 		height: 100%;
-		background: var(--accent);
+		background: var(--fg-muted);
 	}
 	.tools {
 		display: flex;
@@ -247,10 +247,10 @@
 		background: var(--bg-elev);
 	}
 	.item:hover {
-		border-color: var(--accent);
+		border-color: var(--fg-faint);
 	}
 	.item:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 	}
 	.pic {

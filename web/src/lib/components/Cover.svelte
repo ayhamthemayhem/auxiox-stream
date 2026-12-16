@@ -1,4 +1,7 @@
 <script lang="ts">
+	// A square sleeve. Album art shows as it is; a person's photo is printed in the house
+	// duotone (ink and violet), the way a label prints every artist the same. Without art
+	// the label prints its own sleeve: the title set in bold type.
 	import { imageUrl } from '#lib/api/client.js';
 
 	let {
@@ -6,14 +9,15 @@
 		url = null,
 		title = '',
 		size = 256,
-		round = false
+		person = false
 	}: {
 		id?: string | null;
 		/** A served image URL, instead of an image ID. */
 		url?: string | null;
 		title?: string;
 		size?: 64 | 128 | 256 | 512 | 1024;
-		round?: boolean;
+		/** A person or group: duotone photo. */
+		person?: boolean;
 	} = $props();
 
 	let failed = $state(false);
@@ -22,8 +26,6 @@
 		!url && size < 1024 ? imageUrl(id, (size * 2) as 128 | 256 | 512 | 1024) : null
 	);
 
-	// A stable colour per title for the placeholder.
-	const hue = $derived([...title].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 17));
 	const initials = $derived(
 		title
 			.split(/\s+/)
@@ -34,7 +36,7 @@
 	);
 </script>
 
-<div class="cover" class:round style:--h={hue}>
+<div class="cover" class:person>
 	{#if src}
 		<img
 			{src}
@@ -45,7 +47,10 @@
 			onerror={() => (failed = true)}
 		/>
 	{:else}
-		<span class="ph" aria-hidden="true">{initials}</span>
+		<span class="sleeve" aria-hidden="true">
+			<span class="t">{title}</span>
+			{#if person}<span class="i">{initials}</span>{/if}
+		</span>
 	{/if}
 </div>
 
@@ -54,13 +59,9 @@
 		position: relative;
 		aspect-ratio: 1;
 		width: 100%;
-		border-radius: var(--radius-sm);
 		overflow: hidden;
-		background: linear-gradient(135deg, hsl(var(--h) 45% 46%), hsl(calc(var(--h) + 40) 50% 30%));
-		box-shadow: var(--shadow);
-	}
-	.round {
-		border-radius: 50%;
+		background: var(--bg-lift);
+		container-type: inline-size;
 	}
 	img {
 		width: 100%;
@@ -68,15 +69,57 @@
 		object-fit: cover;
 		display: block;
 	}
-	.ph {
+	.person img {
+		filter: var(--duotone);
+	}
+	/* A hairline so dark sleeves keep their edge on the ink ground. */
+	.cover::after {
+		content: '';
 		position: absolute;
 		inset: 0;
-		display: grid;
-		place-items: center;
-		color: rgba(255, 255, 255, 0.85);
-		font-weight: 800;
-		font-size: clamp(1rem, 22cqw, 3rem);
-		letter-spacing: 0.02em;
-		container-type: inline-size;
+		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+		pointer-events: none;
+	}
+	.sleeve {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: flex-end;
+		padding: 9cqw;
+		color: var(--fg-muted);
+		font-weight: 700;
+		line-height: 1.05;
+		letter-spacing: -0.02em;
+	}
+	/* The duotone is printed through a fine halftone screen. */
+	.person:has(img)::after {
+		background: radial-gradient(circle, rgba(13, 12, 14, 0.45) 0.8px, transparent 1.15px) 0 0 / 4px
+			4px;
+	}
+	.t {
+		font-size: clamp(0.7rem, 12cqw, 2.4rem);
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		overflow-wrap: anywhere;
+	}
+	.i {
+		display: none;
+		font-size: 34cqw;
+	}
+	@container (max-width: 72px) {
+		.sleeve {
+			align-items: center;
+			justify-content: center;
+			padding: 0;
+		}
+		.t {
+			display: none;
+		}
+		.i {
+			display: block;
+		}
 	}
 </style>

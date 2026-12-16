@@ -358,7 +358,7 @@
 		appearance: none;
 		width: 2.4rem;
 		height: 1.4rem;
-		border-radius: 999px;
+		border-radius: 0;
 		background: var(--bg-sunken);
 		border: 1px solid var(--border);
 		position: relative;
@@ -373,24 +373,26 @@
 		left: 2px;
 		width: calc(1.4rem - 6px);
 		height: calc(1.4rem - 6px);
-		border-radius: 50%;
-		background: var(--bg-elev);
-		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-		transition: transform 0.15s;
+		border-radius: 0;
+		background: var(--fg-muted);
+		transition:
+			transform 0.15s,
+			background-color 0.15s;
 	}
 	.switch:checked {
-		background: var(--accent);
-		border-color: var(--accent);
+		background: var(--fg);
+		border-color: var(--fg);
 	}
 	.switch:checked::after {
 		transform: translateX(1rem);
+		background: var(--bg);
 	}
 	.switch:disabled {
 		opacity: 0.5;
 		cursor: default;
 	}
 	.switch:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 	}
 	.keys {

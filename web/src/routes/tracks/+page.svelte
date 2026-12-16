@@ -3,9 +3,10 @@
 	import { api, call, type Schemas } from '#lib/api/client.js';
 	import Cover from '#lib/components/Cover.svelte';
 	import LoadMore from '#lib/components/LoadMore.svelte';
-	import { duration } from '#lib/format.js';
+	import { count, duration, longDuration } from '#lib/format.js';
 	import { Paged } from '#lib/paged.svelte.js';
 	import { live } from '#lib/stores/live.svelte.js';
+	import { stats } from '#lib/stores/stats.svelte.js';
 
 	const list = new Paged<Schemas['TrackItem']>((cursor) =>
 		call(
@@ -20,10 +21,23 @@
 		// untrack: reset() reads the list state it writes; the effect must not depend on it.
 		untrack(() => void list.reset());
 	});
+
+	$effect(() => {
+		void stats.refresh(live.libraryVersion);
+	});
 </script>
 
 <div class="page">
-	<div class="page-head"><h1>Tracks</h1></div>
+	<div class="page-head">
+		<div>
+			<h1>Tracks</h1>
+			<p class="spec">
+				{stats.value
+					? `${count(stats.value.tracks, 'track')} · ${longDuration(stats.value.total_duration_ms)}`
+					: ''}
+			</p>
+		</div>
+	</div>
 	{#if list.error}<p class="error">{list.error}</p>{/if}
 	{#if list.done && !list.items.length && !list.error}<p class="muted">No tracks yet.</p>{/if}
 	<ol class="tracks">

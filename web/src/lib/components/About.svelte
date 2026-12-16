@@ -62,8 +62,11 @@
 		background: none;
 		padding: 0;
 		margin-top: 0.35rem;
-		color: var(--accent);
+		color: var(--fg);
 		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		text-decoration-thickness: 1px;
 		cursor: pointer;
 	}
 	.source {

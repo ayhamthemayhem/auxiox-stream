@@ -42,7 +42,7 @@
 		align-items: center;
 		gap: 0.75rem;
 		padding: 0.6rem 0.75rem 0.6rem 1.1rem;
-		border-radius: 999px;
+		border-radius: 0;
 		background: var(--bg-elev);
 		border: 1px solid var(--border);
 		box-shadow: var(--shadow);

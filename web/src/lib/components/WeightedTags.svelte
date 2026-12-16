@@ -65,16 +65,16 @@
 		align-items: center;
 		gap: 0.4rem;
 		padding: 0.2rem 0.4rem 0.2rem 0.7rem;
-		border-radius: 999px;
+		border-radius: 0;
 		font-size: 0.88rem;
 		font-weight: 600;
-		background: color-mix(in srgb, var(--accent) calc(var(--w) * 18%), var(--bg-sunken));
+		background: color-mix(in srgb, var(--fg) calc(var(--w) * 14%), var(--bg-elev));
 	}
 	.w {
 		font-size: 0.72rem;
 		color: var(--fg-muted);
 		background: var(--bg-elev);
-		border-radius: 999px;
+		border-radius: 0;
 		padding: 0 0.4rem;
 	}
 	@media (max-width: 760px) {

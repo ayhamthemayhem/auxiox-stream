@@ -27,7 +27,9 @@
 		min-width: 0;
 	}
 	.album:hover .title {
-		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		text-decoration-thickness: 1px;
 	}
 	.meta {
 		min-width: 0;

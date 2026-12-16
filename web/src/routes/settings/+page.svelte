@@ -58,15 +58,18 @@
 	}
 
 	const THEMES: { value: ThemeChoice; label: string }[] = [
-		{ value: 'system', label: 'System' },
+		{ value: 'dark', label: 'Dark' },
 		{ value: 'light', label: 'Light' },
-		{ value: 'dark', label: 'Dark' }
+		{ value: 'system', label: 'Match system' }
 	];
 </script>
 
 <div class="page narrow">
 	<div class="page-head">
-		<h1>Settings</h1>
+		<div>
+			<h1>Settings</h1>
+			<p class="spec">Signed in as {session.me?.display_name} ({session.me?.username})</p>
+		</div>
 		<button class="btn" onclick={signOut}><Icon name="logout" size={18} /> Sign out</button>
 	</div>
 
@@ -177,27 +180,26 @@
 		gap: 1rem;
 	}
 	.admin-link:hover {
-		border-color: var(--accent);
+		border-color: var(--fg-faint);
 	}
 	.seg {
 		display: inline-flex;
 		padding: 3px;
-		border-radius: 999px;
+		border-radius: 0;
 		background: var(--bg-sunken);
 	}
 	.seg button {
 		border: 0;
 		background: transparent;
 		padding: 0.4rem 1rem;
-		border-radius: 999px;
+		border-radius: 0;
 		cursor: pointer;
 		font-weight: 600;
 		color: var(--fg-muted);
 	}
 	.seg button.on {
-		background: var(--bg-elev);
+		background: var(--bg-lift);
 		color: var(--fg);
-		box-shadow: var(--shadow);
 	}
 	.form {
 		display: grid;

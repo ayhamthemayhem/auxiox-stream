@@ -6,7 +6,9 @@
 	import AlbumCard from '#lib/components/AlbumCard.svelte';
 	import LoadMore from '#lib/components/LoadMore.svelte';
 	import { Paged } from '#lib/paged.svelte.js';
+	import { count } from '#lib/format.js';
 	import { live } from '#lib/stores/live.svelte.js';
+	import { stats } from '#lib/stores/stats.svelte.js';
 
 	type Sort = Schemas['AlbumSort'];
 	const SORTS: { value: Sort; label: string }[] = [
@@ -17,6 +19,11 @@
 	];
 
 	const sort = $derived((page.url.searchParams.get('sort') as Sort) || 'title');
+	const sortLabel = $derived(SORTS.find((s) => s.value === sort)?.label ?? 'Title');
+
+	$effect(() => {
+		void stats.refresh(live.libraryVersion);
+	});
 
 	const list = new Paged<Schemas['AlbumCard']>((cursor) =>
 		call(
@@ -41,7 +48,12 @@
 
 <div class="page">
 	<div class="page-head">
-		<h1>Albums</h1>
+		<div>
+			<h1>Albums</h1>
+			<p class="spec">
+				{stats.value ? `${count(stats.value.albums, 'album')} · ` : ''}sorted by {sortLabel.toLowerCase()}
+			</p>
+		</div>
 		<label class="sort small muted">
 			Sort by
 			<select class="input" value={sort} onchange={setSort}>

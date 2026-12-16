@@ -173,7 +173,8 @@
 						disc: m.position,
 						position: t.position,
 						length_ms: t.length_ms,
-						file_id: t.files[0]?.id ?? null
+						file_id: t.files[0]?.id ?? null,
+						file: t.files[0] ?? null
 					}))
 				)
 			: []
@@ -262,27 +263,27 @@
 				/>
 			</div>
 			<div class="info">
-				{#if types.length}
-					<div class="types">
-						{#each types as t (t)}<span class="badge accent">{t}</span>{/each}
-					</div>
-				{/if}
 				<h1>{album.title}</h1>
 				{#if disambiguation}<p class="dis muted">{disambiguation}</p>{/if}
 				<div class="artist"><Credits credit={album.artist_credit} /></div>
-				<div class="meta muted small">
-					{#if years}<span>{years}</span>{/if}
-					{#if release}
-						<span>{count(release.local_track_count, 'track')}</span>
-						<span>{longDuration(release.duration_ms)}</span>
-					{/if}
+				<div class="meta">
+					<span class="spec">
+						{[
+							...types,
+							years,
+							release ? count(release.local_track_count, 'track') : '',
+							release ? longDuration(release.duration_ms) : ''
+						]
+							.filter(Boolean)
+							.join(' · ')}
+					</span>
 					{#if release?.quality ?? album.quality}<span class="badge accent">
 							{release?.quality ?? album.quality}
 						</span>{/if}
 				</div>
 				<div class="actions">
-					<button class="btn primary" onclick={() => player.play(queue)} disabled={!canPlay}>
-						<Icon name="play" size={18} /> Play
+					<button class="btn play" onclick={() => player.play(queue)} disabled={!canPlay}>
+						<Icon name="playSolid" size={16} /> Play
 					</button>
 					<button class="btn" onclick={() => player.shuffle(queue)} disabled={!canPlay}>
 						<Icon name="shuffle" size={18} /> Shuffle
@@ -625,14 +626,10 @@
 		gap: 2rem;
 		align-items: end;
 	}
-	.types {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-		margin-bottom: 0.5rem;
-	}
 	h1 {
-		font-size: clamp(1.6rem, 3.2vw, 2.6rem);
+		font-size: clamp(2.25rem, 5vw, 5rem);
+		line-height: 1.02;
+		letter-spacing: -0.035em;
 	}
 	.dis {
 		margin: 0.2rem 0 0;
@@ -681,11 +678,10 @@
 		font-size: 0.9rem;
 	}
 	.edition.selected {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 3px var(--accent-soft);
+		border-color: var(--fg);
 	}
 	.edition:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 	}
 	.pref {

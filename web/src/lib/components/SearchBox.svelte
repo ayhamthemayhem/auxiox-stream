@@ -171,7 +171,7 @@
 									id={hit.image_id}
 									title={hit.name}
 									size={64}
-									round={g.type !== 'release_group'}
+									person={g.type !== 'release_group'}
 								/>
 							</span>
 						{/if}
@@ -218,7 +218,7 @@
 	}
 	.input {
 		padding: 0.5rem 0.6rem 0.5rem 2rem;
-		border-radius: 999px;
+		border-radius: 0;
 		font-size: 0.9rem;
 	}
 	.results {
@@ -262,7 +262,7 @@
 		background: var(--bg-hover);
 	}
 	.opt.active {
-		box-shadow: inset 0 0 0 2px var(--accent-soft);
+		box-shadow: inset 0 0 0 1px var(--fg-faint);
 	}
 	.pic {
 		width: 32px;
@@ -283,7 +283,7 @@
 		font-size: 0.92rem;
 	}
 	.all {
-		color: var(--accent);
+		color: var(--fg);
 		font-weight: 600;
 		border-top: 1px solid var(--border);
 		border-radius: 0;

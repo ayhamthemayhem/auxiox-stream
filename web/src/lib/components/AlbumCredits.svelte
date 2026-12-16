@@ -163,14 +163,14 @@
 	.toggle {
 		display: inline-flex;
 		padding: 3px;
-		border-radius: 999px;
+		border-radius: 0;
 		background: var(--bg-sunken);
 	}
 	.toggle button {
 		border: 0;
 		background: transparent;
 		padding: 0.35rem 0.9rem;
-		border-radius: 999px;
+		border-radius: 0;
 		font-weight: 600;
 		font-size: 0.85rem;
 		color: var(--fg-muted);
@@ -182,7 +182,7 @@
 		box-shadow: var(--shadow);
 	}
 	.toggle button:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--focus);
 	}
 	.cats {
 		columns: 2 360px;
@@ -220,7 +220,7 @@
 	}
 	.who {
 		display: inline;
-		border-radius: 4px;
+		border-radius: 0;
 	}
 	.who.off {
 		opacity: 0.5;
@@ -247,7 +247,7 @@
 		letter-spacing: 0.03em;
 		padding: 0 0.35rem;
 		margin-right: 0.2rem;
-		border-radius: 4px;
+		border-radius: 0;
 		background: var(--bg-sunken);
 		color: var(--fg-muted);
 		vertical-align: 0.1em;
@@ -280,8 +280,8 @@
 		opacity: 1;
 	}
 	.hide:focus-visible {
-		outline: 2px solid var(--accent);
-		border-radius: 4px;
+		outline: 2px solid var(--focus);
+		border-radius: 0;
 	}
 	@media (hover: none) {
 		.src {

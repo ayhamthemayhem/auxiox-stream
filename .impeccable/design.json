@@ -1,0 +1,526 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T20:30:14+00:00",
+  "title": "Design System: Auxiox",
+  "extensions": {
+    "colorMeta": {
+      "spot-violet": {
+        "role": "primary",
+        "displayName": "Spot Violet",
+        "canonical": "#a020f0",
+        "tonalRamp": [
+          "#2a0742",
+          "#410a66",
+          "#5c0f91",
+          "#7e22ce",
+          "#a020f0",
+          "#c084fc",
+          "#dcbcfd",
+          "#f3e8ff"
+        ]
+      },
+      "spot-violet-hover": {
+        "role": "primary",
+        "displayName": "Spot Violet, hover",
+        "canonical": "#9333ea",
+        "tonalRamp": [
+          "#2a0742",
+          "#410a66",
+          "#5c0f91",
+          "#7e22ce",
+          "#a020f0",
+          "#c084fc",
+          "#dcbcfd",
+          "#f3e8ff"
+        ]
+      },
+      "spot-violet-pressed": {
+        "role": "primary",
+        "displayName": "Spot Violet, pressed",
+        "canonical": "#7e22ce",
+        "tonalRamp": [
+          "#2a0742",
+          "#410a66",
+          "#5c0f91",
+          "#7e22ce",
+          "#a020f0",
+          "#c084fc",
+          "#dcbcfd",
+          "#f3e8ff"
+        ]
+      },
+      "violet-on-ink": {
+        "role": "primary",
+        "displayName": "Violet on Ink",
+        "canonical": "#c084fc",
+        "tonalRamp": [
+          "#2a0742",
+          "#410a66",
+          "#5c0f91",
+          "#7e22ce",
+          "#a020f0",
+          "#c084fc",
+          "#dcbcfd",
+          "#f3e8ff"
+        ]
+      },
+      "rail-ink": {
+        "role": "neutral",
+        "displayName": "Rail Ink",
+        "canonical": "#0d0c0e",
+        "tonalRamp": [
+          "#0d0c0e",
+          "#121113",
+          "#1c1a1e",
+          "#26232a",
+          "#3a3640",
+          "#888190",
+          "#a39ca9",
+          "#f3f0f5"
+        ]
+      },
+      "ground-ink": {
+        "role": "neutral",
+        "displayName": "Ground Ink",
+        "canonical": "#121113",
+        "tonalRamp": [
+          "#0d0c0e",
+          "#121113",
+          "#1c1a1e",
+          "#26232a",
+          "#3a3640",
+          "#888190",
+          "#a39ca9",
+          "#f3f0f5"
+        ]
+      },
+      "sheet-ink": {
+        "role": "neutral",
+        "displayName": "Sheet Ink",
+        "canonical": "#1c1a1e",
+        "tonalRamp": [
+          "#0d0c0e",
+          "#121113",
+          "#1c1a1e",
+          "#26232a",
+          "#3a3640",
+          "#888190",
+          "#a39ca9",
+          "#f3f0f5"
+        ]
+      },
+      "lifted-ink": {
+        "role": "neutral",
+        "displayName": "Lifted Ink",
+        "canonical": "#26232a",
+        "tonalRamp": [
+          "#0d0c0e",
+          "#121113",
+          "#1c1a1e",
+          "#26232a",
+          "#3a3640",
+          "#888190",
+          "#a39ca9",
+          "#f3f0f5"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#2a272e",
+        "tonalRamp": [
+          "#0d0c0e",
+          "#121113",
+          "#1c1a1e",
+          "#26232a",
+          "#3a3640",
+          "#888190",
+          "#a39ca9",
+          "#f3f0f5"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#1f1c22",
+        "tonalRamp": [
+          "#0d0c0e",
+          "#121113",
+          "#1c1a1e",
+          "#26232a",
+          "#3a3640",
+          "#888190",
+          "#a39ca9",
+          "#f3f0f5"
+        ]
+      },
+      "paper-white": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#f3f0f5",
+        "tonalRamp": [
+          "#0d0c0e",
+          "#121113",
+          "#1c1a1e",
+          "#26232a",
+          "#3a3640",
+          "#888190",
+          "#a39ca9",
+          "#f3f0f5"
+        ]
+      },
+      "muted-grey": {
+        "role": "neutral",
+        "displayName": "Muted Grey",
+        "canonical": "#a39ca9",
+        "tonalRamp": [
+          "#0d0c0e",
+          "#121113",
+          "#1c1a1e",
+          "#26232a",
+          "#3a3640",
+          "#888190",
+          "#a39ca9",
+          "#f3f0f5"
+        ]
+      },
+      "faint-grey": {
+        "role": "neutral",
+        "displayName": "Faint Grey",
+        "canonical": "#888190",
+        "tonalRamp": [
+          "#0d0c0e",
+          "#121113",
+          "#1c1a1e",
+          "#26232a",
+          "#3a3640",
+          "#888190",
+          "#a39ca9",
+          "#f3f0f5"
+        ]
+      },
+      "pure-white": {
+        "role": "neutral",
+        "displayName": "Pure White",
+        "canonical": "#ffffff"
+      },
+      "danger-red": {
+        "role": "status",
+        "displayName": "Danger",
+        "canonical": "#f87171"
+      },
+      "warn-amber": {
+        "role": "status",
+        "displayName": "Warn",
+        "canonical": "#fbbf24"
+      },
+      "ok-green": {
+        "role": "status",
+        "displayName": "OK",
+        "canonical": "#4ade80"
+      },
+      "paper-rail": {
+        "role": "neutral",
+        "displayName": "Paper Rail (light theme)",
+        "canonical": "#ece8ef"
+      },
+      "paper-ground": {
+        "role": "neutral",
+        "displayName": "Paper Ground (light theme)",
+        "canonical": "#f6f4f7"
+      },
+      "paper-sheet": {
+        "role": "neutral",
+        "displayName": "Paper Sheet (light theme)",
+        "canonical": "#ffffff"
+      },
+      "paper-lifted": {
+        "role": "neutral",
+        "displayName": "Paper Lifted (light theme)",
+        "canonical": "#e6e1ea"
+      },
+      "paper-hairline": {
+        "role": "neutral",
+        "displayName": "Paper Hairline (light theme)",
+        "canonical": "#dcd7e0"
+      },
+      "paper-rule": {
+        "role": "neutral",
+        "displayName": "Paper Rule (light theme)",
+        "canonical": "#e8e4eb"
+      },
+      "print-black": {
+        "role": "neutral",
+        "displayName": "Print Black (light theme text and primary)",
+        "canonical": "#1a1a1a"
+      },
+      "paper-muted": {
+        "role": "neutral",
+        "displayName": "Paper Muted (light theme)",
+        "canonical": "#5d5663"
+      },
+      "paper-faint": {
+        "role": "neutral",
+        "displayName": "Paper Faint (light theme)",
+        "canonical": "#6f6875"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Release or artist name in a detail hero."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles (h1); 1.75rem under 760px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section heads (h2)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text; whole document tabular."
+      },
+      "spec": {
+        "displayName": "Spec line",
+        "purpose": "Facts under every title, joined by middle dots."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Column heads and field labels."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Literal code and paths only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 8px 24px rgba(0, 0, 0, 0.45)",
+        "purpose": "Only for things floating over content: search dropdown, credits popover, update banner. Paper theme: 0 8px 24px rgba(26, 26, 26, 0.14)."
+      },
+      {
+        "name": "cover-hairline",
+        "value": "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
+        "purpose": "Keeps a dark cover edge on the ink ground."
+      },
+      {
+        "name": "inset-outline",
+        "value": "inset 0 0 0 1px var(--fg-faint)",
+        "purpose": "Outlined badges; the player format chip uses var(--accent-soft)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": "0.15s ease",
+        "purpose": "Background, border, colour and opacity changes on controls."
+      },
+      {
+        "name": "level-bars",
+        "value": "0.7s to 1.1s cubic-bezier(0.16, 1, 0.3, 1) infinite alternate",
+        "purpose": "Playing mark level bars; still when paused or under reduced motion."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Global collapse of transitions and animations under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "760px"
+      },
+      {
+        "name": "player-compact",
+        "value": "1100px"
+      }
+    ],
+    "duotone": {
+      "dark": {
+        "id": "duotone",
+        "tableValues": {
+          "R": "0.051 0.18 0.561 0.937",
+          "G": "0.047 0.075 0.416 0.902",
+          "B": "0.055 0.259 0.659 0.969"
+        }
+      },
+      "paper": {
+        "id": "duotone-paper",
+        "tableValues": {
+          "R": "0.102 0.231 0.659 0.965",
+          "G": "0.102 0.094 0.549 0.957",
+          "B": "0.102 0.337 0.753 0.969"
+        }
+      },
+      "halftone": "radial-gradient(circle, rgba(13, 12, 14, 0.45) 0.8px, transparent 1.15px) 0 0 / 4px 4px"
+    },
+    "themes": {
+      "default": "dark",
+      "optIn": [
+        "light",
+        "system"
+      ],
+      "storageKey": "auxiox.theme",
+      "chrome": {
+        "dark": "#0d0c0e",
+        "light": "#f6f4f7"
+      }
+    },
+    "fonts": {
+      "family": "IBM Plex Sans",
+      "source": "self-hosted variable woff2, weights 100-700, latin and latin-ext",
+      "license": "licenses/ibm-plex-sans-OFL.txt"
+    },
+    "brandSource": "../auxiox/DESIGN.md (spot violet, ink, IBM Plex Sans, square corners, the mark)"
+  },
+  "components": [
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Hairline outline button for secondary actions.",
+      "html": "<button class=\"ds-btn\">Shuffle</button>",
+      "css": ":host{--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:38px;padding:0 1rem;border-radius:0;border:1px solid var(--border);background:transparent;color:var(--fg);font:600 .9rem/1 inherit;font-family:inherit;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s;} .ds-btn:hover{background:var(--bg-hover);border-color:var(--fg-faint);} .ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px;} .ds-btn:active{background:var(--bg-lift);}"
+    },
+    {
+      "name": "Primary Button (paper stock)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action of a form or panel that does not start playback.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Save changes</button>",
+      "css": ":host{--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:38px;padding:0 1rem;border-radius:0;border:1px solid var(--border);background:transparent;color:var(--fg);font:600 .9rem/1 inherit;font-family:inherit;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s;} .ds-btn:hover{background:var(--bg-hover);border-color:var(--fg-faint);} .ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px;} .ds-btn-primary{background:#f3f0f5;border-color:#f3f0f5;color:#121113;} .ds-btn-primary:hover{background:#fff;border-color:#fff;} .ds-btn-primary:active{background:#e6e1ea;border-color:#e6e1ea;}"
+    },
+    {
+      "name": "Play Button",
+      "kind": "button",
+      "refersTo": "button-play",
+      "description": "Starts playback; the only button printed in the spot ink.",
+      "html": "<button class=\"ds-btn ds-btn-play\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M7 4v16l13-8z\"/></svg>Play</button>",
+      "css": ":host{--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:38px;padding:0 1rem;border-radius:0;border:1px solid var(--border);background:transparent;color:var(--fg);font:600 .9rem/1 inherit;font-family:inherit;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s;} .ds-btn:hover{background:var(--bg-hover);border-color:var(--fg-faint);} .ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px;} .ds-btn-play{background:var(--accent);border-color:var(--accent);color:#fff;} .ds-btn-play:hover{background:var(--accent-hover);border-color:var(--accent-hover);} .ds-btn-play:active{background:var(--accent-pressed);border-color:var(--accent-pressed);}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Square text field on sheet ink with a muted field label.",
+      "html": "<label class=\"ds-field\">Display name<input class=\"ds-input\" placeholder=\"Your name\"></label>",
+      "css": ":host{--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-field{display:grid;gap:.35rem;font-size:.85rem;font-weight:600;color:var(--fg-muted);width:280px;} .ds-input{min-height:40px;padding:.55rem .75rem;border-radius:0;border:1px solid var(--border);background:var(--bg-elev);color:var(--fg);font:400 15px/1.45 inherit;font-family:inherit;outline:none;} .ds-input::placeholder{color:var(--fg-faint);} .ds-input:hover{border-color:var(--fg-faint);} .ds-input:focus{border-color:var(--fg-muted);} .ds-input:focus-visible{outline:2px solid var(--focus);outline-offset:1px;}"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Sidebar links on rail ink; the active item sits on lifted ink.",
+      "html": "<nav class=\"ds-rail\"><span class=\"ds-brand\"><span class=\"ds-mark\"></span>Auxiox</span><a class=\"ds-nav\" href=\"#\">Home</a><a class=\"ds-nav ds-active\" href=\"#\" aria-current=\"page\">Albums</a><a class=\"ds-nav\" href=\"#\">Artists</a></nav>",
+      "css": ":host{--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-rail{display:grid;gap:2px;width:232px;padding:1.25rem .75rem;background:var(--rail);} .ds-brand{display:flex;align-items:center;gap:.65rem;font-weight:700;font-size:1.2rem;letter-spacing:-.02em;padding:.1rem .6rem 1rem;} .ds-mark{width:14px;height:14px;background:var(--accent);} .ds-nav{display:flex;align-items:center;min-height:38px;padding:0 .7rem;color:var(--fg-muted);text-decoration:none;font-weight:500;transition:background-color .15s,color .15s;} .ds-nav:hover{background:var(--bg-hover);color:var(--fg);} .ds-nav:focus-visible{outline:2px solid var(--focus);outline-offset:2px;} .ds-nav:active{background:var(--bg-lift);} .ds-active{background:var(--bg-lift);color:var(--fg);font-weight:700;}"
+    },
+    {
+      "name": "Badges",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Square metadata marks; the outlined variant carries quality, never violet.",
+      "html": "<span class=\"ds-badge\">Compilation</span> <span class=\"ds-badge ds-badge-outline\">Lossless 16/44.1</span>",
+      "css": ":host{--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-badge{display:inline-flex;align-items:center;padding:.1rem .45rem;border-radius:0;font-size:.72rem;font-weight:600;letter-spacing:.01em;background:var(--bg-lift);color:var(--fg-muted);} .ds-badge-outline{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg-faint);}"
+    },
+    {
+      "name": "Release Head with Spec Line",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Display title, artist, and the spec line every release carries.",
+      "html": "<header class=\"ds-head\"><h1 class=\"ds-display\">Hollow Coast</h1><div class=\"ds-artist\">The Lanterns</div><p class=\"ds-spec\">Album · 2011 · 8 tracks · 32 min</p></header>",
+      "css": ":host{--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-head{background:var(--bg);padding:1.5rem;} .ds-display{margin:0;font-size:clamp(2.25rem,5vw,5rem);font-weight:700;line-height:1.02;letter-spacing:-.035em;} .ds-artist{font-weight:600;margin-top:.4rem;} .ds-spec{margin:.4rem 0 0;color:var(--fg-muted);font-size:.85rem;letter-spacing:.01em;}"
+    },
+    {
+      "name": "Tracklist Rows",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Hairline rows; the playing row is the one violet-lit row in the app.",
+      "html": "<ol class=\"ds-tl\"><li class=\"ds-row ds-playing\"><span class=\"ds-no\"><span class=\"ds-eq\"><i></i><i></i><i></i></span></span><span class=\"ds-name\">Tidewater</span><span class=\"ds-fmt\">FLAC · 16 bit · 44.1 kHz</span><span class=\"ds-len\">3:34</span></li><li class=\"ds-row\"><span class=\"ds-no\">2</span><span class=\"ds-name\">Salt in the Lamps</span><span class=\"ds-fmt\">FLAC · 16 bit · 44.1 kHz</span><span class=\"ds-len\">3:07</span></li></ol>",
+      "css": ":host{--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-tl{list-style:none;margin:0;padding:0;width:640px;background:var(--bg);} .ds-row{display:grid;grid-template-columns:2.5rem minmax(0,1fr) 11.5rem 3.5rem;gap:.75rem;align-items:center;padding:.5rem;border-bottom:1px solid var(--border);} .ds-row:hover{background:var(--bg-hover);} .ds-no{text-align:right;color:var(--fg-muted);display:flex;justify-content:flex-end;} .ds-name{font-weight:550;} .ds-fmt{color:var(--fg-muted);font-size:.85rem;} .ds-len{text-align:right;color:var(--fg-muted);} .ds-playing{background:var(--bg-elev);} .ds-playing .ds-name{color:var(--accent-ink);} .ds-eq{display:inline-flex;align-items:flex-end;gap:2px;width:14px;height:12px;} .ds-eq i{flex:1;background:var(--accent-ink);height:45%;} .ds-eq i:nth-child(2){height:100%;} .ds-eq i:nth-child(3){height:70%;}"
+    },
+    {
+      "name": "Player Bar",
+      "kind": "custom",
+      "refersTo": "player-bar",
+      "description": "Full-width rail-ink bar: now playing, square violet transport, format line.",
+      "html": "<div class=\"ds-bar\"><div class=\"ds-meta\"><span class=\"ds-art\"></span><span><b>Tidewater</b><br><small>The Lanterns · 1 of 8</small></span></div><div class=\"ds-tr\"><button class=\"ds-pp\" aria-label=\"Pause\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M6 4h4v16H6zM14 4h4v16h-4z\"/></svg></button><div class=\"ds-pos\"><span>0:02</span><span class=\"ds-track\"><span style=\"width:12%\"></span></span><span>3:34</span></div></div><span class=\"ds-chip\">FLAC · 16 bit · 44.1 kHz</span></div>",
+      "css": ":host{--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-bar{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;gap:1.5rem;height:80px;padding:0 1rem;background:var(--rail);border-top:1px solid var(--border);width:900px;} .ds-meta{display:flex;align-items:center;gap:.85rem;} .ds-art{width:56px;height:56px;background:var(--bg-lift);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);} .ds-meta small{color:var(--fg-muted);font-size:.82rem;} .ds-tr{display:grid;gap:.35rem;justify-items:center;} .ds-pp{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:0;background:var(--accent);color:#fff;cursor:pointer;transition:background-color .15s;} .ds-pp:hover{background:var(--accent-hover);} .ds-pp:active{background:var(--accent-pressed);} .ds-pp:focus-visible{outline:2px solid var(--focus);outline-offset:2px;} .ds-pos{display:flex;align-items:center;gap:.6rem;width:100%;font-size:.75rem;color:var(--fg-muted);} .ds-track{flex:1;height:4px;background:var(--bg-lift);display:flex;} .ds-track span{background:var(--accent);} .ds-chip{justify-self:end;padding:.2rem .5rem;font-size:.75rem;font-weight:600;letter-spacing:.01em;color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--accent-soft);white-space:nowrap;}"
+    },
+    {
+      "name": "House Sleeve Cover",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Placeholder sleeve when a release has no art: the title set bold on lifted ink.",
+      "html": "<div class=\"ds-cover\"><span class=\"ds-t\">The Archive Years</span></div>",
+      "css": ":host{--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-cover{position:relative;width:168px;aspect-ratio:1;background:var(--bg-lift);container-type:inline-size;display:flex;align-items:flex-end;padding:9cqw;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);} .ds-t{color:var(--fg-muted);font-weight:700;line-height:1.05;letter-spacing:-.02em;font-size:clamp(.7rem,12cqw,2.4rem);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The House Sleeve",
+    "overview": "Auxiox dresses like a record label's house style. Every surface is printed on black stock in ink plies that sit a shade apart, titles are set hard and bold in IBM Plex Sans, and every release carries a spec line the way a sleeve carries its catalogue data. One spot ink, the Auxiox brand violet, is held back for a single job: it marks what is playing and the control that starts playback. Everything else is ink, paper-white type and hairline rules.\n\nThe house prints its artists the same way: a person's photograph goes through the house duotone and a fine halftone screen, while album covers stay in full colour, because a cover is the record's own art and a portrait is the label's. When there is no art, the label prints its own sleeve: the title set in bold type on a lifted ply. The system refuses the streaming default of rounded cards on near-black washed with cover-colour gradients; Spotify is the craft bar for density and the player, not the look.\n\nThe violet, the ink, IBM Plex Sans, square corners and the mark (a violet square, \"the light that is on\") come from the Auxiox brand (the website repo's DESIGN.md, one directory up). The app's inks are warmed faintly toward violet rather than the brand's neutral Off Ink.",
+    "keyCharacteristics": [
+      "Ink plies are the only rank: rail below the ground, sheets and lifted sheets above.",
+      "One spot ink, used only for what is playing and the control that starts playback.",
+      "Square corners everywhere, including slider thumbs and focus rings.",
+      "Bold, tight titles; every number tabular.",
+      "A spec line under every title: format, year, counts, separated by middle dots.",
+      "Person photos in the house duotone through a halftone screen; covers in full colour.",
+      "Dark by default; a light \"paper\" print of the same sleeve is opt-in."
+    ],
+    "rules": [
+      {
+        "name": "The One Job Rule",
+        "body": "Violet marks what is playing and the control that starts playback. Nothing else. If a violet element does neither, it is wrong. The brand mark is the one standing exception, as the brand's own light.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ply Rule",
+        "body": "Rank is shown only by ply: rail, ground, sheet, lifted. No coloured panels, no gradients, no tinted cards.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper Stock Rule",
+        "body": "Every primary action that does not start playback (save, sign in, create, apply) is printed in paper stock (`.btn.primary`): paper white on dark, print black on paper.",
+        "section": "colors"
+      },
+      {
+        "name": "The Spec Line Rule",
+        "body": "Every page head and release carries a spec line under its title: facts joined by middle dots, muted, tabular. Audio quality is written as the format line: `FLAC · 24 bit · 96 kHz`, `MP3 · 320 kbps`, `DSD64` (produced only by `formatLine` in `web/src/lib/format.ts`).",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every number is tabular. Never turn it off for a column of times, counts or rates.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Module Rule",
+        "body": "One cover module (168px, 140px on mobile) drives every grid: grids are `repeat(auto-fill, minmax(var(--module), 1fr))` with 1.75rem by 1.25rem gaps, and the player's art is a third of a module. Grids reflow by whole columns of it.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "**Do** print the control that starts playback in spot violet (#a020f0) and every other primary action in paper stock.",
+      "**Do** mark the playing track with violet-on-ink (#c084fc) text and the level bars, and nothing else in the list.",
+      "**Do** rank surfaces only by ply: rail #0d0c0e, ground #121113, sheet #1c1a1e, lifted #26232a.",
+      "**Do** keep every corner square (radius 0).",
+      "**Do** put a spec line under every title, facts joined by middle dots, and write audio quality with `formatLine`.",
+      "**Do** size grids from the cover module (168px, 140px on mobile).",
+      "**Do** run person photos through `var(--duotone)` with the halftone screen, and leave album covers in full colour.",
+      "**Do** keep dark as the default and the paper print opt-in."
+    ],
+    "donts": [
+      "**Don't** use violet for links, focus, selection states of tabs or nav, badges, checkboxes or decoration.",
+      "**Don't** round anything, or use pill shapes.",
+      "**Don't** wash pages or cards with cover-colour gradients or tint surfaces with violet.",
+      "**Don't** add shadows to resting surfaces; `--shadow` is only for things that float over content.",
+      "**Don't** print album covers in duotone, or tint the duotone with the spot violet.",
+      "**Don't** set proportional figures in any number column.",
+      "**Don't** add BPM or key columns until the product computes them."
+    ]
+  }
+}

@@ -21,6 +21,11 @@
 		search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4.35-4.35',
 		play: 'M7 4.5v15l12-7.5z',
 		pause: 'M8 5v14M16 5v14',
+		/** Solid glyphs for the transport buttons. */
+		playSolid: 'M7 4v16l13-8z',
+		pauseSolid: 'M6 4h4v16H6zM14 4h4v16h-4z',
+		volume: 'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
+		mute: 'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6',
 		next: 'M5 5l10 7-10 7zM19 5v14',
 		prev: 'M19 5 9 12l10 7zM5 5v14',
 		shuffle: 'M3 7h4l10 10h4m-3-3 3 3-3 3M3 17h4l2.5-2.5m5-5L17 7h4m-3-3 3 3-3 3',
@@ -45,17 +50,18 @@
 		size = 20,
 		stroke = 1.8
 	}: { name: IconName; size?: number; stroke?: number } = $props();
+	const solid = $derived(name.endsWith('Solid'));
 </script>
 
 <svg
 	width={size}
 	height={size}
 	viewBox="0 0 24 24"
-	fill="none"
-	stroke="currentColor"
+	fill={solid ? 'currentColor' : 'none'}
+	stroke={solid ? 'none' : 'currentColor'}
 	stroke-width={stroke}
-	stroke-linecap="round"
-	stroke-linejoin="round"
+	stroke-linecap="square"
+	stroke-linejoin="miter"
 	aria-hidden="true"
 >
 	<path d={PATHS[name]} />

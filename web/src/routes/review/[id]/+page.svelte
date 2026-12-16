@@ -253,7 +253,6 @@
 		<header class="head">
 			<div class="pic"><Cover id={it.cover_image_id} {title} size={128} /></div>
 			<div class="info">
-				<div class="kind small">{it.status.replace(/_/g, ' ')}</div>
 				<h1>{title}</h1>
 				<p class="muted">
 					{it.artist ?? 'Unknown artist'}{it.year ? ` · ${it.year}` : ''} · {it.file_count} files
@@ -261,6 +260,7 @@
 				</p>
 				<p class="small faint folder">{it.folder}</p>
 				<div class="badges">
+					<span class="badge status">{it.status.replace(/_/g, ' ')}</span>
 					{#if detail.by_user}<span class="badge accent">Decided by a user</span>{/if}
 					{#if detail.source}<span class="badge">
 							matched by {detail.source.replace(/_/g, ' ')}
@@ -545,13 +545,6 @@
 	.info p {
 		margin: 0.3rem 0 0;
 	}
-	.kind {
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		font-weight: 700;
-		color: var(--accent);
-		margin-bottom: 0.3rem;
-	}
 	h1 {
 		font-size: clamp(1.4rem, 3vw, 2rem);
 	}
@@ -632,8 +625,7 @@
 		justify-items: start;
 	}
 	.cand.sel {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 3px var(--accent-soft);
+		border-color: var(--fg);
 	}
 	.ctop {
 		display: flex;
@@ -697,7 +689,7 @@
 		display: inline-block;
 		width: 48px;
 		height: 6px;
-		border-radius: 6px;
+		border-radius: 0;
 		background: var(--bg-sunken);
 		overflow: hidden;
 		vertical-align: middle;
@@ -706,7 +698,7 @@
 	.pbar span {
 		display: block;
 		height: 100%;
-		background: var(--accent);
+		background: var(--fg-muted);
 	}
 	.search {
 		margin-top: 1rem;
@@ -764,8 +756,7 @@
 		background: var(--bg-elev);
 	}
 	.arow.drop {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 3px var(--accent-soft);
+		border-color: var(--fg);
 	}
 	.remote {
 		display: grid;
@@ -789,9 +780,9 @@
 		padding-left: 0.6rem;
 	}
 	mark {
-		background: color-mix(in srgb, var(--accent) 25%, transparent);
+		background: color-mix(in srgb, var(--fg) 18%, transparent);
 		color: inherit;
-		border-radius: 3px;
+		border-radius: 0;
 		padding: 0 0.1rem;
 	}
 	.pick {
@@ -806,7 +797,7 @@
 		color: var(--ok);
 	}
 	.diff.weak {
-		color: var(--accent);
+		color: var(--warn);
 	}
 	.diff.bad {
 		color: var(--danger);

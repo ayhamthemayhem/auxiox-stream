@@ -109,7 +109,7 @@
 		border-radius: var(--radius-sm);
 	}
 	.trigger:focus-visible {
-		outline: 3px solid var(--accent);
+		outline: 2px solid var(--focus);
 		outline-offset: 3px;
 	}
 	.count {
@@ -120,7 +120,7 @@
 		align-items: center;
 		gap: 0.3rem;
 		padding: 0.15rem 0.5rem;
-		border-radius: 999px;
+		border-radius: 0;
 		background: rgba(0, 0, 0, 0.6);
 		color: #fff;
 		font-weight: 700;
@@ -185,9 +185,9 @@
 		width: 64px;
 		height: 64px;
 		object-fit: cover;
-		border-radius: 4px;
+		border-radius: 0;
 	}
 	.thumb.on {
-		border-color: var(--accent);
+		border-color: var(--fg);
 	}
 </style>

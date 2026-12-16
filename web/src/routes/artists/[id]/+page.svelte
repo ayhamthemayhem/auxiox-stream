@@ -298,16 +298,18 @@
 		<header class="head">
 			<figure class="pic">
 				{#if photo}
-					<img
-						class="photo"
-						src={imageUrl(photo, 512)}
-						alt="Photo of {artist.name}"
-						width="180"
-						height="180"
-						onerror={() => (brokenPhoto = photo)}
-					/>
+					<span class="screen">
+						<img
+							class="photo"
+							src={imageUrl(photo, 512)}
+							alt="Photo of {artist.name}"
+							width="180"
+							height="180"
+							onerror={() => (brokenPhoto = photo)}
+						/>
+					</span>
 				{:else}
-					<Cover title={artist.name} size={256} round />
+					<Cover title={artist.name} size={256} person />
 				{/if}
 				{#if photo && about.image && (about.image.attribution || about.image.license)}
 					<figcaption class="attr small faint">
@@ -325,10 +327,9 @@
 				{/if}
 			</figure>
 			<div class="info">
-				<div class="kind small">{artist.type ?? 'Artist'}</div>
 				<h1>{artist.name}</h1>
 				{#if artist.disambiguation}<p class="dis muted">{artist.disambiguation}</p>{/if}
-				{#if facts.length}<p class="facts muted">{facts.join(' · ')}</p>{/if}
+				<p class="facts spec">{[artist.type ?? 'Artist', ...facts].join(' · ')}</p>
 				{#if aliases.length}
 					<p class="small muted">
 						Also known as {aliases.map((a) => a.name).join(', ')}
@@ -471,11 +472,11 @@
 							</select>
 						</label>
 						<button
-							class="btn primary"
+							class="btn play"
 							disabled={!!playing || !filtered.length}
 							onclick={() => playCredits(roleFilter, 'all')}
 						>
-							<Icon name="play" size={16} />
+							<Icon name="playSolid" size={16} />
 							{playing === 'all' ? 'Loading…' : 'Play all'}
 						</button>
 					</div>
@@ -491,7 +492,7 @@
 									onclick={() => playCredits(g.key, g.key)}
 									aria-label="Play all {g.name} credits"
 								>
-									<Icon name="play" size={14} /> Play
+									<Icon name="playSolid" size={13} /> Play
 								</button>
 							</div>
 							<ul class="credit-list">
@@ -563,7 +564,7 @@
 													onclick={() => player.play(detail.tracks, i)}
 													aria-label="Play {t.title}"
 												>
-													<Icon name="play" size={14} />
+													<Icon name="playSolid" size={13} />
 												</button>
 												<a class="link" href="/releases/{t.release_id}#track-{t.track_id}">
 													{t.title}
@@ -633,13 +634,26 @@
 	}
 	.head {
 		display: flex;
-		align-items: center;
-		gap: 1.75rem;
+		align-items: flex-end;
+		gap: 2rem;
 	}
 	.pic {
-		width: 180px;
+		width: 220px;
 		flex-shrink: 0;
 		margin: 0;
+	}
+	/* The house duotone, printed through a fine halftone screen. */
+	.screen {
+		position: relative;
+		display: block;
+	}
+	.screen::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(circle, rgba(13, 12, 14, 0.45) 0.8px, transparent 1.15px) 0 0 / 4px
+			4px;
+		pointer-events: none;
 	}
 	.photo {
 		display: block;
@@ -647,24 +661,20 @@
 		height: auto;
 		aspect-ratio: 1;
 		object-fit: cover;
-		border-radius: 50%;
-		box-shadow: var(--shadow);
+		border-radius: 0;
 		background: var(--bg-sunken);
+		filter: var(--duotone);
 	}
 	.attr {
 		margin-top: 0.4rem;
-		text-align: center;
+		font-size: 0.72rem;
+		line-height: 1.35;
 		overflow-wrap: anywhere;
 	}
-	.kind {
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		font-weight: 700;
-		color: var(--accent);
-		margin-bottom: 0.3rem;
-	}
 	h1 {
-		font-size: clamp(1.6rem, 3.5vw, 2.8rem);
+		font-size: clamp(2.25rem, 5vw, 4.75rem);
+		line-height: 1.02;
+		letter-spacing: -0.035em;
 	}
 	.info p {
 		margin: 0.4rem 0 0;
@@ -714,11 +724,11 @@
 		cursor: pointer;
 	}
 	.tab[aria-selected='true'] {
-		color: var(--accent);
-		border-bottom-color: var(--accent);
+		color: var(--fg);
+		border-bottom-color: var(--fg);
 	}
 	.tab:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--focus);
 		outline-offset: -2px;
 	}
 	.panel {
@@ -736,7 +746,7 @@
 		cursor: pointer;
 	}
 	.toggle input {
-		accent-color: var(--accent);
+		accent-color: var(--fg);
 		width: 1rem;
 		height: 1rem;
 	}
@@ -825,7 +835,9 @@
 		text-overflow: ellipsis;
 	}
 	.rel:hover .t {
-		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		text-decoration-thickness: 1px;
 	}
 	.what {
 		text-align: right;
@@ -874,9 +886,15 @@
 	}
 	@media (max-width: 760px) {
 		.pic {
-			width: 110px;
+			width: 168px;
+		}
+		/* The photo credit may run past the photo rather than break the licence. */
+		.attr {
+			width: max-content;
+			max-width: calc(100vw - 2rem);
 		}
 		.head {
+			flex-direction: column;
 			gap: 1rem;
 			align-items: start;
 		}

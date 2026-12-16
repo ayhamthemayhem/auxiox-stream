@@ -49,10 +49,9 @@
 		<p class="muted">{error}</p>
 	{:else if label}
 		<header>
-			<div class="kind small">Label</div>
 			<h1>{label.name}</h1>
 			{#if label.disambiguation}<p class="muted">{label.disambiguation}</p>{/if}
-			{#if facts.length}<p class="muted">{facts.join(' · ')}</p>{/if}
+			<p class="spec">{['Label', ...facts].join(' · ')}</p>
 		</header>
 		{#if label.descriptions.length}
 			<section class="section"><About descriptions={label.descriptions} /></section>
@@ -75,13 +74,6 @@
 </div>
 
 <style>
-	.kind {
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		font-weight: 700;
-		color: var(--accent);
-		margin-bottom: 0.3rem;
-	}
 	header p {
 		margin: 0.4rem 0 0;
 	}

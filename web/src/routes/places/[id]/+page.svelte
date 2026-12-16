@@ -45,10 +45,9 @@
 		<p class="muted">{error}</p>
 	{:else if place}
 		<header>
-			<div class="kind small">{place.type ?? 'Studio'}</div>
 			<h1>{place.name}</h1>
 			{#if place.disambiguation}<p class="muted">{place.disambiguation}</p>{/if}
-			{#if facts.length}<p class="muted">{facts.join(' · ')}</p>{/if}
+			<p class="spec">{[place.type ?? 'Studio', ...facts].join(' · ')}</p>
 			{#if place.address}<p class="small muted">{place.address}</p>{/if}
 			{#if place.coordinates}<p class="small faint">{place.coordinates}</p>{/if}
 		</header>
@@ -75,13 +74,6 @@
 </div>
 
 <style>
-	.kind {
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		font-weight: 700;
-		color: var(--accent);
-		margin-bottom: 0.3rem;
-	}
 	header p {
 		margin: 0.4rem 0 0;
 	}

@@ -146,3 +146,35 @@ export function percent(x: number): string {
 	// A no-break space keeps the number and the sign on one line.
 	return `${Math.round(x * 100)}\u00a0%`;
 }
+
+const CODECS: Record<string, string> = {
+	flac: 'FLAC',
+	alac: 'ALAC',
+	ape: 'APE',
+	wavpack: 'WavPack',
+	mp3: 'MP3',
+	aac: 'AAC',
+	opus: 'Opus',
+	vorbis: 'Vorbis',
+	musepack: 'Musepack',
+	speex: 'Speex'
+};
+
+/** "44.1", "96", "192": a sample rate in kHz. */
+function khz(hz: number): string {
+	return String(Math.round(hz / 100) / 10);
+}
+
+/** What a file really is, for the player's quality line: "FLAC · 24 bit · 96 kHz",
+ *  "MP3 · 320 kbps", "DSD128". PCM shows its container (WAV, AIFF). */
+export function formatLine(file: Schemas['FileInfo'] | null | undefined): string {
+	if (!file) return '';
+	if (file.dsd_rate) return `DSD${Math.round(file.dsd_rate / 44100)}`;
+	const codec = file.codec ?? '';
+	const name = CODECS[codec] ?? file.container.toUpperCase();
+	if (!file.lossless) return file.bitrate ? `${name} · ${file.bitrate} kbps` : name;
+	const parts = [name];
+	if (file.bit_depth) parts.push(`${file.bit_depth} bit`);
+	if (file.sample_rate) parts.push(`${khz(file.sample_rate)} kHz`);
+	return parts.join(' · ');
+}

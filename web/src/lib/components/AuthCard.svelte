@@ -7,7 +7,7 @@
 
 <main class="wrap">
 	<div class="card auth">
-		<img src="/icon.svg" alt="" width="48" height="48" />
+		<span class="brand"><span class="mark" aria-hidden="true"></span>Auxiox</span>
 		<h1>{title}</h1>
 		{#if subtitle}<p class="muted">{subtitle}</p>{/if}
 		{@render children()}
@@ -20,15 +20,28 @@
 		display: grid;
 		place-items: center;
 		padding: 1.5rem;
-		background:
-			radial-gradient(1200px 600px at 10% -10%, var(--accent-soft), transparent 60%), var(--bg);
+		background: var(--rail);
 	}
 	.auth {
 		width: min(400px, 100%);
 		padding: 2rem;
 		display: grid;
 		gap: 0.9rem;
-		box-shadow: var(--shadow);
+	}
+	/* The Auxiox mark and wordmark, as in the sidebar. */
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		font-weight: 700;
+		font-size: 1.2rem;
+		letter-spacing: -0.02em;
+		margin-bottom: 0.75rem;
+	}
+	.mark {
+		width: 14px;
+		height: 14px;
+		background: var(--accent);
 	}
 	h1 {
 		font-size: 1.5rem;

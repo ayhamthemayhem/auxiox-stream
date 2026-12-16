@@ -104,34 +104,15 @@
 	{#if stats && stats.files > 0}
 		<section class="section">
 			<h2>Library</h2>
-			<div class="stats">
-				<div class="card stat">
-					<span class="n">{longDuration(stats.total_duration_ms)}</span><span class="muted small">
-						of music
-					</span>
-				</div>
-				<div class="card stat">
-					<span class="n">{bytes(stats.total_size_bytes)}</span><span class="muted small">
-						on disk
-					</span>
-				</div>
-				<div class="card stat">
-					<span class="n">{stats.files.toLocaleString()}</span><span class="muted small">
-						files
-					</span>
-				</div>
-				<div class="card stat">
-					<span class="n">{relativeTime(stats.last_scan_at)}</span><span class="muted small">
-						last full scan
-					</span>
-				</div>
+			<p class="stats">
+				<span><b>{longDuration(stats.total_duration_ms)}</b> of music</span>
+				<span><b>{bytes(stats.total_size_bytes)}</b> on disk</span>
+				<span><b>{stats.files.toLocaleString()}</b> files</span>
+				<span>last full scan <b>{relativeTime(stats.last_scan_at)}</b></span>
 				{#if stats.pending_analysis > 0}
-					<div class="card stat">
-						<span class="n">{stats.pending_analysis.toLocaleString()}</span>
-						<span class="muted small">files waiting for analysis</span>
-					</div>
+					<span><b>{stats.pending_analysis.toLocaleString()}</b> files waiting for analysis</span>
 				{/if}
-			</div>
+			</p>
 		</section>
 	{/if}
 </div>
@@ -156,7 +137,7 @@
 		font-size: 0.88em;
 		background: var(--bg-sunken);
 		padding: 0.1rem 0.35rem;
-		border-radius: 4px;
+		border-radius: 0;
 	}
 	.row {
 		display: flex;
@@ -164,17 +145,18 @@
 		justify-content: space-between;
 		margin-bottom: 0.9rem;
 	}
+	/* The library's facts, set like the catalogue line on a sleeve. */
 	.stats {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-		gap: 0.9rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 2.25rem;
+		margin: 0;
+		padding-top: 0.9rem;
+		border-top: 1px solid var(--rule);
+		color: var(--fg-muted);
 	}
-	.stat {
-		display: grid;
-		gap: 0.15rem;
-	}
-	.n {
-		font-size: 1.35rem;
-		font-weight: 750;
+	.stats b {
+		color: var(--fg);
+		font-weight: 600;
 	}
 </style>

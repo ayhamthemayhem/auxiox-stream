@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type { Schemas } from './api/client';
 import {
 	bytes,
 	creditText,
 	duration,
+	formatLine,
 	lifeSpan,
 	longDuration,
 	partialDate,
@@ -81,5 +83,42 @@ describe('format', () => {
 	it('keeps percentages on one line', () => {
 		expect(percent(0.856)).toBe('86\u00a0%');
 		expect(percent(1)).toBe('100\u00a0%');
+	});
+});
+
+describe('formatLine', () => {
+	const file = (f: Partial<Schemas['FileInfo']>): Schemas['FileInfo'] => ({
+		id: 'f',
+		container: 'flac',
+		codec: 'flac',
+		lossless: true,
+		duration_ms: 1000,
+		size: 1,
+		quality: '',
+		...f
+	});
+
+	it('names the codec, bit depth and sample rate of lossless files', () => {
+		expect(formatLine(file({ bit_depth: 24, sample_rate: 96000 }))).toBe('FLAC · 24 bit · 96 kHz');
+		expect(formatLine(file({ bit_depth: 16, sample_rate: 44100 }))).toBe(
+			'FLAC · 16 bit · 44.1 kHz'
+		);
+	});
+
+	it('shows PCM as its container and lossy files with their bitrate', () => {
+		expect(
+			formatLine(file({ container: 'wav', codec: 'pcm', bit_depth: 24, sample_rate: 192000 }))
+		).toBe('WAV · 24 bit · 192 kHz');
+		expect(
+			formatLine(file({ codec: 'mp3', container: 'mp3', lossless: false, bitrate: 320 }))
+		).toBe('MP3 · 320 kbps');
+	});
+
+	it('names DSD by its rate', () => {
+		expect(formatLine(file({ codec: 'dsd', container: 'dsf', dsd_rate: 5644800 }))).toBe('DSD128');
+	});
+
+	it('is empty without a file', () => {
+		expect(formatLine(null)).toBe('');
 	});
 });

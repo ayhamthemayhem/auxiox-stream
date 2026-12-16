@@ -25,9 +25,8 @@ test('album page shows every section of §6.7', async ({ page }) => {
 	// Header: gallery, artist credit, type, years, counts, quality, play and shuffle.
 	const head = page.locator('header.head');
 	await expect(head.getByRole('link', { name: 'The Lanterns' })).toBeVisible();
-	await expect(head.getByText('Album', { exact: true })).toBeVisible();
-	await expect(head).toContainText('2011');
-	await expect(head).toContainText('8 tracks');
+	// Type, years, counts and length share one spec line under the title.
+	await expect(head).toContainText(/Album · 2011 · 8 tracks · \d+ min/);
 	await expect(head).toContainText('Lossless 16/44.1');
 	await expect(head.getByRole('button', { name: 'Play', exact: true })).toBeEnabled();
 	await expect(head.getByRole('button', { name: 'Shuffle' })).toBeEnabled();

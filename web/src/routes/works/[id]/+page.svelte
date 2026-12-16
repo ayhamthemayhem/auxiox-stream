@@ -54,10 +54,9 @@
 		<p class="muted">{error}</p>
 	{:else if work}
 		<header>
-			<div class="kind small">Work</div>
 			<h1>{work.title}</h1>
 			{#if work.disambiguation}<p class="muted">{work.disambiguation}</p>{/if}
-			{#if facts.length}<p class="muted">{facts.join(' · ')}</p>{/if}
+			<p class="spec">{['Work', ...facts].join(' · ')}</p>
 			{#if work.iswcs.length}<p class="small muted">ISWC {work.iswcs.join(', ')}</p>{/if}
 		</header>
 
@@ -84,8 +83,8 @@
 						{count(work.tracks.length, 'track')}
 					</span>
 				</h2>
-				<button class="btn primary" disabled={!playable} onclick={() => player.play(work!.tracks)}>
-					<Icon name="play" size={16} /> Play all
+				<button class="btn play" disabled={!playable} onclick={() => player.play(work!.tracks)}>
+					<Icon name="playSolid" size={16} /> Play all
 				</button>
 			</div>
 			<ol class="recs">
@@ -97,7 +96,7 @@
 							onclick={() => player.play(work!.tracks, i)}
 							aria-label="Play {t.title}"
 						>
-							<Icon name="play" size={14} />
+							<Icon name="playSolid" size={13} />
 						</button>
 						<span class="t">
 							<a class="link" href="/releases/{t.release_id}#track-{t.track_id}">{t.title}</a>
@@ -116,13 +115,6 @@
 </div>
 
 <style>
-	.kind {
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		font-weight: 700;
-		color: var(--accent);
-		margin-bottom: 0.3rem;
-	}
 	header p {
 		margin: 0.4rem 0 0;
 	}

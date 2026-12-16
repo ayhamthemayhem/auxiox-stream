@@ -75,7 +75,12 @@
 </svelte:head>
 
 <div class="page">
-	<div class="page-head"><h1>Search</h1></div>
+	<div class="page-head">
+		<div>
+			<h1>Search</h1>
+			<p class="spec">Artists, albums, tracks, people, works, labels and studios</p>
+		</div>
+	</div>
 	<form role="search" onsubmit={(e) => e.preventDefault()}>
 		<label class="sr-only" for="search-page-input">Search the library</label>
 		<input
@@ -83,7 +88,7 @@
 			bind:this={input}
 			class="input big"
 			type="search"
-			placeholder="Artists, albums, tracks, people, works, labels, studios"
+			placeholder="A name, a title or a credit"
 			autocomplete="off"
 			spellcheck="false"
 			bind:value={q}
@@ -116,7 +121,7 @@
 									id={hit.image_id}
 									title={hit.name}
 									size={64}
-									round={g.type === 'artist' || g.type === 'person'}
+									person={g.type === 'artist' || g.type === 'person'}
 								/>
 							</span>
 							<span class="txt">
@@ -135,7 +140,7 @@
 	.big {
 		font-size: 1.05rem;
 		padding: 0.75rem 1rem;
-		border-radius: 999px;
+		border-radius: 0;
 		max-width: 640px;
 	}
 	.hint {
@@ -150,7 +155,7 @@
 		font-size: 0.85em;
 		background: var(--bg-sunken);
 		padding: 0.05rem 0.35rem;
-		border-radius: 4px;
+		border-radius: 0;
 	}
 	.hits {
 		list-style: none;
@@ -173,7 +178,7 @@
 		background: var(--bg-hover);
 	}
 	.hit:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--focus);
 	}
 	.pic {
 		width: 44px;

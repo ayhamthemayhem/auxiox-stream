@@ -89,10 +89,37 @@
 	<!-- Signed out on a protected page: the guard is redirecting. -->
 	<main class="center"><span class="muted">Loading…</span></main>
 {:else}
-	<div class="shell">
+	<!-- The house duotone for people's photos: luminance mapped onto ink, a dark violet ink, a
+	     muted violet grey and a pale highlight (paper on the light theme). Never the spot
+	     violet itself, which marks only what is playing. -->
+	<svg class="filters" aria-hidden="true" focusable="false">
+		<filter id="duotone" color-interpolation-filters="sRGB">
+			<feColorMatrix
+				type="matrix"
+				values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"
+			/>
+			<feComponentTransfer>
+				<feFuncR type="table" tableValues="0.051 0.18 0.561 0.937" />
+				<feFuncG type="table" tableValues="0.047 0.075 0.416 0.902" />
+				<feFuncB type="table" tableValues="0.055 0.259 0.659 0.969" />
+			</feComponentTransfer>
+		</filter>
+		<filter id="duotone-paper" color-interpolation-filters="sRGB">
+			<feColorMatrix
+				type="matrix"
+				values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"
+			/>
+			<feComponentTransfer>
+				<feFuncR type="table" tableValues="0.102 0.231 0.659 0.965" />
+				<feFuncG type="table" tableValues="0.102 0.094 0.549 0.957" />
+				<feFuncB type="table" tableValues="0.102 0.337 0.753 0.969" />
+			</feComponentTransfer>
+		</filter>
+	</svg>
+	<div class="shell" class:with-player={!!player.current}>
 		<aside class="sidebar">
-			<a class="brand" href="/">
-				<img src="/icon.svg" alt="" width="28" height="28" />
+			<a class="brand" href="/" aria-label="Auxiox home">
+				<span class="mark" aria-hidden="true"></span>
 				<span>Auxiox</span>
 			</a>
 			<div class="find"><SearchBox /></div>
@@ -113,13 +140,18 @@
 				<span class="small muted" title={session.me.username}>{session.me.display_name}</span>
 				<span
 					class="dot"
-					class:on={live.connected}
-					title={live.connected ? 'Connected' : 'Reconnecting…'}
-				></span>
+					class:off={!live.connected}
+					role="status"
+					title={live.connected ? 'Connected to the server' : 'Reconnecting to the server…'}
+				>
+					<span class="sr-only">
+						{live.connected ? 'Connected to the server' : 'Reconnecting to the server…'}
+					</span>
+				</span>
 			</div>
 		</aside>
 
-		<main class="content" class:with-player={!!player.current}>
+		<main class="content">
 			{@render children()}
 		</main>
 		<NowPlaying />
@@ -148,6 +180,12 @@
 		place-items: center;
 		padding: 1rem;
 	}
+	.filters {
+		position: absolute;
+		width: 0;
+		height: 0;
+		overflow: hidden;
+	}
 	.shell {
 		min-height: 100vh;
 	}
@@ -158,19 +196,28 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
-		padding: 1.1rem 0.75rem;
-		border-right: 1px solid var(--border);
-		background: var(--bg);
+		padding: 1.25rem 0.75rem 0.75rem;
+		background: var(--rail);
+		border-right: 1px solid var(--rule);
 		z-index: 10;
+	}
+	.with-player .sidebar {
+		bottom: var(--player);
 	}
 	.brand {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
-		font-weight: 800;
-		font-size: 1.15rem;
-		padding: 0.25rem 0.6rem 1rem;
-		letter-spacing: -0.01em;
+		gap: 0.65rem;
+		font-weight: 700;
+		font-size: 1.2rem;
+		letter-spacing: -0.02em;
+		padding: 0.1rem 0.6rem 1rem;
+	}
+	/* The Auxiox mark: the light that is on. */
+	.mark {
+		width: 14px;
+		height: 14px;
+		background: var(--accent);
 	}
 	.sidebar nav {
 		display: grid;
@@ -180,18 +227,22 @@
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		padding: 0.55rem 0.7rem;
-		border-radius: var(--radius-sm);
-		font-weight: 600;
+		min-height: 38px;
+		padding: 0 0.7rem;
+		font-weight: 500;
 		color: var(--fg-muted);
+		transition:
+			background-color 0.15s,
+			color 0.15s;
 	}
 	.sidebar nav a:hover {
 		background: var(--bg-hover);
 		color: var(--fg);
 	}
 	.sidebar nav a.active {
-		background: var(--accent-soft);
-		color: var(--accent);
+		background: var(--bg-lift);
+		color: var(--fg);
+		font-weight: 700;
 	}
 	.jobs {
 		margin-top: auto;
@@ -201,26 +252,32 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0.6rem;
-		border-top: 1px solid var(--border);
+		gap: 0.5rem;
+		padding: 0.75rem 0.6rem 0.25rem;
+		border-top: 1px solid var(--rule);
+	}
+	.who span:first-child {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.dot {
+		flex: none;
 		width: 8px;
 		height: 8px;
-		border-radius: 50%;
 		background: var(--fg-faint);
 	}
-	.dot.on {
-		background: var(--ok);
+	.dot.off {
+		background: var(--warn);
 	}
 	.find {
-		padding: 0 0.1rem 0.6rem;
+		padding: 0 0.1rem 0.75rem;
 	}
 	.content {
 		margin-left: var(--sidebar);
 		min-height: 100vh;
 	}
-	.content.with-player {
+	.with-player .content {
 		padding-bottom: var(--player);
 	}
 	.tabbar {
@@ -235,7 +292,7 @@
 			margin-left: 0;
 			padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom));
 		}
-		.content.with-player {
+		.with-player .content {
 			padding-bottom: calc(var(--tabbar) + var(--player) + env(safe-area-inset-bottom));
 		}
 		.tabbar {
@@ -245,10 +302,8 @@
 			justify-content: space-around;
 			height: calc(var(--tabbar) + env(safe-area-inset-bottom));
 			padding-bottom: env(safe-area-inset-bottom);
-			background: color-mix(in srgb, var(--bg) 88%, transparent);
-			backdrop-filter: blur(16px);
-			-webkit-backdrop-filter: blur(16px);
-			border-top: 1px solid var(--border);
+			background: var(--rail);
+			border-top: 1px solid var(--rule);
 			z-index: 20;
 		}
 		.tabbar a {
@@ -256,13 +311,14 @@
 			display: grid;
 			place-items: center;
 			align-content: center;
-			gap: 2px;
+			gap: 3px;
 			font-size: 0.68rem;
-			font-weight: 600;
-			color: var(--fg-muted);
+			font-weight: 500;
+			color: var(--fg-faint);
 		}
 		.tabbar a.active {
-			color: var(--accent);
+			color: var(--fg);
+			font-weight: 700;
 		}
 	}
 </style>

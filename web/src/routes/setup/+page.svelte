@@ -38,7 +38,7 @@
 			/>
 		</label>
 		<label class="field">
-			Display name <span class="faint">(optional)</span>
+			<span>Display name <span class="faint">(optional)</span></span>
 			<input class="input" bind:value={displayName} autocomplete="name" />
 		</label>
 		<label class="field">

@@ -52,7 +52,7 @@
 		gap: 0.5rem;
 		padding: 0.45rem 0.8rem;
 		border: 1px solid var(--border);
-		border-radius: 999px;
+		border-radius: 0;
 		background: var(--bg-elev);
 		font-weight: 600;
 		font-size: 0.9rem;
@@ -61,7 +61,7 @@
 		background: var(--bg-hover);
 	}
 	.ext:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 	}
 	.host {

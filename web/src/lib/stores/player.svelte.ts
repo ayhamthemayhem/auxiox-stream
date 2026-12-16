@@ -6,6 +6,8 @@ import { playableQueue, shuffled } from '#lib/queue.js';
 
 type Track = Schemas['PlayableTrack'];
 
+const VOLUME_KEY = 'auxiox.volume';
+
 class Player {
 	queue = $state<Track[]>([]);
 	index = $state(-1);
@@ -14,6 +16,9 @@ class Player {
 	position = $state(0);
 	duration = $state(0);
 	error = $state<string | null>(null);
+	/** 0 to 1, kept between visits. */
+	volume = $state(1);
+	muted = $state(false);
 	#audio: HTMLAudioElement | null = null;
 
 	get current(): Track | null {
@@ -31,6 +36,9 @@ class Player {
 	/** Connects the layout's <audio> element; returns the cleanup. */
 	attach(el: HTMLAudioElement) {
 		this.#audio = el;
+		const saved = Number(localStorage.getItem(VOLUME_KEY));
+		if (localStorage.getItem(VOLUME_KEY) !== null && saved >= 0 && saved <= 1) this.volume = saved;
+		el.volume = this.volume;
 		const on = (type: string, f: () => void) => {
 			el.addEventListener(type, f);
 			return () => el.removeEventListener(type, f);
@@ -85,6 +93,22 @@ class Player {
 	prev() {
 		if (this.position > 3 || !this.hasPrev) this.seek(0);
 		else this.#load(this.index - 1);
+	}
+
+	setVolume(v: number) {
+		this.volume = Math.min(1, Math.max(0, v));
+		this.muted = this.volume === 0;
+		if (this.#audio) {
+			this.#audio.volume = this.volume;
+			this.#audio.muted = this.muted;
+		}
+		localStorage.setItem(VOLUME_KEY, String(this.volume));
+	}
+
+	toggleMute() {
+		this.muted = !this.muted;
+		if (this.#audio) this.#audio.muted = this.muted;
+		if (!this.muted && this.volume === 0) this.setVolume(0.5);
 	}
 
 	seek(seconds: number) {

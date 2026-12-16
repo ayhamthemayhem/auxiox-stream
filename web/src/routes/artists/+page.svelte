@@ -6,6 +6,7 @@
 	import { count } from '#lib/format.js';
 	import { Paged } from '#lib/paged.svelte.js';
 	import { live } from '#lib/stores/live.svelte.js';
+	import { stats } from '#lib/stores/stats.svelte.js';
 
 	const list = new Paged<Schemas['ArtistCard']>((cursor) =>
 		call(
@@ -16,6 +17,10 @@
 	);
 
 	$effect(() => {
+		void stats.refresh(live.libraryVersion);
+	});
+
+	$effect(() => {
 		void live.libraryVersion;
 		// untrack: reset() reads the list state it writes; the effect must not depend on it.
 		untrack(() => void list.reset());
@@ -23,13 +28,20 @@
 </script>
 
 <div class="page">
-	<div class="page-head"><h1>Artists</h1></div>
+	<div class="page-head">
+		<div>
+			<h1>Artists</h1>
+			<p class="spec">
+				{stats.value ? `${count(stats.value.artists, 'artist')} in the library` : ''}
+			</p>
+		</div>
+	</div>
 	{#if list.error}<p class="error">{list.error}</p>{/if}
 	{#if list.done && !list.items.length && !list.error}<p class="muted">No artists yet.</p>{/if}
 	<div class="artists">
 		{#each list.items as a (a.id)}
 			<a class="artist" href="/artists/{a.id}">
-				<div class="pic"><Cover id={a.image_id} title={a.name} size={128} round /></div>
+				<div class="pic"><Cover id={a.image_id} title={a.name} size={128} person /></div>
 				<div class="meta">
 					<div class="name">{a.name}</div>
 					<div class="small muted">

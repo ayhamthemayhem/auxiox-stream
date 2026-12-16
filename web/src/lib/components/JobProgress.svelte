@@ -43,14 +43,14 @@
 	}
 	.bar {
 		height: 4px;
-		border-radius: 4px;
+		border-radius: 0;
 		background: var(--bg-sunken);
 		overflow: hidden;
 	}
 	.fill {
 		height: 100%;
-		background: var(--accent);
-		border-radius: 4px;
+		background: var(--fg-muted);
+		border-radius: 0;
 		transition: width 0.4s;
 	}
 	.indeterminate .fill {
