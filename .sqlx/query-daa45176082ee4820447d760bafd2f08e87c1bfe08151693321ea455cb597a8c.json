@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO genre (id, name, name_key) VALUES (?1, ?2, ?3)\n               ON CONFLICT (name_key) DO UPDATE SET name = genre.name\n               RETURNING id AS \"id!\"",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "genre",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "daa45176082ee4820447d760bafd2f08e87c1bfe08151693321ea455cb597a8c"
+}

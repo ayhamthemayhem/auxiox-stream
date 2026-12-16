@@ -1,0 +1,158 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT rg.id AS \"id!\", rg.title AS \"title!\", ac.name AS artist_credit,\n                          (SELECT acn.artist_id FROM artist_credit_name acn WHERE acn.artist_credit_id = rg.artist_credit_id\n                           ORDER BY acn.position LIMIT 1) AS first_artist_id,\n                          rg.year, rg.primary_type, rg.secondary_types AS \"secondary_types!\", rg.edition_count AS \"edition_count!\",\n                          rg.cover_image_id, rg.quality, rg.added_at, rg.sort_title AS \"sort_key!\"\n                   FROM release_group rg LEFT JOIN artist_credit ac ON ac.id = rg.artist_credit_id\n                   WHERE rg.in_library = 1 AND (NOT ?1 OR (rg.sort_title, rg.id) > (?2, ?3))\n                   ORDER BY rg.sort_title, rg.id LIMIT ?4",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "title!",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "artist_credit",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "first_artist_id",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit_name",
+            "name": "artist_id"
+          }
+        }
+      },
+      {
+        "name": "year",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "year"
+          }
+        }
+      },
+      {
+        "name": "primary_type",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "primary_type"
+          }
+        }
+      },
+      {
+        "name": "secondary_types!",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "secondary_types"
+          }
+        }
+      },
+      {
+        "name": "edition_count!",
+        "ordinal": 7,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "edition_count"
+          }
+        }
+      },
+      {
+        "name": "cover_image_id",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "cover_image_id"
+          }
+        }
+      },
+      {
+        "name": "quality",
+        "ordinal": 9,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "quality"
+          }
+        }
+      },
+      {
+        "name": "added_at",
+        "ordinal": 10,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "added_at"
+          }
+        }
+      },
+      {
+        "name": "sort_key!",
+        "ordinal": 11,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "sort_title"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "d66ca5c86f17bff00c60020cd3fb79374e098483e7990c027724a3e9ab09f567"
+}

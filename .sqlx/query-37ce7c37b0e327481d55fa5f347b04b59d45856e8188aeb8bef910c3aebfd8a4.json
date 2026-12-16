@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE image SET source_ref = ?2, mime = ?3, updated_at = ?4 WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "37ce7c37b0e327481d55fa5f347b04b59d45856e8188aeb8bef910c3aebfd8a4"
+}

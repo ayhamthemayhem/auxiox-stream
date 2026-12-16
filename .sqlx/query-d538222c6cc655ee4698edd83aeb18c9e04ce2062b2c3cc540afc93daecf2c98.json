@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO release (id, release_group_id, title, disambiguation, status, date, country, barcode,\n                              artist_credit_id, mbid, discogs_release_id, format, source, created_at, updated_at)\n         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, 'tags', ?13, ?13)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 13
+    },
+    "nullable": []
+  },
+  "hash": "d538222c6cc655ee4698edd83aeb18c9e04ce2062b2c3cc540afc93daecf2c98"
+}

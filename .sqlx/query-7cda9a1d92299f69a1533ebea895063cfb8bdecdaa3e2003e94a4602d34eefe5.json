@@ -1,0 +1,302 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT r.id, r.release_group_id, r.title, r.disambiguation, r.status, r.date, r.country, r.barcode,\n                  r.packaging, r.artist_credit_id, r.mbid, r.discogs_release_id, r.format, r.track_count,\n                  r.local_track_count, r.duration_ms, r.quality, r.cover_image_id, r.source,\n                  rg.title AS rg_title, rg.primary_type AS rg_primary_type,\n                  rg.secondary_types AS rg_secondary_types, rg.first_release_date AS rg_first_release_date,\n                  rg.year AS rg_year\n           FROM release r JOIN release_group rg ON rg.id = r.release_group_id\n           WHERE r.id = ?1",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "release_group_id",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "release_group_id"
+          }
+        }
+      },
+      {
+        "name": "title",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "disambiguation",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "disambiguation"
+          }
+        }
+      },
+      {
+        "name": "status",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "name": "date",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "date"
+          }
+        }
+      },
+      {
+        "name": "country",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "country"
+          }
+        }
+      },
+      {
+        "name": "barcode",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "barcode"
+          }
+        }
+      },
+      {
+        "name": "packaging",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "packaging"
+          }
+        }
+      },
+      {
+        "name": "artist_credit_id",
+        "ordinal": 9,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "artist_credit_id"
+          }
+        }
+      },
+      {
+        "name": "mbid",
+        "ordinal": 10,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "mbid"
+          }
+        }
+      },
+      {
+        "name": "discogs_release_id",
+        "ordinal": 11,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "discogs_release_id"
+          }
+        }
+      },
+      {
+        "name": "format",
+        "ordinal": 12,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "format"
+          }
+        }
+      },
+      {
+        "name": "track_count",
+        "ordinal": 13,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "track_count"
+          }
+        }
+      },
+      {
+        "name": "local_track_count",
+        "ordinal": 14,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "local_track_count"
+          }
+        }
+      },
+      {
+        "name": "duration_ms",
+        "ordinal": 15,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "duration_ms"
+          }
+        }
+      },
+      {
+        "name": "quality",
+        "ordinal": 16,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "quality"
+          }
+        }
+      },
+      {
+        "name": "cover_image_id",
+        "ordinal": 17,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "cover_image_id"
+          }
+        }
+      },
+      {
+        "name": "source",
+        "ordinal": 18,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "source"
+          }
+        }
+      },
+      {
+        "name": "rg_title",
+        "ordinal": 19,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "rg_primary_type",
+        "ordinal": 20,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "primary_type"
+          }
+        }
+      },
+      {
+        "name": "rg_secondary_types",
+        "ordinal": 21,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "secondary_types"
+          }
+        }
+      },
+      {
+        "name": "rg_first_release_date",
+        "ordinal": 22,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "first_release_date"
+          }
+        }
+      },
+      {
+        "name": "rg_year",
+        "ordinal": 23,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "year"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "7cda9a1d92299f69a1533ebea895063cfb8bdecdaa3e2003e94a4602d34eefe5"
+}

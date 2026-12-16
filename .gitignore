@@ -1,0 +1,19 @@
+# Rust
+/target
+
+# Generated test data (cargo xtask fixtures / synth)
+/fixtures/library
+
+# Local configuration and data
+/auxiox.toml
+/auxiox-data
+
+# Docker release build context
+/docker/context
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

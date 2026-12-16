@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO recording (id, title, artist_credit_id, length_ms, isrcs, mbid, source, created_at, updated_at)\n         VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'tags', ?7, ?7)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 7
+    },
+    "nullable": []
+  },
+  "hash": "65d342fa3690195f300ec2e9d94c61ac0b2cc7fb3f27556a9b2e37e50a72dc06"
+}

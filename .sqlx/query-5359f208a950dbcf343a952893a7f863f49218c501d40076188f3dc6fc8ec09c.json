@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM local_album WHERE NOT EXISTS (\n            SELECT 1 FROM audio_file f WHERE f.local_album_id = local_album.id AND f.deleted_at IS NULL)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "5359f208a950dbcf343a952893a7f863f49218c501d40076188f3dc6fc8ec09c"
+}

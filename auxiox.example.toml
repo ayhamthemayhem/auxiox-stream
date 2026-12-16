@@ -1,0 +1,60 @@
+# Auxiox configuration. Every setting has a default (CFG-001); delete what you do not need.
+# Any setting can also come from the environment: AUXIOX_<SECTION>__<KEY>, for example
+#   AUXIOX_SERVER__BIND=0.0.0.0:8420
+#   AUXIOX_LIBRARY__PATHS='["/music", "/more music"]'
+#
+# Auxiox looks for this file at: --config <file>, $AUXIOX_CONFIG, ./auxiox.toml, then
+# ~/.config/auxiox/auxiox.toml (Linux), ~/Library/Application Support/auxiox/auxiox.toml
+# (macOS) or %APPDATA%\auxiox\auxiox.toml (Windows).
+# Relative paths in this file are relative to the folder this file is in.
+
+[server]
+# Localhost only by default; use `tailscale serve` or another reverse proxy to reach it
+# from other devices (see docs/remote-access.md).
+bind = "127.0.0.1:8420"
+# public_url = "https://music.your-tailnet.ts.net"
+# Database, image cache and transcodes. Default: the user data folder.
+# data_dir = "/var/lib/auxiox"
+# Sent in the User-Agent of outbound requests. Default: the repository releases come from.
+# contact_url = "https://github.com/OWNER/auxiox"
+# "auto": Secure cookies when the request came over HTTPS. "always": always.
+cookie_secure = "auto"
+
+[library]
+paths = ["/path/to/music"]
+# Rescan changed folders as soon as files change.
+watch = true
+# Full rescan as a safety net (network shares do not always report changes).
+full_rescan_interval = "24h"
+# Loudness/fingerprint workers. Default: CPU cores / 2.
+# analysis_concurrency = 4
+
+[metadata]
+# Turns off every outbound metadata call (M2).
+offline = false
+
+[transcode]
+ffmpeg_path = "ffmpeg"
+cache_size = "20GB"
+
+[auth]
+# Map Tailscale Serve identity headers to Auxiox users (TS-003). Not implemented yet (M4).
+trust_tailscale_headers = false
+
+[update]
+# Self-update from GitHub releases (docs/updates.md). On for release builds.
+# enabled = true
+# Where releases come from. Release builds carry the repository they were built from.
+# repo = "OWNER/auxiox"
+# Check when the server starts (before it begins serving).
+check_on_launch = true
+# Install found updates and restart automatically. Off: the admin page offers the update.
+auto_install = true
+check_interval = "6h"
+include_prereleases = false
+# Only for private repositories: a fine-grained token with read access to Contents.
+# github_token = "github_pat_..."
+# How to start the new version: "auto" re-executes in place (Linux/macOS keep the same
+# process ID); "exit" exits with code 75 so a service manager (NSSM, WinSW, systemd
+# Restart=on-failure) starts the new binary. Use "exit" for Windows services.
+restart = "auto"

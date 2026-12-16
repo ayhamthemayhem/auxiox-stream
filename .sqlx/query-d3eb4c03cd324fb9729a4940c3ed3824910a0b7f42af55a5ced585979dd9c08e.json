@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT f.raw_tags AS \"raw_tags!\" FROM medium m JOIN track t ON t.medium_id = m.id\n           JOIN file_track_link l ON l.track_id = t.id JOIN audio_file f ON f.id = l.audio_file_id\n           WHERE m.release_id = ?1 AND f.deleted_at IS NULL ORDER BY m.position, t.position LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "name": "raw_tags!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "raw_tags"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d3eb4c03cd324fb9729a4940c3ed3824910a0b7f42af55a5ced585979dd9c08e"
+}

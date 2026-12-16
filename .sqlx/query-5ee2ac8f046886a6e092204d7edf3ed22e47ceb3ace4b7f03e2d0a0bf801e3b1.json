@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id FROM release_group WHERE source = 'tags' AND NOT EXISTS (SELECT 1 FROM release r WHERE r.release_group_id = release_group.id)",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "5ee2ac8f046886a6e092204d7edf3ed22e47ceb3ace4b7f03e2d0a0bf801e3b1"
+}

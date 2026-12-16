@@ -1,0 +1,146 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id, title, primary_type, secondary_types, first_release_date, year, artist_credit_id, mbid,\n                cover_image_id, quality, edition_count\n         FROM release_group WHERE id = ?1",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "title",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "primary_type",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "primary_type"
+          }
+        }
+      },
+      {
+        "name": "secondary_types",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "secondary_types"
+          }
+        }
+      },
+      {
+        "name": "first_release_date",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "first_release_date"
+          }
+        }
+      },
+      {
+        "name": "year",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "year"
+          }
+        }
+      },
+      {
+        "name": "artist_credit_id",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "artist_credit_id"
+          }
+        }
+      },
+      {
+        "name": "mbid",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "mbid"
+          }
+        }
+      },
+      {
+        "name": "cover_image_id",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "cover_image_id"
+          }
+        }
+      },
+      {
+        "name": "quality",
+        "ordinal": 9,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "quality"
+          }
+        }
+      },
+      {
+        "name": "edition_count",
+        "ordinal": 10,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "edition_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "6c88b87b06e8839693827a8193478d763f0b42fb8f47b6711a15d6057f09498a"
+}

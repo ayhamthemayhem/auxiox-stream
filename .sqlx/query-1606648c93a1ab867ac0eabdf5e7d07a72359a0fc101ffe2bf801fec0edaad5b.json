@@ -1,0 +1,50 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT rl.label_id, l.name, rl.catalog_number\n         FROM release_label rl LEFT JOIN label l ON l.id = rl.label_id\n         WHERE rl.release_id = ?1 ORDER BY rl.position",
+  "describe": {
+    "columns": [
+      {
+        "name": "label_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_label",
+            "name": "label_id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "label",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "catalog_number",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_label",
+            "name": "catalog_number"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "1606648c93a1ab867ac0eabdf5e7d07a72359a0fc101ffe2bf801fec0edaad5b"
+}

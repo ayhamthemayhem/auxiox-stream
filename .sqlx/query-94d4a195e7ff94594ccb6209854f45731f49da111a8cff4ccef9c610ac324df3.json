@@ -1,0 +1,98 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT a.id, a.name, a.sort_name, a.disambiguation, a.album_count, a.track_count,\n                  (SELECT rg.cover_image_id FROM artist_credit_name acn\n                   JOIN release_group rg ON rg.artist_credit_id = acn.artist_credit_id\n                   WHERE acn.artist_id = a.id AND rg.in_library = 1 AND rg.cover_image_id IS NOT NULL\n                   ORDER BY rg.year DESC LIMIT 1) AS \"cover_image_id?: String\"\n           FROM artist a\n           WHERE a.in_library = 1 AND (NOT ?1 OR (a.sort_name, a.id) > (?2, ?3))\n           ORDER BY a.sort_name, a.id LIMIT ?4",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "sort_name",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "sort_name"
+          }
+        }
+      },
+      {
+        "name": "disambiguation",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "disambiguation"
+          }
+        }
+      },
+      {
+        "name": "album_count",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "album_count"
+          }
+        }
+      },
+      {
+        "name": "track_count",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "track_count"
+          }
+        }
+      },
+      {
+        "name": "cover_image_id?: String",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "cover_image_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "94d4a195e7ff94594ccb6209854f45731f49da111a8cff4ccef9c610ac324df3"
+}

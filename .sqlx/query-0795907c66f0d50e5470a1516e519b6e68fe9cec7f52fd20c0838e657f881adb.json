@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM image WHERE\n            (entity_type = 'release' AND NOT EXISTS (SELECT 1 FROM release r WHERE r.id = image.entity_id)) OR\n            (entity_type = 'release_group' AND NOT EXISTS (SELECT 1 FROM release_group g WHERE g.id = image.entity_id)) OR\n            (entity_type = 'artist' AND NOT EXISTS (SELECT 1 FROM artist a WHERE a.id = image.entity_id))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "0795907c66f0d50e5470a1516e519b6e68fe9cec7f52fd20c0838e657f881adb"
+}

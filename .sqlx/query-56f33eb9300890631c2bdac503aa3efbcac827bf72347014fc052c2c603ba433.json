@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM track WHERE medium_id IN (SELECT id FROM medium WHERE release_id = ?1)\n           AND NOT EXISTS (SELECT 1 FROM file_track_link l WHERE l.track_id = track.id)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "56f33eb9300890631c2bdac503aa3efbcac827bf72347014fc052c2c603ba433"
+}

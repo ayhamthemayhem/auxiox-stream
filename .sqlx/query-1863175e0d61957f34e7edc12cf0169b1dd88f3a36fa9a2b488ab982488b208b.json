@@ -1,0 +1,50 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT t.id AS \"track_id!\", m.release_id AS \"release_id!\", t.recording_id\n           FROM file_track_link l JOIN track t ON t.id = l.track_id JOIN medium m ON m.id = t.medium_id\n           WHERE l.audio_file_id = ?1",
+  "describe": {
+    "columns": [
+      {
+        "name": "track_id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "track",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "release_id!",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "medium",
+            "name": "release_id"
+          }
+        }
+      },
+      {
+        "name": "recording_id",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "track",
+            "name": "recording_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "1863175e0d61957f34e7edc12cf0169b1dd88f3a36fa9a2b488ab982488b208b"
+}

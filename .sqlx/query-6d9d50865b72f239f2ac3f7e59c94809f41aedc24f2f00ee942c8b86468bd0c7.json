@@ -1,0 +1,98 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT u.id AS \"user_id!\", u.username AS \"username!\", u.display_name AS \"display_name!\",\n                  u.role AS \"role!\", d.id AS \"device_id!\", s.csrf_token AS \"csrf_token!\",\n                  d.last_seen_at AS \"last_seen_at!\"\n           FROM session_token s\n           JOIN device d ON d.id = s.device_id\n           JOIN user u ON u.id = d.user_id\n           WHERE s.token_hash = ?1 AND s.expires_at > ?2",
+  "describe": {
+    "columns": [
+      {
+        "name": "user_id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "user",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "username!",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "user",
+            "name": "username"
+          }
+        }
+      },
+      {
+        "name": "display_name!",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "user",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "name": "role!",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "user",
+            "name": "role"
+          }
+        }
+      },
+      {
+        "name": "device_id!",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "device",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "csrf_token!",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "session_token",
+            "name": "csrf_token"
+          }
+        }
+      },
+      {
+        "name": "last_seen_at!",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "device",
+            "name": "last_seen_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "6d9d50865b72f239f2ac3f7e59c94809f41aedc24f2f00ee942c8b86468bd0c7"
+}

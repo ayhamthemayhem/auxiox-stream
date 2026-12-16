@@ -1,0 +1,194 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id, path, folder, raw_tags, duration_ms, is_lossless AS \"is_lossless: bool\",\n                  is_dsd AS \"is_dsd: bool\", dsd_rate, sample_rate, bit_depth, container, picture_hash,\n                  picture_mime, local_album_id, created_at\n           FROM audio_file\n           WHERE deleted_at IS NULL AND (folder = ?1 OR (folder >= ?2 AND folder < ?3))\n           ORDER BY path",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "path",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "path"
+          }
+        }
+      },
+      {
+        "name": "folder",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "folder"
+          }
+        }
+      },
+      {
+        "name": "raw_tags",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "raw_tags"
+          }
+        }
+      },
+      {
+        "name": "duration_ms",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "duration_ms"
+          }
+        }
+      },
+      {
+        "name": "is_lossless: bool",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "is_lossless"
+          }
+        }
+      },
+      {
+        "name": "is_dsd: bool",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "is_dsd"
+          }
+        }
+      },
+      {
+        "name": "dsd_rate",
+        "ordinal": 7,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "dsd_rate"
+          }
+        }
+      },
+      {
+        "name": "sample_rate",
+        "ordinal": 8,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "sample_rate"
+          }
+        }
+      },
+      {
+        "name": "bit_depth",
+        "ordinal": 9,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "bit_depth"
+          }
+        }
+      },
+      {
+        "name": "container",
+        "ordinal": 10,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "container"
+          }
+        }
+      },
+      {
+        "name": "picture_hash",
+        "ordinal": 11,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "picture_hash"
+          }
+        }
+      },
+      {
+        "name": "picture_mime",
+        "ordinal": 12,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "picture_mime"
+          }
+        }
+      },
+      {
+        "name": "local_album_id",
+        "ordinal": 13,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "local_album_id"
+          }
+        }
+      },
+      {
+        "name": "created_at",
+        "ordinal": 14,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "8c8fdbcab0e5d278b0f38965c300d0c8b8cfa0ad3437fb6dfebb5bc882876c27"
+}

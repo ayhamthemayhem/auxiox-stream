@@ -1,0 +1,86 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "xtask"]
+default-members = ["crates/*"]
+
+[workspace.package]
+# The release workflow publishes a GitHub release whenever this version changes on `main`.
+# Running servers pick the release up through the self-updater (docs/updates.md).
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+license = "0BSD"
+publish = false
+
+[workspace.dependencies]
+auxiox-core = { path = "crates/auxiox-core" }
+auxiox-db = { path = "crates/auxiox-db" }
+auxiox-scanner = { path = "crates/auxiox-scanner" }
+auxiox-api = { path = "crates/auxiox-api" }
+auxiox-fixtures = { path = "crates/auxiox-fixtures" }
+
+anyhow = "1"
+argon2 = "0.6"
+axum = { version = "0.8", features = ["ws", "macros"] }
+base64 = "0.23"
+clap = { version = "4", features = ["derive", "env"] }
+dirs = "7"
+ebur128 = "0.1"
+figment = { version = "0.10", features = ["toml", "env"] }
+flate2 = "1"
+governor = "0.10"
+hex = "0.4"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "bmp", "webp"] }
+lofty = "0.26"
+mime_guess = "2"
+notify = "9"
+rand = "0.10"
+rayon = "1"
+# TLS through rustls with the ring provider: it cross-compiles to static musl builds
+# without a C toolchain for aws-lc. The provider is installed at startup.
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json", "stream"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rust-embed = { version = "8", features = ["mime-guess"] }
+rusty-chromaprint = "0.3"
+self-replace = "1"
+semver = { version = "1", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite", "macros", "migrate", "json"] }
+symphonia = { version = "0.6", features = ["all"] }
+tar = "0.4"
+tempfile = "3"
+thiserror = "2"
+time = { version = "0.3", features = ["serde", "formatting", "parsing", "macros"] }
+tokio = { version = "1", features = ["full"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.7", features = ["compression-full", "trace", "cors", "set-header", "catch-panic"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+ulid = { version = "3", features = ["serde"] }
+unicode-normalization = "0.1"
+utoipa = { version = "6", features = ["axum_extras", "ulid"] }
+walkdir = "3"
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+print_stdout = "warn"
+print_stderr = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# Tag reading and hashing dominate scans; keep them fast in dev builds too.
+# Test data generation runs in tests; keep it fast.
+[profile.dev.package.auxiox-fixtures]
+opt-level = 3
+
+[profile.dev.package."*"]
+opt-level = 2

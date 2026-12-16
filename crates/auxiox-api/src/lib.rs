@@ -1,0 +1,143 @@
+//! Auxiox HTTP API (§10): REST + JSON under `/api/v1`, described by OpenAPI 3.1,
+//! a WebSocket hub, and the embedded PWA.
+
+pub mod auth;
+pub mod dto;
+pub mod error;
+pub mod routes;
+pub mod state;
+pub mod util;
+pub mod web;
+
+use axum::Router;
+use axum::http::{HeaderName, HeaderValue, Request, header};
+use axum::middleware::{self, Next};
+use axum::response::Response;
+use axum::routing::{get, post};
+use tower_http::catch_panic::CatchPanicLayer;
+use tower_http::compression::CompressionLayer;
+use tower_http::trace::TraceLayer;
+use utoipa::OpenApi;
+
+pub use state::{ApiConfig, AppState, BoxFuture, CookieSecure, ServerControl, UpdateStatus};
+
+use routes::{admin, auth as auth_routes, images, library, ws};
+
+#[derive(OpenApi)]
+#[openapi(
+    info(title = "Auxiox API", description = "Self-hosted music server. See AUXIOX_SPEC.md §10.",
+         license(name = "0BSD", identifier = "0BSD")),
+    paths(
+        routes::health,
+        auth_routes::status, auth_routes::setup, auth_routes::login, auth_routes::logout, auth_routes::get_me, auth_routes::change_password,
+        auth_routes::list_users, auth_routes::create_user, auth_routes::update_user, auth_routes::delete_user,
+        auth_routes::list_devices, auth_routes::rename_device, auth_routes::delete_device,
+        library::stats, library::albums, library::album, library::release, library::artists, library::artist,
+        library::tracks,
+        images::image,
+        admin::library_settings, admin::start_scan, admin::list_jobs, admin::cancel_job,
+        admin::never_split, admin::add_never_split, admin::remove_never_split,
+        admin::update_status, admin::check_update, admin::install_update,
+        ws::ws,
+    ),
+    components(schemas(error::Problem, dto::AlbumSort)),
+    tags(
+        (name = "auth", description = "Setup, login and sessions (§7)"),
+        (name = "users", description = "User management (admin)"),
+        (name = "devices", description = "Signed-in devices"),
+        (name = "library", description = "Browse the library"),
+        (name = "images", description = "Artwork"),
+        (name = "admin", description = "Scans, settings and updates"),
+        (name = "jobs", description = "Background jobs"),
+        (name = "events", description = "WebSocket events"),
+        (name = "meta", description = "Health"),
+    )
+)]
+pub struct ApiDoc;
+
+/// The OpenAPI document as pretty JSON (used by `auxiox openapi` and the client generator).
+pub fn openapi_json() -> String {
+    ApiDoc::openapi().to_pretty_json().unwrap_or_else(|_| "{}".into())
+}
+
+/// AUTH-008 security headers on every response.
+async fn security_headers(
+    state: axum::extract::State<AppState>,
+    req: Request<axum::body::Body>,
+    next: Next,
+) -> Response {
+    let mut res = next.run(req).await;
+    let h = res.headers_mut();
+    h.insert(header::CONTENT_SECURITY_POLICY, state.web.csp.clone());
+    h.insert(header::X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
+    h.insert(header::REFERRER_POLICY, HeaderValue::from_static("same-origin"));
+    h.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
+    h.insert(
+        HeaderName::from_static("permissions-policy"),
+        HeaderValue::from_static("camera=(), microphone=(), geolocation=(), payment=(), usb=()"),
+    );
+    h.insert(HeaderName::from_static("cross-origin-opener-policy"), HeaderValue::from_static("same-origin"));
+    res
+}
+
+pub fn router(state: AppState) -> Router {
+    let api = Router::new()
+        .route("/health", get(routes::health))
+        .route("/openapi.json", get(routes::openapi))
+        .route("/auth/status", get(auth_routes::status))
+        .route("/auth/setup", post(auth_routes::setup))
+        .route("/auth/login", post(auth_routes::login))
+        .route("/auth/logout", post(auth_routes::logout))
+        .route("/auth/me", get(auth_routes::get_me))
+        .route("/auth/password", post(auth_routes::change_password))
+        .route("/users", get(auth_routes::list_users).post(auth_routes::create_user))
+        .route("/users/{id}", axum::routing::patch(auth_routes::update_user).delete(auth_routes::delete_user))
+        .route("/devices", get(auth_routes::list_devices))
+        .route("/devices/{id}", axum::routing::patch(auth_routes::rename_device).delete(auth_routes::delete_device))
+        .route("/library/stats", get(library::stats))
+        .route("/library/release-groups", get(library::albums))
+        .route("/library/release-groups/{id}", get(library::album))
+        .route("/library/releases/{id}", get(library::release))
+        .route("/library/artists", get(library::artists))
+        .route("/library/artists/{id}", get(library::artist))
+        .route("/library/tracks", get(library::tracks))
+        .route("/images/{id}", get(images::image))
+        .route("/admin/library", get(admin::library_settings))
+        .route("/admin/scans", post(admin::start_scan))
+        .route(
+            "/admin/never-split",
+            get(admin::never_split).post(admin::add_never_split).delete(admin::remove_never_split),
+        )
+        .route("/admin/update", get(admin::update_status))
+        .route("/admin/update/check", post(admin::check_update))
+        .route("/admin/update/install", post(admin::install_update))
+        .route("/jobs", get(admin::list_jobs))
+        .route("/jobs/{id}/cancel", post(admin::cancel_job))
+        .route("/ws", get(ws::ws))
+        .fallback(|| async { error::ApiError::not_found("endpoint") });
+
+    Router::new()
+        .nest("/api/v1", api)
+        .route("/metrics", get(routes::metrics))
+        .fallback(web::serve)
+        .layer(middleware::from_fn_with_state(state.clone(), security_headers))
+        .layer(CompressionLayer::new())
+        .layer(TraceLayer::new_for_http())
+        .layer(CatchPanicLayer::new())
+        .with_state(state)
+}
+
+#[cfg(test)]
+mod tests {
+    /// Every `$ref` in the OpenAPI document must resolve (the TS client generator fails otherwise).
+    #[test]
+    fn openapi_refs_resolve() {
+        let doc: serde_json::Value = serde_json::from_str(&super::openapi_json()).unwrap();
+        let schemas = doc["components"]["schemas"].as_object().unwrap();
+        let text = doc.to_string();
+        for part in text.split("#/components/schemas/").skip(1) {
+            let name: String = part.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+            assert!(schemas.contains_key(&name), "unresolved schema reference {name}");
+        }
+    }
+}

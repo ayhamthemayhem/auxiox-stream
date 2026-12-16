@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM artist_credit WHERE\n            NOT EXISTS (SELECT 1 FROM release_group x WHERE x.artist_credit_id = artist_credit.id) AND\n            NOT EXISTS (SELECT 1 FROM release x WHERE x.artist_credit_id = artist_credit.id) AND\n            NOT EXISTS (SELECT 1 FROM track x WHERE x.artist_credit_id = artist_credit.id) AND\n            NOT EXISTS (SELECT 1 FROM recording x WHERE x.artist_credit_id = artist_credit.id)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "f4e0e621d2ec59732898659f2fcbd0b9dbe0cde8e3c6684ca1370e5a300ecd3d"
+}

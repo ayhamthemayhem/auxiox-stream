@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM image WHERE entity_type = ?1 AND entity_id = ?2 AND kind = ?3\n           AND source IN ('embedded', 'folder') AND source <> ?4",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "40bd95e2498a7566fa3b5c8c86476347d359b347d5f20b44fb820e91d047749f"
+}

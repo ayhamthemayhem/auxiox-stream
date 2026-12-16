@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE job SET status = 'cancelled', error = ?2, finished_at = ?3, updated_at = ?3 WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "2dd0f87d235f3b665a76ec792c7888e24e37ee0d08065f4594d48da854591bd2"
+}

@@ -1,0 +1,153 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT rg.id AS \"id!\", rg.title AS \"title!\", ac.name AS \"artist_credit?\",\n                  rg.year, rg.primary_type, rg.secondary_types AS \"secondary_types!\", rg.edition_count AS \"edition_count!\",\n                  rg.cover_image_id, rg.quality, rg.added_at, rg.sort_title AS \"sort_key!\",\n                  EXISTS (SELECT 1 FROM artist_credit_name x WHERE x.artist_credit_id = rg.artist_credit_id\n                          AND x.artist_id = ?1) AS \"main!: bool\"\n           FROM release_group rg LEFT JOIN artist_credit ac ON ac.id = rg.artist_credit_id\n           WHERE rg.in_library = 1 AND (\n               rg.artist_credit_id IN (SELECT artist_credit_id FROM artist_credit_name WHERE artist_id = ?1)\n               OR rg.id IN (\n                   SELECT r.release_group_id FROM release r JOIN medium m ON m.release_id = r.id\n                   JOIN track t ON t.medium_id = m.id\n                   WHERE t.artist_credit_id IN (SELECT artist_credit_id FROM artist_credit_name WHERE artist_id = ?1)))\n           ORDER BY rg.year IS NULL, rg.year, rg.sort_title",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "title!",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "artist_credit?",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "year",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "year"
+          }
+        }
+      },
+      {
+        "name": "primary_type",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "primary_type"
+          }
+        }
+      },
+      {
+        "name": "secondary_types!",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "secondary_types"
+          }
+        }
+      },
+      {
+        "name": "edition_count!",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "edition_count"
+          }
+        }
+      },
+      {
+        "name": "cover_image_id",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "cover_image_id"
+          }
+        }
+      },
+      {
+        "name": "quality",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "quality"
+          }
+        }
+      },
+      {
+        "name": "added_at",
+        "ordinal": 9,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "added_at"
+          }
+        }
+      },
+      {
+        "name": "sort_key!",
+        "ordinal": 10,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "sort_title"
+          }
+        }
+      },
+      {
+        "name": "main!: bool",
+        "ordinal": 11,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "f91b812cb90c65ca34203b09bcdd0b77518a4d3d5424fe1a22f784fe530d2077"
+}

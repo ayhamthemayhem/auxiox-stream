@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE job SET status = 'queued', error = ?2, run_after = ?3, updated_at = ?4\n             WHERE id = ?1 AND (dedupe_key IS NULL OR NOT EXISTS (\n                 SELECT 1 FROM job q WHERE q.dedupe_key = job.dedupe_key AND q.status = 'queued'))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "4486ef0022ba53eda083024ef64576eacf9652cf54f96e347105cf463cb56587"
+}

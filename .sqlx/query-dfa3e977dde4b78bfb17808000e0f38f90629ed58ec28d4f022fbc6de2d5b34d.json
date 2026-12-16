@@ -1,0 +1,74 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT acn.artist_credit_id AS \"artist_credit_id!\", acn.artist_id AS \"artist_id!\", a.name AS \"name!\",\n                  acn.credited_as AS \"credited_as!\", acn.join_phrase AS \"join_phrase!\"\n           FROM artist_credit_name acn JOIN artist a ON a.id = acn.artist_id\n           WHERE acn.artist_credit_id IN (\n               SELECT DISTINCT t.artist_credit_id FROM track t JOIN medium m ON m.id = t.medium_id WHERE m.release_id = ?1)\n           ORDER BY acn.artist_credit_id, acn.position",
+  "describe": {
+    "columns": [
+      {
+        "name": "artist_credit_id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit_name",
+            "name": "artist_credit_id"
+          }
+        }
+      },
+      {
+        "name": "artist_id!",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit_name",
+            "name": "artist_id"
+          }
+        }
+      },
+      {
+        "name": "name!",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "credited_as!",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit_name",
+            "name": "credited_as"
+          }
+        }
+      },
+      {
+        "name": "join_phrase!",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit_name",
+            "name": "join_phrase"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "dfa3e977dde4b78bfb17808000e0f38f90629ed58ec28d4f022fbc6de2d5b34d"
+}

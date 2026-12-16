@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM medium WHERE release_id = ?1 AND NOT EXISTS (SELECT 1 FROM track t WHERE t.medium_id = medium.id)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "5082968703943e22b8defc8163f2adf3add7b6b2ea33246fe95681707286ea41"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT OR IGNORE INTO job\n            (id, kind, lane, payload, priority, status, attempts, max_attempts, run_after, dedupe_key, created_at, updated_at)\n         VALUES (?1, ?2, ?3, ?4, ?5, 'queued', 0, ?6, ?7, ?8, ?9, ?9)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 9
+    },
+    "nullable": []
+  },
+  "hash": "2eb68503e4c9b34639f17c70479e712a2ba1493bcecb78c32abf59352b04cb45"
+}

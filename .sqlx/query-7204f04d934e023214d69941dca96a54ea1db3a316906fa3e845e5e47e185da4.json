@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO release_label (release_id, position, label_id, catalog_number) VALUES (?1, ?2, ?3, ?4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "7204f04d934e023214d69941dca96a54ea1db3a316906fa3e845e5e47e185da4"
+}

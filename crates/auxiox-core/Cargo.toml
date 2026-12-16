@@ -1,0 +1,19 @@
+[package]
+name = "auxiox-core"
+description = "Auxiox domain models, IDs, normalisation and errors"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+time.workspace = true
+ulid.workspace = true
+unicode-normalization.workspace = true
+
+[lints]
+workspace = true

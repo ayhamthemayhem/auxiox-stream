@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM audio_file WHERE deleted_at IS NOT NULL AND deleted_at < ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "c51c8648fa5574e6b4d25c411c3eb50792c0c6d2c28b50a8566fef76ec9d673d"
+}

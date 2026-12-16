@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE job SET status = 'done', result = ?2, finished_at = ?3, updated_at = ?3 WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "35a90fa1f38fd7f5586ab921d469f1e25f90b94274ef5fc627bb0d3db56b27ef"
+}

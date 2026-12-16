@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO artist_credit_name (artist_credit_id, position, artist_id, credited_as, join_phrase)\n             VALUES (?1, ?2, ?3, ?4, ?5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "e781e43f0b7bc96e01f8dbd807a82f3bd2e9ace5015204d4bb36af61283b7844"
+}

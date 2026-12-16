@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE release SET\n            track_count = (SELECT COUNT(*) FROM track t JOIN medium m ON m.id = t.medium_id WHERE m.release_id = ?1),\n            local_track_count = (\n                SELECT COUNT(DISTINCT t.id) FROM track t\n                JOIN medium m ON m.id = t.medium_id\n                JOIN file_track_link l ON l.track_id = t.id\n                JOIN audio_file f ON f.id = l.audio_file_id AND f.deleted_at IS NULL\n                WHERE m.release_id = ?1),\n            duration_ms = (SELECT COALESCE(SUM(t.length_ms), 0) FROM track t JOIN medium m ON m.id = t.medium_id\n                           WHERE m.release_id = ?1),\n            added_at = (\n                SELECT MIN(f.created_at) FROM track t\n                JOIN medium m ON m.id = t.medium_id\n                JOIN file_track_link l ON l.track_id = t.id\n                JOIN audio_file f ON f.id = l.audio_file_id AND f.deleted_at IS NULL\n                WHERE m.release_id = ?1),\n            quality = ?2,\n            cover_image_id = ?3\n         WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "ff4165a758b1ce7e0cc02a96c0d4a33edc72d2cd0258847de8a98888ff322ba4"
+}

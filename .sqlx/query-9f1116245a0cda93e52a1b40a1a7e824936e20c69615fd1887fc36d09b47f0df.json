@@ -1,0 +1,74 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT acn.artist_credit_id, acn.artist_id, a.name, acn.credited_as, acn.join_phrase\n         FROM artist_credit_name acn JOIN artist a ON a.id = acn.artist_id\n         WHERE acn.artist_credit_id = ?1 ORDER BY acn.position",
+  "describe": {
+    "columns": [
+      {
+        "name": "artist_credit_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit_name",
+            "name": "artist_credit_id"
+          }
+        }
+      },
+      {
+        "name": "artist_id",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit_name",
+            "name": "artist_id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "credited_as",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit_name",
+            "name": "credited_as"
+          }
+        }
+      },
+      {
+        "name": "join_phrase",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit_name",
+            "name": "join_phrase"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "9f1116245a0cda93e52a1b40a1a7e824936e20c69615fd1887fc36d09b47f0df"
+}

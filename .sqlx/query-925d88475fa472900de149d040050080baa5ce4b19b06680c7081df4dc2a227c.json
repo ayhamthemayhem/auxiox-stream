@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE job SET progress_done = ?2, progress_total = ?3, progress_message = ?4, updated_at = ?5 WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "925d88475fa472900de149d040050080baa5ce4b19b06680c7081df4dc2a227c"
+}

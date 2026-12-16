@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM release WHERE source = 'tags' AND NOT EXISTS (SELECT 1 FROM local_album la WHERE la.release_id = release.id)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "648f5ea4a44170bacc143280c34ad7331977bc4727446352b59e75476abea8af"
+}

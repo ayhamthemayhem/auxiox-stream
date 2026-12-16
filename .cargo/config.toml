@@ -1,0 +1,6 @@
+[alias]
+xtask = "run --release --package xtask --"
+
+[env]
+# Queries are checked against the committed .sqlx/ metadata; see docs/development.md.
+SQLX_OFFLINE = "true"

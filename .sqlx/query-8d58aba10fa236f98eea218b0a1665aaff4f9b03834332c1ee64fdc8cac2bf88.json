@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM label WHERE source = 'tags' AND NOT EXISTS (SELECT 1 FROM release_label rl WHERE rl.label_id = label.id)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "8d58aba10fa236f98eea218b0a1665aaff4f9b03834332c1ee64fdc8cac2bf88"
+}

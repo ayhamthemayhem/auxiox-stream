@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT g.name FROM entity_genre eg JOIN genre g ON g.id = eg.genre_id\n         WHERE eg.entity_type = ?1 AND eg.entity_id = ?2 ORDER BY eg.weight DESC, g.name",
+  "describe": {
+    "columns": [
+      {
+        "name": "name",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "genre",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "90f8c5872a4fe24bca516523b707668c472e231ab4c5383965ef04ffa4b0140b"
+}

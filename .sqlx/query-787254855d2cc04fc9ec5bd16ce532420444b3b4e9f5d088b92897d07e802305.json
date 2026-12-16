@@ -1,0 +1,141 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT t.id AS \"id!\", t.title AS \"title!\", ac.name AS \"artist_credit?\", r.id AS \"release_id!\",\n                  r.title AS \"release_title!\", r.release_group_id AS \"release_group_id!\", r.cover_image_id,\n                  t.length_ms, m.position AS \"disc!\", t.position AS \"position!\", lower(t.title) AS \"sort_key!: String\"\n           FROM track t\n           JOIN medium m ON m.id = t.medium_id\n           JOIN release r ON r.id = m.release_id\n           LEFT JOIN artist_credit ac ON ac.id = t.artist_credit_id\n           WHERE r.in_library = 1\n             AND EXISTS (SELECT 1 FROM file_track_link l JOIN audio_file f ON f.id = l.audio_file_id\n                         WHERE l.track_id = t.id AND f.deleted_at IS NULL)\n             AND (NOT ?1 OR (lower(t.title), t.id) > (?2, ?3))\n           ORDER BY lower(t.title), t.id LIMIT ?4",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "track",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "title!",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "track",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "artist_credit?",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "release_id!",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "release_title!",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "release_group_id!",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "release_group_id"
+          }
+        }
+      },
+      {
+        "name": "cover_image_id",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "cover_image_id"
+          }
+        }
+      },
+      {
+        "name": "length_ms",
+        "ordinal": 7,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "track",
+            "name": "length_ms"
+          }
+        }
+      },
+      {
+        "name": "disc!",
+        "ordinal": 8,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "medium",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "name": "position!",
+        "ordinal": 9,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "track",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "name": "sort_key!: String",
+        "ordinal": 10,
+        "type_info": "Null",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "787254855d2cc04fc9ec5bd16ce532420444b3b4e9f5d088b92897d07e802305"
+}

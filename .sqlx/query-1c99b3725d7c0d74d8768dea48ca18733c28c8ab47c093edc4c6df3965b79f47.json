@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM recording WHERE source = 'tags' AND NOT EXISTS (SELECT 1 FROM track t WHERE t.recording_id = recording.id)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "1c99b3725d7c0d74d8768dea48ca18733c28c8ab47c093edc4c6df3965b79f47"
+}

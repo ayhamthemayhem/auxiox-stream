@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO artist (id, name, sort_name, name_key, type, mbid, source, created_at, updated_at)\n         VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'tags', ?7, ?7)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 7
+    },
+    "nullable": []
+  },
+  "hash": "42b67eef34f7b72d538f022435d0ea4202f53599ed0478649a284a9f24f18865"
+}

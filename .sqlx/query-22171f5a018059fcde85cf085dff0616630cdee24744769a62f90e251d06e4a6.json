@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE audio_file SET deleted_at = ?2, local_album_id = NULL, updated_at = ?2\n         WHERE id = ?1 AND deleted_at IS NULL\n         RETURNING folder",
+  "describe": {
+    "columns": [
+      {
+        "name": "folder",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "folder"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "22171f5a018059fcde85cf085dff0616630cdee24744769a62f90e251d06e4a6"
+}

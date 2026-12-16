@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO release_group (id, title, sort_title, primary_type, secondary_types, first_release_date,\n                                      artist_credit_id, mbid, group_key, source, created_at, updated_at)\n           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'tags', ?10, ?10)\n           ON CONFLICT (group_key) DO UPDATE SET\n               title = excluded.title, sort_title = excluded.sort_title, primary_type = excluded.primary_type,\n               secondary_types = excluded.secondary_types,\n               first_release_date = COALESCE(excluded.first_release_date, release_group.first_release_date),\n               artist_credit_id = excluded.artist_credit_id, updated_at = excluded.updated_at\n           RETURNING id AS \"id!\"",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 10
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "86ec82da04547102d517f08561232c4d96c8cac65d3ecdfdb9854f7e28f9430b"
+}

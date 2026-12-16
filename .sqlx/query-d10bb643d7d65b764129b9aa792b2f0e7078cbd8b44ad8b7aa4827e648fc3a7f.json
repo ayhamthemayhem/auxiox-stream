@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO image (id, entity_type, entity_id, kind, source, source_ref, hash, mime, created_at, updated_at)\n         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 9
+    },
+    "nullable": []
+  },
+  "hash": "d10bb643d7d65b764129b9aa792b2f0e7078cbd8b44ad8b7aa4827e648fc3a7f"
+}

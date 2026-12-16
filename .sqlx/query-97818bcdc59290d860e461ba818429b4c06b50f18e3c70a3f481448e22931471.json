@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT OR IGNORE INTO entity_genre (entity_type, entity_id, genre_id, source, weight) VALUES (?1, ?2, ?3, ?4, 1.0)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "97818bcdc59290d860e461ba818429b4c06b50f18e3c70a3f481448e22931471"
+}

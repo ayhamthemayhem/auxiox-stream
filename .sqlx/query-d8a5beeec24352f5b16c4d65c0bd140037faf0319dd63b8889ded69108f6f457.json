@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE job SET status = 'cancelled', error = 'interrupted; superseded by a queued job',\n                        finished_at = ?2, updated_at = ?2 WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "d8a5beeec24352f5b16c4d65c0bd140037faf0319dd63b8889ded69108f6f457"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM artist_nosplit WHERE name_key = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "327eb4c5bdcec8ab8698ea54ddfcce3444cdab68702b848d6db6407713af896d"
+}

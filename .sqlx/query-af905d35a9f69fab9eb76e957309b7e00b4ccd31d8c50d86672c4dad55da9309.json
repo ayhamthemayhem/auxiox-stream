@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM entity_genre WHERE entity_type = 'release' AND NOT EXISTS (SELECT 1 FROM release r WHERE r.id = entity_genre.entity_id)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "af905d35a9f69fab9eb76e957309b7e00b4ccd31d8c50d86672c4dad55da9309"
+}

@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id, folder, group_key, release_id FROM local_album\n         WHERE folder = ?1 OR (folder >= ?2 AND folder < ?3)",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "folder",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "folder"
+          }
+        }
+      },
+      {
+        "name": "group_key",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "group_key"
+          }
+        }
+      },
+      {
+        "name": "release_id",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "local_album",
+            "name": "release_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "8389cfed31afbae711a73134ebe41a396ac77a1c5b0f8bc18be4517872e45711"
+}

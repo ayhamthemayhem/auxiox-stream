@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM entity_genre WHERE entity_type = ?1 AND entity_id = ?2 AND source = ?3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "c1fbc60bce6175151bb71be957c8bbf4eef46596771545f3058b3687c1767125"
+}

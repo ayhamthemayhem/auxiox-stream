@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE audio_file SET local_album_id = NULL WHERE local_album_id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "ab31eeb8fc3e904d485b80aa065dce8c60dc11cb7f889bfcad737f511c305551"
+}

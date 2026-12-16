@@ -1,0 +1,234 @@
+# Builds and publishes a GitHub release that installed servers pick up through their
+# self-updater (docs/updates.md).
+#
+# When does a push to main release?
+#   - The workspace version in Cargo.toml has no release yet → release that version.
+#     (scripts/release.sh bumps it.)
+#   - Otherwise, only if the repository variable RELEASE_EVERY_PUSH is "true": the next
+#     patch version after the latest release is published.
+#   - "[skip release]" in the head commit message skips it.
+#
+# It runs only after the CI workflow has passed on that push, because every installed server
+# picks a release up on its own: a commit that fails CI never reaches anyone.
+# "Run workflow" (workflow_dispatch) releases the chosen branch head without waiting for CI.
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  SQLX_OFFLINE: "true"
+  # The commit CI tested (workflow_run), or the dispatched branch head.
+  RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  plan:
+    # A push to this repository's main whose CI passed (not a pull request, not a fork).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      release: ${{ steps.plan.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          fetch-depth: 0
+      - id: plan
+        env:
+          EVERY_PUSH: ${{ vars.RELEASE_EVERY_PUSH }}
+          HEAD_MESSAGE: ${{ github.event.workflow_run.head_commit.message }}
+        run: |
+          cargo_version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          latest=$(git tag --list 'v*' --sort=-v:refname | head -n1 | sed 's/^v//')
+          echo "Cargo.toml: $cargo_version, latest release: ${latest:-none}"
+          release=false
+          version=$cargo_version
+          if [[ "$HEAD_MESSAGE" == *"[skip release]"* ]]; then
+            echo "Skipped by commit message."
+          elif ! git rev-parse -q --verify "refs/tags/v$cargo_version" >/dev/null; then
+            release=true
+          elif [ "$EVERY_PUSH" = "true" ]; then
+            IFS=. read -r major minor patch <<<"${latest%%-*}"
+            version="$major.$minor.$((patch + 1))"
+            release=true
+          else
+            echo "v$cargo_version is already released; bump the version (scripts/release.sh) to release."
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "Release: $release ($version)"
+
+  web:
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci && npm run build
+        working-directory: web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: web/build
+          if-no-files-found: error
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: [plan, web]
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest, zig: true, run: true }
+          - { target: aarch64-unknown-linux-musl, os: ubuntu-latest, zig: true, run: false }
+          - { target: x86_64-apple-darwin, os: macos-latest, zig: false, run: false }
+          - { target: aarch64-apple-darwin, os: macos-latest, zig: false, run: true }
+          - { target: x86_64-pc-windows-msvc, os: windows-latest, zig: false, run: true }
+    runs-on: ${{ matrix.os }}
+    env:
+      # Baked into the binary: where its self-updater looks for new releases.
+      AUXIOX_UPDATE_REPO: ${{ github.repository }}
+      AUXIOX_BUILD_VERSION: ${{ needs.plan.outputs.version }}
+      TARGET: ${{ matrix.target }}
+      ZIG: ${{ matrix.zig }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: web/build
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Install cargo-zigbuild
+        if: matrix.zig
+        run: pip3 install --user cargo-zigbuild
+      - name: Build
+        shell: bash
+        run: |
+          if [ "$ZIG" = "true" ]; then
+            cargo zigbuild --release --locked -p auxiox-server --target "$TARGET"
+          else
+            cargo build --release --locked -p auxiox-server --target "$TARGET"
+          fi
+      - name: Smoke test
+        if: matrix.run
+        shell: bash
+        run: |
+          out=$("target/$TARGET/release/auxiox" version)
+          echo "$out"
+          [[ "$out" == "auxiox $AUXIOX_BUILD_VERSION ($TARGET)" ]]
+      - name: Package
+        shell: bash
+        run: |
+          name="auxiox-$AUXIOX_BUILD_VERSION-$TARGET"
+          bin=auxiox; [[ "$TARGET" == *windows* ]] && bin=auxiox.exe
+          mkdir -p "dist/$name"
+          cp "target/$TARGET/release/$bin" README.md auxiox.example.toml "dist/$name/"
+          for f in LICENSE*; do if [ -e "$f" ]; then cp "$f" "dist/$name/"; fi; done
+          cd dist
+          if [[ "$TARGET" == *windows* ]]; then
+            7z a "$name.zip" "$name" >/dev/null
+          else
+            tar -czf "$name.tar.gz" "$name"
+          fi
+          rm -rf "$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: dist
+      - name: Checksums
+        run: cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          gh release create "v$VERSION" dist/* \
+            --title "Auxiox $VERSION" \
+            --target "$RELEASE_SHA" \
+            --generate-notes
+
+  docker:
+    name: Docker image
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*-linux-musl
+          merge-multiple: true
+          path: dist
+      - name: Unpack the Linux binaries
+        run: |
+          v=${{ needs.plan.outputs.version }}
+          for pair in amd64:x86_64 arm64:aarch64; do
+            arch=${pair%%:*}; triple=${pair##*:}-unknown-linux-musl
+            mkdir -p "docker/context/$arch"
+            tar -xzf "dist/auxiox-$v-$triple.tar.gz" -C dist
+            cp "dist/auxiox-$v-$triple/auxiox" "docker/context/$arch/auxiox"
+          done
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: docker/context
+          file: docker/Dockerfile.release
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ needs.plan.outputs.version }}
+            ${{ env.IMAGE }}:latest

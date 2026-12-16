@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO artist_nosplit (name_key, name) VALUES (?1, ?2) ON CONFLICT (name_key) DO UPDATE SET name = excluded.name",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "7eb3e63eb736e46769c0bc4dc7e7813e25189f3a2306db74110174850a3dbcf2"
+}

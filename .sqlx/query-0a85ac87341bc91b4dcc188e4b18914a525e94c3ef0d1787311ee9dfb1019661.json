@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM entity_genre WHERE entity_type = 'release_group' AND entity_id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "0a85ac87341bc91b4dcc188e4b18914a525e94c3ef0d1787311ee9dfb1019661"
+}

@@ -1,0 +1,21 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT MIN(run_after) AS \"t: i64\" FROM job WHERE lane = ?1 AND status = 'queued'",
+  "describe": {
+    "columns": [
+      {
+        "name": "t: i64",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "51f7f3e39865dd1cca6fc6360cc7bf268f4a14c2e9179500a1ae48098c371ce3"
+}

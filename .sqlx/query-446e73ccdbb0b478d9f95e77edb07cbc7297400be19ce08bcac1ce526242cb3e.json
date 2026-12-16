@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO label (id, name, name_key, source, created_at, updated_at) VALUES (?1, ?2, ?3, 'tags', ?4, ?4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "446e73ccdbb0b478d9f95e77edb07cbc7297400be19ce08bcac1ce526242cb3e"
+}
