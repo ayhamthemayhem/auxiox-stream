@@ -216,6 +216,13 @@ h3 {
 	font-size: 0.85rem;
 }
 
+/* Paths, config keys and decoder text. Mono runs small, so it never drops below the
+   11px floor, also inside .small. */
+code {
+	font-family: var(--mono);
+	font-size: max(0.85em, 0.75rem);
+}
+
 .tabular {
 	font-variant-numeric: tabular-nums;
 }
@@ -430,7 +437,7 @@ table.list th {
 	padding: 0.6rem 0.6rem;
 	text-align: left;
 	border-bottom: 1px solid var(--rule);
-	font-size: 0.92rem;
+	font-size: 0.9rem;
 }
 
 table.list th {

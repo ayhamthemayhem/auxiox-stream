@@ -111,7 +111,7 @@
 		}
 	}
 	.t {
-		font-size: clamp(0.7rem, 12cqw, 2.4rem);
+		font-size: clamp(0.75rem, 12cqw, 2.4rem);
 		display: -webkit-box;
 		-webkit-line-clamp: 3;
 		line-clamp: 3;

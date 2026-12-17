@@ -44,7 +44,7 @@
 		background: var(--accent);
 	}
 	h1 {
-		font-size: 1.5rem;
+		font-size: 1.75rem;
 	}
 	p {
 		margin: -0.4rem 0 0.4rem;

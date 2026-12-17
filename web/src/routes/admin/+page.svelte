@@ -541,8 +541,6 @@
 		flex-wrap: wrap;
 	}
 	code {
-		font-family: var(--mono);
-		font-size: 0.85em;
 		background: var(--bg-sunken);
 		padding: 0.1rem 0.35rem;
 		border-radius: 0;
@@ -624,7 +622,7 @@
 		padding: 0.25rem 0.3rem 0.25rem 0.7rem;
 		border-radius: 0;
 		background: var(--bg-sunken);
-		font-size: 0.88rem;
+		font-size: 0.85rem;
 	}
 	.chip button {
 		display: grid;
@@ -658,7 +656,7 @@
 	.notes {
 		white-space: pre-wrap;
 		font-family: var(--font);
-		font-size: 0.88rem;
+		font-size: 0.85rem;
 		color: var(--fg-muted);
 		max-height: 300px;
 		overflow: auto;

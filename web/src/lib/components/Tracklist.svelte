@@ -183,7 +183,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		font-size: 0.95rem;
+		font-size: 0.9rem;
 		margin: 1.25rem 0 0.4rem;
 		color: var(--fg-muted);
 	}

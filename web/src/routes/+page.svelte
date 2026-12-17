@@ -202,8 +202,6 @@
 		margin-bottom: 0;
 	}
 	code {
-		font-family: var(--mono);
-		font-size: 0.88em;
 		background: var(--bg-sunken);
 		padding: 0.1rem 0.35rem;
 		border-radius: 0;

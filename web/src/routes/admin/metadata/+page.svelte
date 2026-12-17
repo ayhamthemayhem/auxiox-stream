@@ -499,10 +499,6 @@
 		align-items: center;
 		margin-top: 0.2rem;
 	}
-	code {
-		font-family: var(--mono);
-		font-size: 0.85em;
-	}
 	@media (max-width: 760px) {
 		.key {
 			grid-template-columns: 1fr auto;

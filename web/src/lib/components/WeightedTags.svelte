@@ -66,7 +66,7 @@
 		gap: 0.4rem;
 		padding: 0.2rem 0.4rem 0.2rem 0.7rem;
 		border-radius: 0;
-		font-size: 0.88rem;
+		font-size: 0.85rem;
 		font-weight: 600;
 		background: color-mix(in srgb, var(--fg) calc(var(--w) * 14%), var(--bg-elev));
 	}

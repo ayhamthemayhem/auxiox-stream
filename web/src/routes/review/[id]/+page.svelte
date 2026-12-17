@@ -704,7 +704,7 @@
 		font-weight: 650;
 	}
 	.score {
-		font-size: 1.3rem;
+		font-size: 1.25rem;
 		font-weight: 800;
 		color: var(--ok);
 	}
@@ -725,7 +725,7 @@
 		width: 100%;
 		border-collapse: collapse;
 		margin-top: 0.5rem;
-		font-size: 0.88rem;
+		font-size: 0.85rem;
 	}
 	.parts th,
 	.parts td {

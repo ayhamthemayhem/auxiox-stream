@@ -290,7 +290,7 @@
 		font-weight: 600;
 	}
 	.artist {
-		font-size: 0.82rem;
+		font-size: 0.85rem;
 		color: var(--fg-muted);
 	}
 	.count {

@@ -304,7 +304,7 @@
 		padding: 0.5rem 0.6rem;
 	}
 	.gl {
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		text-transform: uppercase;
 		letter-spacing: 0.06em;
 		font-weight: 700;
@@ -369,7 +369,7 @@
 	}
 	.name {
 		font-weight: 600;
-		font-size: 0.92rem;
+		font-size: 0.9rem;
 	}
 	.all {
 		color: var(--fg);

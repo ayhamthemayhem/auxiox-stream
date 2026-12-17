@@ -162,7 +162,7 @@
 		border: 0;
 		background: transparent;
 		color: inherit;
-		font-size: 0.92rem;
+		font-size: 0.9rem;
 		text-align: left;
 		cursor: pointer;
 	}

@@ -995,7 +995,7 @@
 		margin-bottom: 0.6rem;
 	}
 	.role-head h2 {
-		font-size: 1.05rem;
+		font-size: 1.1rem;
 	}
 	.count {
 		font-weight: 500;

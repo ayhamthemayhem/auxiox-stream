@@ -21,7 +21,7 @@
 				</span>
 			</a>
 			<span class="small muted what">
-				{#if r.catalog_number}<code>{r.catalog_number}</code>{/if}
+				{#if r.catalog_number}<span class="cat tabular">{r.catalog_number}</span>{/if}
 				{#if r.roles.length}{r.roles.join(', ')}{/if}
 				{#if !r.in_library}<span class="badge">not in library</span>{/if}
 			</span>
@@ -84,12 +84,10 @@
 		align-items: center;
 		flex-shrink: 0;
 	}
-	code {
-		font-family: var(--mono);
-		font-size: 0.85em;
-		background: var(--bg-sunken);
-		padding: 0.1rem 0.35rem;
-		border-radius: 0;
+	.cat {
+		white-space: nowrap;
+		color: var(--fg-muted);
+		letter-spacing: 0.02em;
 	}
 	@media (max-width: 760px) {
 		li {

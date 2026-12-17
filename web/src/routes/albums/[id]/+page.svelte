@@ -476,7 +476,10 @@
 										<div>
 											{#if l.id}<a class="link" href="/labels/{l.id}">{l.name}</a>{:else}{l.name ??
 													''}{/if}
-											{#if l.catalog_number}<span class="muted"> · {l.catalog_number}</span>{/if}
+											{#if l.catalog_number}<span class="muted">
+													·
+													<span class="cat tabular">{l.catalog_number}</span>
+												</span>{/if}
 										</div>
 									{/each}
 								</dd>
@@ -513,7 +516,7 @@
 								{#each d.identifiers as x, i (i)}
 									<dt>{x.type}</dt>
 									<dd>
-										<code>{x.value}</code><span class="muted">
+										<span class="tabular">{x.value}</span><span class="muted">
 											{x.description ? ` · ${x.description}` : ''}
 										</span>
 									</dd>
@@ -803,7 +806,7 @@
 		align-items: start;
 	}
 	.facts h3 {
-		font-size: 0.95rem;
+		font-size: 1rem;
 		margin-bottom: 0.6rem;
 	}
 	dl {
@@ -819,10 +822,6 @@
 	dd {
 		margin: 0;
 		overflow-wrap: anywhere;
-	}
-	code {
-		font-family: var(--mono);
-		font-size: 0.85em;
 	}
 	.notes {
 		white-space: pre-line;
@@ -899,6 +898,10 @@
 	}
 	.strong {
 		font-weight: 650;
+	}
+	/* A catalogue number is one token: it never breaks at its hyphen. */
+	.cat {
+		white-space: nowrap;
 	}
 	.fix .folder {
 		max-width: 18rem;

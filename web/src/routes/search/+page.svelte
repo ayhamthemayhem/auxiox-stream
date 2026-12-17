@@ -193,7 +193,7 @@
 
 <style>
 	.big {
-		font-size: 1.05rem;
+		font-size: 1.1rem;
 		padding: 0.75rem 1rem;
 		border-radius: 0;
 		max-width: 640px;
@@ -207,7 +207,7 @@
 	}
 	.chip {
 		font-family: var(--mono);
-		font-size: 0.8125rem;
+		font-size: 0.78rem;
 		color: var(--fg-muted);
 		background: var(--bg-sunken);
 		border: 1px solid transparent;

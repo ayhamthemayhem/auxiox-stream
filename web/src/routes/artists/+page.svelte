@@ -162,7 +162,7 @@
 		min-width: 1.9rem;
 		height: 1.9rem;
 		padding: 0 0.35rem;
-		font-size: 0.8125rem;
+		font-size: 0.78rem;
 		font-weight: 600;
 		color: var(--fg-muted);
 		font-variant-numeric: tabular-nums;

@@ -201,7 +201,7 @@
 	}
 	h3 {
 		margin: 1rem 0 0.4rem;
-		font-size: 0.8rem;
+		font-size: 0.78rem;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
 	}
@@ -217,6 +217,6 @@
 		align-items: center;
 		gap: 0.6rem;
 		flex-wrap: wrap;
-		font-size: 0.92rem;
+		font-size: 0.9rem;
 	}
 </style>
