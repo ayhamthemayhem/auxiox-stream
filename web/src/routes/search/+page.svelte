@@ -212,7 +212,7 @@
 		margin: 0;
 		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 		gap: 0.4rem 1rem;
 	}
 	.hits li {
@@ -276,8 +276,17 @@
 		display: grid;
 		min-width: 0;
 	}
+	/* Long names wrap to a second line before they are cut. */
 	.name {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
 		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+	.txt .small {
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;

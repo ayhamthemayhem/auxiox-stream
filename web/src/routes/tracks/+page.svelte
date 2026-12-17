@@ -41,6 +41,8 @@
 	const key = $derived(wheelKey(params.get('key')));
 	const mix = $derived(params.get('mix') === '1');
 	const filtered = $derived(bpmMin != null || bpmMax != null || !!key);
+	/** Sorted or filtered by tempo or key: phones then show Key and BPM in place of Time. */
+	const tuned = $derived(filtered || sort !== 'title');
 
 	function number(v: string | null): number | undefined {
 		const n = v ? Number(v) : NaN;
@@ -237,7 +239,7 @@
 <PageTitle value="Tracks" />
 
 <div class="page">
-	<div class="page-head cap">
+	<div class="page-head">
 		<div>
 			<h1>Tracks</h1>
 			<p class="spec">{spec}</p>
@@ -378,15 +380,13 @@
 	{/if}
 
 	{#if list.items.length}
-		<div class="cols small" class:selecting aria-hidden="true">
-			{#if selecting}<span></span>{/if}<span></span><span>Title</span><span>Key</span><span
-				class="num"
-			>
-				BPM
-			</span><span class="num">Time</span><span></span>
+		<div class="cols small" class:selecting class:tuned aria-hidden="true">
+			{#if selecting}<span></span>{/if}<span></span><span>Title</span><span class="key">
+				Key
+			</span><span class="num bpm"> BPM </span><span class="num len">Time</span><span></span>
 		</div>
 	{/if}
-	<ol class="tracks" class:selecting>
+	<ol class="tracks" class:selecting class:tuned>
 		{#each list.items as t, i (t.id)}
 			{@const playing = player.isCurrent(t.id)}
 			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
@@ -412,14 +412,16 @@
 				<div class="main">
 					<div class="title">{t.title}</div>
 					<div class="small muted sub">
-						{#if t.artist_credit}{t.artist_credit} ·
-						{/if}<a class="link" href="/albums/{t.album_id}?edition={t.release_id}#track-{t.id}">
+						{#if t.artist_credit}{t.artist_credit}<span class="sep">·</span>{/if}<a
+							class="link"
+							href="/albums/{t.album_id}?edition={t.release_id}#track-{t.id}"
+						>
 							{t.release_title}
 						</a>
 					</div>
 				</div>
 				<span class="key"><KeyCell file={t.file} /></span>
-				<span class="num tabular muted">{formatBpm(t.file.tempo?.bpm)}</span>
+				<span class="num tabular muted bpm">{formatBpm(t.file.tempo?.bpm)}</span>
 				<span class="num small muted tabular len">{duration(t.length_ms)}</span>
 				<TrackMenu tracks={[playable(t)]} label={t.title} />
 			</li>
@@ -456,7 +458,6 @@
 		flex-wrap: wrap;
 		align-items: end;
 		gap: 0.75rem 1.25rem;
-		max-width: 1000px;
 		margin-bottom: 1rem;
 	}
 	.field {
@@ -504,7 +505,6 @@
 		margin-left: auto;
 	}
 	.note {
-		max-width: 1000px;
 		margin: 0 0 0.75rem;
 	}
 	.why {
@@ -513,14 +513,10 @@
 		text-align: right;
 	}
 	.empty {
-		max-width: 1000px;
 		padding: 1rem 0;
 	}
 	.empty p {
 		margin: 0 0 0.5rem;
-	}
-	.cap {
-		max-width: 1000px;
 	}
 	.actions {
 		display: flex;
@@ -563,7 +559,6 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		max-width: 1000px;
 		margin-top: 1rem;
 		padding: 0.6rem 0.75rem;
 		background: var(--bg-lift);
@@ -575,7 +570,6 @@
 		font-weight: 650;
 	}
 	.cols {
-		max-width: 1000px;
 		padding: 0 0.5rem 0.45rem;
 		border-bottom: 1px solid var(--border);
 		color: var(--fg-muted);
@@ -589,7 +583,6 @@
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		max-width: 1000px;
 	}
 	li {
 		padding: 0.4rem 0.5rem;
@@ -643,6 +636,9 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
+	.sep {
+		margin: 0 0.3em;
+	}
 	/* One line of text, so a long credit ends in an ellipsis instead of mid-word. */
 	.sub {
 		white-space: nowrap;
@@ -652,7 +648,7 @@
 	.filters-toggle {
 		display: none;
 	}
-	.key {
+	li .key {
 		font-weight: 600;
 		font-size: 0.85rem;
 	}
@@ -669,17 +665,37 @@
 		}
 	}
 	@media (max-width: 760px) {
+		/* Phones: cover, title, time, menu, like an album's tracklist; Key and BPM take the
+		   place of Time once the list is sorted or filtered by them. */
 		.cols,
 		li {
-			grid-template-columns: 44px minmax(0, 1fr) 2.25rem 2.5rem auto;
+			grid-template-columns: 44px minmax(0, 1fr) 3rem auto;
 			gap: 0.6rem;
 		}
 		.cols.selecting,
 		.selecting li {
+			grid-template-columns: 1.25rem 44px minmax(0, 1fr) 3rem auto;
+		}
+		.key,
+		.bpm {
+			display: none;
+		}
+		.cols.tuned,
+		.tuned li {
+			grid-template-columns: 44px minmax(0, 1fr) 2.25rem 2.5rem auto;
+		}
+		.cols.tuned.selecting,
+		.tuned.selecting li {
 			grid-template-columns: 1.25rem 44px minmax(0, 1fr) 2.25rem 2.5rem auto;
 		}
-		.len,
-		.cols > :nth-last-child(2) {
+		.tuned .key,
+		.tuned .bpm,
+		.cols.tuned .key,
+		.cols.tuned .bpm {
+			display: revert;
+		}
+		.tuned .len,
+		.cols.tuned .len {
 			display: none;
 		}
 		.buttons {

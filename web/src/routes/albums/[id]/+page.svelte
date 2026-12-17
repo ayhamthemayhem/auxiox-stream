@@ -608,48 +608,53 @@
 			</section>
 		{/if}
 
-		<!-- 9. Admin actions -->
+		<!-- 9. Admin actions: folded away, so the album ends with the album. -->
 		{#if admin && release}
 			<section class="section" aria-labelledby="h-admin">
-				<h2 id="h-admin">Admin</h2>
-				<div class="card admin">
-					<div class="row">
-						<div>
-							<div class="strong">Match</div>
-							{#each release.matches as m (m.local_album_id)}
-								<div class="small muted">
-									<code>{folderName(m.folder)}</code> · {m.status.replace(/_/g, ' ')}
-									{#if m.source}· {m.source.replace(/_/g, ' ')}{/if}
-									{#if m.score != null}· score {percent(m.score)}{/if}
-									{#if m.by_user}· decided by a user{/if}
-								</div>
-							{:else}
-								<div class="small muted">No local folder is linked to this edition.</div>
-							{/each}
+				<details class="admin-box">
+					<summary>
+						<h2 id="h-admin">Admin</h2>
+						<span class="small muted">Match, refresh and edit fields</span>
+					</summary>
+					<div class="card admin">
+						<div class="row">
+							<div>
+								<div class="strong">Match</div>
+								{#each release.matches as m (m.local_album_id)}
+									<div class="small muted">
+										<code>{folderName(m.folder)}</code> · {m.status.replace(/_/g, ' ')}
+										{#if m.source}· {m.source.replace(/_/g, ' ')}{/if}
+										{#if m.score != null}· score {percent(m.score)}{/if}
+										{#if m.by_user}· decided by a user{/if}
+									</div>
+								{:else}
+									<div class="small muted">No local folder is linked to this edition.</div>
+								{/each}
+							</div>
+							<div class="buttons">
+								{#each release.matches as m, i (m.local_album_id)}
+									<a class="btn" href="/review/{m.local_album_id}">
+										<Icon name="review" size={16} /> Fix match{release.matches.length > 1
+											? ` (${i + 1})`
+											: ''}
+									</a>
+								{/each}
+								<button class="btn" onclick={refresh} disabled={!!busy || !release.matches.length}>
+									<Icon name="refresh" size={16} />
+									{busy === 'refresh' ? 'Refreshing…' : 'Refresh metadata'}
+								</button>
+							</div>
 						</div>
-						<div class="buttons">
-							{#each release.matches as m, i (m.local_album_id)}
-								<a class="btn" href="/review/{m.local_album_id}">
-									<Icon name="review" size={16} /> Fix match{release.matches.length > 1
-										? ` (${i + 1})`
-										: ''}
-								</a>
-							{/each}
-							<button class="btn" onclick={refresh} disabled={!!busy || !release.matches.length}>
-								<Icon name="refresh" size={16} />
-								{busy === 'refresh' ? 'Refreshing…' : 'Refresh metadata'}
-							</button>
+						<div class="sub">
+							<div class="strong">Edit fields</div>
+							<p class="small muted">
+								Edited fields are kept when the metadata is refreshed. To hide a credit, use the eye
+								button next to it in Credits.
+							</p>
+							<EditFields {album} {release} onchange={reload} />
 						</div>
 					</div>
-					<div class="sub">
-						<div class="strong">Edit fields</div>
-						<p class="small muted">
-							Edited fields are kept when the metadata is refreshed. To hide a credit, use the eye
-							button next to it in Credits.
-						</p>
-						<EditFields {album} {release} onchange={reload} />
-					</div>
-				</div>
+				</details>
 			</section>
 		{/if}
 	{:else}
@@ -828,9 +833,39 @@
 	.other .t {
 		font-weight: 650;
 	}
+	.admin-box summary {
+		display: flex;
+		align-items: baseline;
+		gap: 0.75rem;
+		min-height: 44px;
+		padding: 0.5rem 0;
+		cursor: pointer;
+		list-style: none;
+	}
+	.admin-box summary::-webkit-details-marker {
+		display: none;
+	}
+	/* A chevron that turns when the section opens. */
+	.admin-box summary::before {
+		content: '';
+		align-self: center;
+		width: 0.45rem;
+		height: 0.45rem;
+		border-right: 1.5px solid var(--fg-muted);
+		border-bottom: 1.5px solid var(--fg-muted);
+		transform: rotate(-45deg);
+		transition: transform 0.15s;
+	}
+	.admin-box[open] summary::before {
+		transform: rotate(45deg);
+	}
+	.admin-box summary h2 {
+		margin: 0;
+	}
 	.admin {
 		display: grid;
 		gap: 1.25rem;
+		margin-top: 0.75rem;
 	}
 	.row {
 		display: flex;

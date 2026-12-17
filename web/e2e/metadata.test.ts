@@ -131,6 +131,8 @@ test('album page shows every section of §6.7', async ({ page }) => {
 
 	// 9. Admin: fix match, refresh, edit fields with revert.
 	const admin = page.getByRole('region', { name: 'Admin' });
+	// Folded away at the foot of the album; open it first.
+	await admin.locator('summary').click();
 	await expect(admin.getByRole('link', { name: /Fix match/ }).first()).toHaveAttribute(
 		'href',
 		/^\/review\//
@@ -178,6 +180,11 @@ test('person page: credits by role, play all and the other tabs', async ({ page 
 	// With no albums of her own, her page opens on Credits and its Play plays them.
 	await expect(page.getByRole('tab', { name: 'Credits' })).toHaveAttribute('aria-selected', 'true');
 	await expect(page.getByRole('button', { name: 'Play all credits' })).toBeVisible();
+	// One row per release, her roles on it in one line; grouped by role on request.
+	const byRelease = page.getByRole('list', { name: 'Credits by release' });
+	await expect(byRelease.getByRole('listitem')).toHaveCount(1);
+	await expect(byRelease).toContainText(/Bass guitar \(3 of 8\) · Composer \(1 of 8\)/);
+	await page.getByRole('combobox', { name: 'Group by' }).selectOption('Role');
 	await expect(page.getByRole('region', { name: /^Bass guitar/ })).toBeVisible();
 
 	// Discography: library only by default.

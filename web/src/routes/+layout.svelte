@@ -238,8 +238,15 @@
 				<span class="mark" aria-hidden="true"></span>
 				<span>Auxiox</span>
 			</a>
-			<!-- The search page has its own box. -->
-			{#if page.url.pathname !== '/search'}<div class="find"><SearchBox /></div>{/if}
+			<!-- The search page has its own box: the rail keeps the slot and marks where you are,
+			     so the nav below never moves. -->
+			<div class="find">
+				{#if page.url.pathname === '/search'}
+					<a class="here" href="/search" aria-current="page">
+						<Icon name="search" size={16} /> Search
+					</a>
+				{:else}<SearchBox />{/if}
+			</div>
 			<nav aria-label="Library">
 				{#each nav as n (n.href)}
 					<a
@@ -630,6 +637,18 @@
 	}
 	.find {
 		padding: 0 0.1rem 0.75rem;
+	}
+	/* Same footprint as the box (40px, 1px border), lit like the current nav item. */
+	.here {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 40px;
+		padding: 0 0.6rem;
+		border: 1px solid var(--bg-lift);
+		background: var(--bg-lift);
+		color: var(--fg);
+		font-weight: 700;
 	}
 	.content {
 		margin-left: var(--sidebar);

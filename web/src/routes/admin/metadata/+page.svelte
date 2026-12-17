@@ -193,7 +193,7 @@
 			<section class="section" aria-labelledby="h-sources">
 				<h2 id="h-sources">Sources</h2>
 				<div class="card tight">
-					<table class="list">
+					<table class="list sources">
 						<thead>
 							<tr>
 								<th>Source</th><th>Status</th><th class="num">Requests</th><th class="num">
@@ -204,8 +204,8 @@
 						<tbody>
 							{#each data.sources as s (s.source)}
 								<tr>
-									<td class="strong">{sourceName(s.source)}</td>
-									<td>
+									<td class="strong name">{sourceName(s.source)}</td>
+									<td class="status">
 										{#if s.enabled}
 											<span class="badge ok">active</span>
 										{:else if s.switched_off}
@@ -229,9 +229,13 @@
 											</div>
 										{/if}
 									</td>
-									<td class="num tabular">{s.requests.toLocaleString()}</td>
-									<td class="num tabular">{s.cache_hits.toLocaleString()}</td>
-									<td>
+									<td class="num tabular" data-label="requests">
+										{s.requests.toLocaleString()}
+									</td>
+									<td class="num tabular" data-label="cached">
+										{s.cache_hits.toLocaleString()}
+									</td>
+									<td class="on">
 										<input
 											type="checkbox"
 											role="switch"
@@ -368,6 +372,54 @@
 	}
 	.num {
 		text-align: right;
+	}
+	/* Phones: each source is a row of its own (name and switch, status under them, then the
+	   counts), not a table that scrolls sideways and hides its switches. */
+	@media (max-width: 600px) {
+		.sources thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+		.sources,
+		.sources tbody {
+			display: block;
+		}
+		.sources tr {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.3rem 0.75rem;
+			padding: 0.75rem 0;
+			border-bottom: 1px solid var(--rule);
+		}
+		.sources tr:last-child {
+			border-bottom: 0;
+		}
+		.sources td {
+			padding: 0;
+			border: 0;
+		}
+		.sources .name {
+			flex: 1;
+		}
+		.sources .on {
+			order: 1;
+		}
+		.sources .status {
+			order: 2;
+			flex-basis: 100%;
+		}
+		.sources .num {
+			order: 3;
+			font-size: 0.85rem;
+			color: var(--fg-muted);
+		}
+		.sources .num::after {
+			content: ' ' attr(data-label);
+		}
 	}
 	.badge.ok {
 		color: var(--ok);

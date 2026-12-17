@@ -50,7 +50,9 @@
 	let libraryOnly = $state(true);
 	let roleFilter = $state('');
 	let decadeFilter = $state('');
-	let groupBy = $state<'role' | 'release'>('role');
+	// By release first: one row per record, the roles on it in one line (not the same
+	// release repeated under each role).
+	let groupBy = $state<'role' | 'release'>('release');
 	let playing = $state<string | null>(null);
 	let openWorks = $state<Record<string, Schemas['WorkDetail'] | 'loading'>>({});
 	// The photo id whose download failed, so the placeholder shows instead of a broken image.
@@ -264,6 +266,9 @@
 		return `${count(releases, 'release')} · ${count(tracks, 'track')}`;
 	}
 
+	function shortTracks(c: Schemas['PersonCredit']) {
+		return c.whole_release ? 'all tracks' : `${c.credited_tracks} of ${c.track_count}`;
+	}
 	function creditTracks(c: Schemas['PersonCredit']) {
 		if (c.whole_release) return `all ${count(c.track_count, 'track')}`;
 		return `${c.credited_tracks} of ${count(c.track_count, 'track')}`;
@@ -651,10 +656,8 @@
 											</span>
 										</span>
 									</a>
-									<span class="small muted what roles">
-										{#each g.items as x (x.credit_id)}
-											<span>{roleName(x)} · {creditTracks(x)}</span>
-										{/each}
+									<span class="small what">
+										{g.items.map((x) => `${roleName(x)} (${shortTracks(x)})`).join(' · ')}
 									</span>
 								</li>
 							{:else}
@@ -1038,15 +1041,12 @@
 		text-decoration-thickness: 1px;
 	}
 	.what {
+		max-width: 50%;
 		text-align: right;
-		flex-shrink: 0;
+		color: var(--fg-muted);
 	}
 	.by-release {
 		margin-top: 1.5rem;
-	}
-	.roles {
-		display: grid;
-		gap: 0.1rem;
 	}
 	.works {
 		list-style: none;

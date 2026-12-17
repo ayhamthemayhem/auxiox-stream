@@ -202,13 +202,13 @@
 	.cols,
 	.row {
 		display: grid;
-		grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem 3rem 11.5rem 3.5rem 2rem auto;
+		grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem 3rem 11.5rem 3.5rem 2rem var(--menu-col);
 		gap: 0.75rem;
 		align-items: center;
 	}
 	.cols.nomix,
 	.row.nomix {
-		grid-template-columns: 2.5rem minmax(0, 1fr) 11.5rem 3.5rem 2rem auto;
+		grid-template-columns: 2.5rem minmax(0, 1fr) 11.5rem 3.5rem 2rem var(--menu-col);
 	}
 	.bpm {
 		text-align: right;
@@ -351,11 +351,11 @@
 	@media (max-width: 1100px) {
 		.cols,
 		.row {
-			grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem 3rem 3.5rem 2rem auto;
+			grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem 3rem 3.5rem 2rem var(--menu-col);
 		}
 		.cols.nomix,
 		.row.nomix {
-			grid-template-columns: 2.5rem minmax(0, 1fr) 3.5rem 2rem auto;
+			grid-template-columns: 2.5rem minmax(0, 1fr) 3.5rem 2rem var(--menu-col);
 		}
 		.fmt {
 			display: none;
@@ -376,7 +376,7 @@
 		.row,
 		.cols.nomix,
 		.row.nomix {
-			grid-template-columns: 2rem minmax(0, 1fr) 3rem auto;
+			grid-template-columns: 2rem minmax(0, 1fr) 3rem var(--menu-col);
 			gap: 0.5rem;
 		}
 		.mix,
@@ -389,13 +389,16 @@
 		}
 	}
 
-	/* The header's last cell stands in for the ⋯ button, so the columns line up. */
-	.cols > :last-child {
-		width: 2rem;
+	/* The ⋯ column is as wide as the ⋯ button on every row, also where a missing track has
+	   none, so the times stay in one column. */
+	.cols,
+	.row {
+		--menu-col: 2rem;
 	}
 	@media (pointer: coarse) {
-		.cols > :last-child {
-			width: 44px;
+		.cols,
+		.row {
+			--menu-col: 44px;
 		}
 	}
 </style>
