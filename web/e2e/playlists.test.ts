@@ -90,7 +90,9 @@ test('make, fill, reorder and share a playlist', async ({ page, browser }) => {
 	// Shared read-only: a member finds it, can play it, cannot change it.
 	await page.getByRole('button', { name: `More for the playlist ${name}` }).click();
 	await page.getByRole('menuitem', { name: 'Who can see it…' }).click();
-	await page.getByRole('radio', { name: /^Shared, read-only/ }).check();
+	// The radio sits inside its card; the card is what takes the click.
+	await page.locator('label.choice', { hasText: 'Shared, read-only' }).click();
+	await expect(page.getByRole('radio', { name: /^Shared, read-only/ })).toBeChecked();
 	await page.keyboard.press('Escape');
 	await expect(page.locator('.kind')).toContainText('Shared, read-only');
 	const url = page.url();
@@ -107,7 +109,8 @@ test('make, fill, reorder and share a playlist', async ({ page, browser }) => {
 	// Private again: gone for the member.
 	await page.getByRole('button', { name: `More for the playlist ${name}` }).click();
 	await page.getByRole('menuitem', { name: 'Who can see it…' }).click();
-	await page.getByRole('radio', { name: /^Private/ }).check();
+	await page.locator('label.choice', { hasText: 'Private' }).click();
+	await expect(page.getByRole('radio', { name: /^Private/ })).toBeChecked();
 	await page.keyboard.press('Escape');
 	await other.reload();
 	await expect(other.getByText('isn’t shared with you')).toBeVisible();

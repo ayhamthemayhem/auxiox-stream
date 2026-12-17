@@ -219,7 +219,7 @@ The whole document sets `font-variant-numeric: tabular-nums`, so track numbers, 
 
 A fixed 232px rail on the left (brand mark, search, navigation, jobs, user) and content on the right; an 80px player bar spans the full width at the bottom and the rail stops above it. Under 760px the rail is replaced by a 58px bottom tab bar (plus the safe-area inset) and a 68px mini player sits above it.
 
-The bottom of the page belongs to the player and, on phones, the tab bar; the layout publishes their combined height as `--chrome-bottom`, and every sticky bar (the tracks selection bar, the review Accept header) sits above it. On phones the library's index pages (Albums, Artists, Tracks, Playlists) carry a row of sub-tabs under the page, since the tab bar has one Library slot.
+The bottom of the page belongs to the player and, on phones, the tab bar; the layout publishes their combined height as `--chrome-bottom`, and every sticky bar (a selection bar, the review Accept header) sits above it. On phones the library's index pages (Albums, Artists, Tracks, Playlists) carry a row of sub-tabs under the page, since the tab bar has one Library slot.
 
 Pages pad 2rem 2.5rem 3.5rem (1.25rem 1rem 2rem on mobile) to a 1440px max width. Page heads align title and actions on the baseline row with 1.75rem below; sections are separated by 2.75rem with 0.9rem under their `h2`.
 
@@ -232,7 +232,7 @@ Breakpoints observed: 760px (mobile shell; tracklists drop the key and tempo col
 Flat by default, ranked by ply. Surfaces do not cast shadows; they sit on a lighter or darker ink. The rail and player sit below the ground; sheets and lifted sheets sit above it.
 
 **Shadow Vocabulary:**
-- `0 8px 24px rgba(0, 0, 0, 0.45)` (`--shadow`; `0 8px 24px rgba(26, 26, 26, 0.14)` on paper): only for things that genuinely float over content: the search results dropdown, menus, sheets (queue, forms, confirmations), the toast, the key and credits popovers, the tracks selection bar, the play square that rises over a card on hover, and the update banner. Now playing does not float: it replaces the page on ground ink, with no shadow.
+- `0 8px 24px rgba(0, 0, 0, 0.45)` (`--shadow`; `0 8px 24px rgba(26, 26, 26, 0.14)` on paper): only for things that genuinely float over content: the search results dropdown, menus, sheets (queue, forms, confirmations), the toast, the key and credits popovers, the selection bar, the play square that rises over a card on hover, and the update banner. Now playing does not float: it replaces the page on ground ink, with no shadow.
 - `inset 0 0 0 1px rgba(255, 255, 255, 0.06)`: the hairline that keeps a dark cover's edge on the ink ground.
 - `inset 0 0 0 1px` in faint grey or violet-soft: outlined badges and the player's format chip, drawn inside so they never add size.
 
@@ -248,7 +248,7 @@ Square corners everywhere (`--radius: 0`): buttons, inputs, radios, cards, badge
 Square, 38px tall, 600 weight at 0.9rem, 0 1rem padding, transitions of 0.15s on background, border and colour.
 - **Default** (`.btn`): transparent with a control-border edge; hover fills with a 6% paper wash.
 - **Primary** (`.btn.primary`): paper stock (paper white, ground-ink text); hover goes to pure white.
-- **Play** (`.btn.play`): spot violet with white type and a play glyph; hover #9333ea, active #7e22ce. Used only where the click starts playback (album, work, artist Play).
+- **Play** (`.btn.play`): spot violet with white type and a play glyph; hover #9333ea, active #7e22ce. It is the page's own Play in its hero (album, playlist, work, artist, label, Tracks), once per page. Play controls inside a section (a role's Play, Play these, a selection's Play) are default buttons with the solid triangle, and the triangle itself means playback only.
 - **Ghost** (`.btn.ghost`): no border until hover wash. **Danger** turns the label red.
 - **Disabled**: 50% opacity, no hover change.
 
@@ -267,7 +267,7 @@ Text links (`.link`) always carry a faint underline (35% of their colour, 1px, o
 ### Navigation
 Rail links are 38px with an icon and 500-weight muted label; hover washes, active sits on lifted ink in paper white at 700. The rail lists search, Home and the library (Albums, Artists, Tracks, Playlists), then the user's playlists with a + to make one. On the search page the rail's search slot becomes a lit "Search" row, so nothing below it moves. Admins get two labelled rows above the user at the bottom, Review matches (with a neutral count of albums waiting) and Administration, a step smaller (34px, 0.9rem); the user row opens Settings. A warn-coloured square beside it appears only while the connection is lost. The mobile tab bar has four slots (Home, Search, Library, You) with a stacked icon and a 0.75rem label, muted when inactive, paper white and bold when active; the library's sub-tabs under the page are underline tabs. Icons are 24-unit stroke SVG paths from `Icon.svelte`; Queue has its own glyph (a box over two lines) so it never reads as the playlist icons.
 
-The Artists A–Z strip dims the letters no name starts with (faint, not links) and, on phones, scrolls in one row that fades at its right edge.
+The Artists A–Z strip dims the letters no name starts with (faint, not links) and, on phones, scrolls in one row that fades at its right edge. Every artist known only from file tags says "From file tags" under its name, so a name listed twice reads as two sources; an admin folds one into the other with "Same person as…" in the artist's ⋯, a sheet that searches artists (the same name first), says there is no undo, and names its button for the outcome ("Make it part of June Hale").
 
 ### Signature: Cover
 A square sleeve. Album art shows in full colour with a 2x srcset; a person's photo is filtered through `var(--duotone)` and overlaid with a 4px halftone dot screen. Under 96px (list rows, the Artists grid) the photo prints in plain grey without the screen: a column of small duotones reads as a wall of violet squares. Without art, the label prints its own sleeve: lifted ink with the title set bold in muted grey at the bottom left, clamped to three lines; at 72px or smaller it always collapses to the initials, centred.
@@ -278,7 +278,7 @@ A card's play square (album, playlist, search hit) rests in lifted ink with a pa
 Two SVG filters defined once in the layout: `#duotone` (ink, a dark violet ink, a violet-tinged grey, a pale highlight) and `#duotone-paper` (the same ramp ending on paper). Both are four-tone, luminance-mapped, and never the spot violet. The violet lives in the shadows; the middle of the ramp stays close to grey, so a portrait beside the hero's violet Play never reads as a second violet field.
 
 ### Signature: Player Bar
-Rail ink, 80px, a hairline top edge, three columns. Left: art at a third of a module, title (600), artist and queue position (0.85rem muted). Centre: shuffle, previous, a 40px square violet play or pause button, next, repeat; tabular times either side of a violet-filled seek bar. Shuffle and repeat are toggles: muted when off, paper white on lifted ink when on; repeat cycles off, the whole queue, and this track (the repeat-one glyph). Right: the key and tempo in muted 600 figures ("8A · 124 BPM", the key's name in its tooltip), the format line in a violet-on-ink chip with a violet-soft inset outline, Add to playlist, Now playing, Queue (lit while its drawer is open), volume (muted fill that turns paper white on hover) and close. Button tooltips carry their keys ("Pause (Space)").
+Rail ink, 80px, a hairline top edge, three columns. Left: art at a third of a module, title (600), artist and queue position (0.85rem muted). Centre: shuffle, previous, a 40px square violet play or pause button, next, repeat; tabular times either side of a violet-filled seek bar. Shuffle and repeat are toggles: muted when off, paper white on lifted ink when on; repeat cycles off, the whole queue, and this track (the repeat-one glyph). Right: the key and tempo in muted 600 figures ("8A · 124 BPM", the key's name in its tooltip), the format line in a violet-on-ink chip with a violet-soft inset outline, Add to playlist, Credits (a labelled button, the liner-sheet glyph and the word; the glyph alone under 1100px), Queue (lit while its drawer is open), volume (muted fill that turns paper white on hover) and close. The art captions itself "Credits" on hover and focus, since it opens the same liner note. Button tooltips carry their keys ("Pause (Space)", "Credits (C)").
 
 On mobile it becomes a mini player: art, title, format line, square violet play, and a 2px violet progress hairline along its top edge. The hairline only shows progress; the whole mini player opens now playing, where the seek bar is.
 
@@ -287,15 +287,17 @@ Rows on hairlines in a grid of number, title, key, tempo, format line, time and 
 
 The tracks page is the crate view of the same rows, with cover thumbnails in place of numbers and a filter bar of plain inputs above: sort, a tempo range, a key, "Include keys that mix" and "Match what's playing". Its Play button is the page's one spot-violet control.
 
+**Select** is the same on Tracks, an album's tracklist and a playlist: a ghost toggle (in the Tracks header, beside an album's "Tracks" heading, above a playlist's columns) that reads Done while on. A checkbox takes the number's place (a column of its own on Tracks); a click picks a row, Shift+click a run. A picked row sits on sheet ink with a 2px paper-white edge, never violet. The selection bar (`SelectionBar.svelte`) floats above the player at the foot of its list: the count, Play, Play next, Add to queue and Add to playlist (one ⋯ in words on phones), the page's own action (a playlist's Take out, undoable), and Clear. It floats, so it carries the shadow, and toasts keep clear of it.
+
 ### Signature: Now playing (the liner note)
-The track's liner note, on ground ink over the whole screen with no shadow: the cover, the title (headline scale on wide screens), the artist (lead), the format line and the transport, then the credits as a definition list (who wrote, played, produced and engineered it, where it was recorded, on which label): role labels in the label style, names at 1.1rem 600 as links with their faint underline, small portraits that show on hover or focus (always on touch). The queue follows, beside it when there is room. Loading shows muted placeholder bars; a failure says "Couldn't load the credits." with a ghost Try again; a track without credits says so and links its album. Its ⋯ holds Add to playlist…, Go to album, Go to artist and, after a rule, Close player; on a phone that menu rises as a sheet titled with the track. Wide screens open it from the player's Now playing button, phones from the whole mini player.
+The track's liner note, on ground ink over the whole screen with no shadow: the cover, the title (headline scale on wide screens), the artist (lead), the format line and the transport, then the credits as a definition list (who wrote, played, produced and engineered it, where it was recorded, on which label): role labels in the label style, names at 1.1rem 600 as links with their faint underline, small portraits that show on hover or focus (always on touch). The queue follows, beside it when there is room. Loading shows muted placeholder bars; a failure says "Couldn't load the credits." with a ghost Try again; a track without credits says so and links its album. Its ⋯ holds Add to playlist…, Go to album, Go to artist and, after a rule, Close player; on a phone that menu rises as a sheet titled with the track. Wide screens open it from the player's Credits button or its art (or C), phones from the whole mini player. A track's credits are laid out the same way wherever they show (`LinerList.svelte`): here at full size, compact under a tracklist row's chevron, and as the writers on a work page.
 
 ### Menus, sheets and the toast
 - **Menu** (`Menu.svelte`, the "⋯" on every track row, card and page head): a lifted sheet beside the button on wide screens, a sheet from the bottom on phones with what it is about as its title. Items are 40px (44px on touch) rows of icon and label; arrow keys move between them. Every track menu offers Play next, Add to queue, Add to playlist…, and the way to its album or artist.
 - **Sheet** (`Sheet.svelte`): a native modal dialog on lifted ink. A drawer from the right for the queue, a centred panel for short forms (new playlist, rename, sharing, delete), the whole screen for now playing on a phone; on phones drawers and panels rise from the bottom.
 - **Confirmation** (`ConfirmSheet.svelte`, through `ask()`): the house sheet for what cannot be taken back: the question as its title, what follows in a sentence, and two buttons named for what they do ("Delete user", "Install and restart"; danger in red). Escape, the backdrop and close all mean no. Never the browser's `confirm()`.
-- **Shortcuts** (`ShortcutList.svelte`): "?" opens a sheet listing the keyboard shortcuts; Settings shows the same table. The search dropdown's footer and the player's tooltips name their keys; touch screens hide the hints.
-- **Toast** (`Toast.svelte`): one short line along the bottom, above the player: what just happened and, when it can be taken back, an Undo (or "Add again", "Open") in paper text.
+- **Shortcuts** (`ShortcutList.svelte`): "?" opens a sheet listing the keyboard shortcuts (Space, ← →, Shift+← →, + −, M, S shuffle, R repeat, Q queue, C credits, Z undo while a message offers it, / search, ?); Settings shows the same table. The search dropdown's footer and the player's tooltips name their keys; touch screens hide the hints. None of them fire while typing in a field.
+- **Toast** (`Toast.svelte`): one short line along the bottom, above the player: what just happened and, when it can be taken back, an Undo (or "Add again", "Open") in paper text. When a sheet closes, focus lands on the toast's action if it has one.
 - **Queue panel** (`QueuePanel.svelte`): what is playing and where it came from, then Next up (drag handle or arrow keys to reorder, × to take out), then what already played.
 
 ### Key cell
@@ -304,7 +306,8 @@ A track's key in a list is a small button with the Camelot code ("8A") in muted 
 ### Playlists
 - **Playlist sleeve** (`PlaylistCover.svelte`): four album covers in a 2×2 grid once the playlist holds four albums, the first album's cover before that, and the printed sleeve (its name) when it is empty.
 - **Playlist card**: the sleeve on the cover module with the neutral play square in its corner on hover (always shown on touch), the name in 650 and a spec line: tracks, length, and whose it is when it was shared.
-- **Playlist page**: the sleeve beside a display title, a kind line ("Playlist", "Shared by …, read-only"), the description and spec line, then Play (violet), Shuffle, "Order for mixing" (when it can be edited; in the ⋯ on phones) and a "⋯" for the rest.
+- **Playlist page**: the sleeve beside a display title, a kind line ("Playlist", "Shared by …, read-only"), the description and spec line, then Play (violet), Shuffle, "Order for mixing" (when it can be edited; in the ⋯ on phones) and a "⋯" for the rest. Order for mixing walks the Camelot wheel from the first track with small tempo steps; tracks with only a tempo follow the keyed ones, and tracks with neither come last.
+- **Transitions**: "Show transitions", a checkbox above the columns (remembered on the device, and turned on by Order for mixing), writes the step from the track before above each row, at the title's edge after a small ↓: "Neighbour key · tempo −3 %", "Relative major", "Same tempo (double time)", "No key to match". Faint by default; a rough step (keys three or more wheel steps apart, or a tempo move past 8 %) reads "Keys clash, 4 steps apart" in muted 600. Words, not colours: violet stays for playback.
 - **Add to playlist** (`PlaylistPicker.svelte`): a sheet that names what is being added ("Hollow Coast · 8 tracks"), a field to create a new playlist, and your playlists, latest changed first, each marked with a check when it already has the tracks ("Has it", "Has 2 of 8"). Rows have a grip handle for dragging or the arrow keys; an entry whose file is gone stays in place, greyed, with its remembered title.
 
 ### Back link
@@ -312,6 +315,10 @@ Detail pages open with "← Albums" (or Artists, Playlists, Review) in muted 600
 
 ### Page states
 - **Missing** (`Missing.svelte`): a detail page whose album, artist, playlist, label, studio or work cannot be shown says what happened in plain words and offers the ways on: its list, search, or Try again.
+- **Load failed** (`LoadFailed.svelte`): a list or page part that could not load says so in one heading ("Couldn’t load the tracks."), what the server said in plain words ("The server didn't answer. Check the connection."), and a Try again; it tries again by itself when the connection comes back. A list keeps what it already showed above it; search keeps the last results, dimmed, under "Couldn’t search.".
+- **Loading** (`PageLoading.svelte`): a detail page loads as its own shape in muted placeholders (a sleeve or a portrait beside title and spec bars, the phone sleeve row on phones), never a lone "Loading…", so nothing jumps when it lands.
+- **Offline mode**: actions that need a metadata source (Match, Search MusicBrainz, Match again automatically) are disabled with the reason beside them ("Off in offline mode"), not left to fail.
+- **Search hits** that matched on something other than their name say why in a muted line: "Close spelling", "Under another name", "In the description".
 - **Admins only**: a member who opens an admin page gets a card ("Only admins can open Administration") with a way home, not a silent redirect.
 - **Empty search**: before typing, a line on what search finds and links to browse; with no results, how to widen the search. Results come in one fixed group order (Artists, Albums, Tracks, Playlists, People, Works, Labels, Studios), with the best hit on top when that order would bury it.
 - **Labels and studios** play: Play all and Shuffle for every release of theirs in the library (`ReleasesPlay.svelte`), none when nothing is. A studio links to a map, never prints raw coordinates.
@@ -330,9 +337,10 @@ Detail pages open with "← Albums" (or Artists, Playlists, Review) in muted 600
 - **Do** keep dark as the default and the paper print opt-in.
 - **Do** keep every action that can be taken back undoable from its toast, and confirm only what cannot (deleting a playlist or a user, installing an update), inline or in the house confirmation sheet, never with a browser prompt.
 - **Do** keep a phone hero to Play, Shuffle and ⋯; an action that would shrink to a bare icon goes in the ⋯ instead.
+- **Do** give every failure a plain sentence and a Try again, and every wait the shape of what is coming.
 
 ### Don't:
-- **Don't** use violet for links, focus, selection states of tabs, choices or nav, badges, checkboxes, cover play squares at rest or decoration.
+- **Don't** use violet for links, focus, selection states of tabs, choices, nav or picked rows, badges, checkboxes, cover play squares at rest, section play controls or decoration; and don't print a second violet Play on a page.
 - **Don't** reveal things on hover that move the line they sit in; reserve the room or put them behind a switch.
 - **Don't** round anything, or use pill shapes.
 - **Don't** wash pages or cards with cover-colour gradients or tint surfaces with violet.

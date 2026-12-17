@@ -32,8 +32,9 @@ Also built ahead of M3:
 - **Playlists**, private by default and shared per playlist, read-only or editable. Make one
   from an album, an artist, a filtered track list, a selection or a person's credits; add to
   one from any track's menu; reorder by dragging or with the keyboard; and "Order for mixing"
-  puts the tracks in Camelot and tempo order. Entries whose file disappears keep their place
-  and come back when the file does ([ADR 0008](docs/decisions/0008-playlists-ahead-of-m3.md)).
+  puts the tracks in Camelot and tempo order, with the step between each pair written out.
+  Entries whose file disappears keep their place and come back when the file does
+  ([ADR 0008](docs/decisions/0008-playlists-ahead-of-m3.md)).
 - **Playing from anywhere**: search results, album and playlist cards, artist pages and a
   person's credits play straight away; every track has Play next and Add to queue; the queue
   panel shows what's next and where it came from; phones get a full-screen player.
@@ -46,6 +47,9 @@ What M1 can do:
   and `CD2/` folders, vinyl side numbering, compilations.
 - Splits credits like `A feat. B` and `A (featuring B)`, and keeps names such as AC/DC
   together.
+- When one person is listed twice (once from file tags, once from MusicBrainz), an admin
+  folds the tag entry into the other with "Same person as…", and later scans keep it there
+  ([ADR 0009](docs/decisions/0009-editions-offline-actions-search-reasons-artist-merge.md)).
 - Files keep their ID when they are moved, renamed or retagged, so history and playlists
   survive library reorganisation.
 - Watches the library folders and rescans what changes, with a full rescan every 24 h as a

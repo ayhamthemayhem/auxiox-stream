@@ -115,8 +115,8 @@ test('album page shows every section of §6.7', async ({ page }) => {
 	await expect(genres).toContainText('Indie Folk');
 	await expect(genres).toContainText('MusicBrainz');
 
-	// 6. Listener data, global numbers with source.
-	const listeners = page.getByRole('region', { name: 'Listener data' });
+	// 6. Listener data, global numbers with source, inside About.
+	const listeners = page.getByRole('region', { name: 'Listeners' });
 	await expect(listeners).toContainText(/1\D?904/);
 	await expect(listeners).toContainText('ListenBrainz');
 

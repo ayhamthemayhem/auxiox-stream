@@ -60,7 +60,8 @@
 {#if shown}
 	<div class="selbar" role="region" aria-label="Selected tracks" bind:this={bar}>
 		<span class="count tabular">{what}</span>
-		<button class="btn play" onclick={() => player.play(tracks, 0, null)} disabled={!tracks.length}>
+		<!-- Neutral: the spot violet is the page's own Play, once (DESIGN.md). -->
+		<button class="btn" onclick={() => player.play(tracks, 0, null)} disabled={!tracks.length}>
 			<Icon name="playSolid" size={16} /> Play
 		</button>
 		<button class="btn wide" onclick={() => player.playNext(tracks)} disabled={!tracks.length}>

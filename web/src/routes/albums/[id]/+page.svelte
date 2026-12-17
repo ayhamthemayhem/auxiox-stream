@@ -459,10 +459,10 @@
 				<h2 id="h-about">About</h2>
 				{#if album.about.descriptions.length}<About descriptions={album.about.descriptions} />{/if}
 				{#if listeners.length}
-					<div class="listeners">
-						<h3 class="small muted">Listeners</h3>
+					<section class="listeners" aria-labelledby="h-listeners">
+						<h3 id="h-listeners" class="small muted">Listeners</h3>
 						<ListenerStats stats={listeners} />
-					</div>
+					</section>
 				{/if}
 			</section>
 		{/if}
