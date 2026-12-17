@@ -317,6 +317,7 @@
 					href="/settings"
 					class:active={active('/settings')}
 					aria-current={active('/settings') ? 'page' : undefined}
+					aria-label="Settings, signed in as {session.me.display_name}"
 					title="Settings for {session.me.username}"
 				>
 					<Icon name="settings" size={18} />
@@ -343,15 +344,13 @@
 						<Icon name="admin" size={18} />
 					</a>
 				{/if}
-				<span
-					class="dot"
-					class:off={!live.connected}
-					role="status"
-					title={live.connected ? 'Connected to the server' : 'Reconnecting to the server…'}
-				>
-					<span class="sr-only">
-						{live.connected ? 'Connected to the server' : 'Reconnecting to the server…'}
-					</span>
+				<!-- Only a lost connection is news: a square while it reconnects, then the banner in
+				     words above the page after a few seconds. -->
+				<span class="link-state" role="status">
+					{#if !live.connected}
+						<span class="dot off" title="Reconnecting to the server…"></span>
+						<span class="sr-only">Reconnecting to the server…</span>
+					{/if}
 				</span>
 			</div>
 		</aside>
@@ -641,14 +640,15 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
+	.link-state {
+		display: inline-flex;
+		align-items: center;
+	}
 	.dot {
 		margin: 0 0.4rem;
 		flex: none;
 		width: 8px;
 		height: 8px;
-		background: var(--fg-faint);
-	}
-	.dot.off {
 		background: var(--warn);
 	}
 	.find {

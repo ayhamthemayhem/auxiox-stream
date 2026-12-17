@@ -448,9 +448,56 @@ table.list th {
 }
 
 input[type='range'],
-input[type='checkbox'],
-input[type='radio'] {
+input[type='checkbox'] {
 	accent-color: var(--fg);
+}
+
+/* Radios are square like everything else: an ink frame, a paper square when chosen. */
+input[type='radio'] {
+	appearance: none;
+	display: inline-grid;
+	place-content: center;
+	flex: none;
+	width: 1rem;
+	height: 1rem;
+	margin: 0;
+	border: 1.5px solid var(--fg-muted);
+	background: transparent;
+	vertical-align: -0.15em;
+	cursor: pointer;
+}
+
+input[type='radio']::before {
+	content: '';
+	width: 0.5rem;
+	height: 0.5rem;
+	background: var(--fg);
+	transform: scale(0);
+	transition: transform 0.12s;
+}
+
+input[type='radio']:checked {
+	border-color: var(--fg);
+}
+
+input[type='radio']:checked::before {
+	transform: scale(1);
+}
+
+input[type='radio']:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+}
+
+input[type='radio']:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	input[type='radio']::before {
+		transition: none;
+	}
 }
 
 .sr-only {

@@ -440,37 +440,41 @@
 						{/each}
 					</tbody>
 				</table>
-				<form class="inline" onsubmit={addUser}>
-					<input
-						class="input"
-						placeholder="Username"
-						aria-label="Username"
-						bind:value={newUser.username}
-						required
-						autocapitalize="none"
-					/>
-					<input
-						class="input"
-						placeholder="Display name"
-						aria-label="Display name"
-						bind:value={newUser.display_name}
-					/>
-					<input
-						class="input"
-						placeholder="Password (8+)"
-						aria-label="Password, at least 8 characters"
-						type="password"
-						bind:value={newUser.password}
-						minlength="8"
-						required
-						autocomplete="new-password"
-					/>
-					<select class="input" aria-label="Role for the new user" bind:value={newUser.role}>
-						<option value="member">Member</option>
-						<option value="admin">Admin</option>
-					</select>
+				<form class="inline add" onsubmit={addUser}>
+					<label class="field">
+						Username
+						<input
+							class="input"
+							bind:value={newUser.username}
+							required
+							autocapitalize="none"
+							autocomplete="off"
+						/>
+					</label>
+					<label class="field">
+						<span>Display name <span class="faint">(optional)</span></span>
+						<input class="input" bind:value={newUser.display_name} autocomplete="off" />
+					</label>
+					<label class="field">
+						<span>Password <span class="faint">(8+ characters)</span></span>
+						<input
+							class="input"
+							type="password"
+							bind:value={newUser.password}
+							minlength="8"
+							required
+							autocomplete="new-password"
+						/>
+					</label>
+					<label class="field">
+						Role
+						<select class="input" bind:value={newUser.role}>
+							<option value="member">Member</option>
+							<option value="admin">Admin</option>
+						</select>
+					</label>
 					<button class="btn primary" type="submit" disabled={!!busy}>
-						<Icon name="plus" size={18} /> Add
+						<Icon name="plus" size={18} /> Add user
 					</button>
 				</form>
 			</div>
@@ -609,6 +613,10 @@
 	}
 	.inline.two {
 		grid-template-columns: 1fr auto;
+	}
+	/* Labelled fields sit on one baseline with the button. */
+	.inline.add {
+		align-items: end;
 	}
 	.chips {
 		display: flex;

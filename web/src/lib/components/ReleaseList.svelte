@@ -50,8 +50,16 @@
 	li:hover {
 		background: var(--bg-hover);
 	}
-	li.out {
-		opacity: 0.55;
+	/* Not in the library: said by the badge; the text steps down a token (still readable),
+	   only the picture fades. */
+	li.out .t {
+		color: var(--fg-muted);
+	}
+	li.out .txt .small {
+		color: var(--fg-faint);
+	}
+	li.out .thumb {
+		opacity: 0.5;
 	}
 	.rel {
 		display: flex;

@@ -9,6 +9,7 @@
 	import { creditDetails, creditHref, fullTrackCredits, groupByRole } from '#lib/credits.js';
 	import { duration, formatBpm, formatLine } from '#lib/format.js';
 	import { canPlay } from '#lib/playable.js';
+	import { roving } from '#lib/roving.js';
 	import { player } from '#lib/stores/player.svelte.js';
 	import Credits from './Credits.svelte';
 	import Icon from './Icon.svelte';
@@ -56,127 +57,146 @@
 		</span>{/if}<span class="fmt">Format</span><span class="len">Time</span><span class="more-space"
 	></span><span></span>
 </div>
-{#each release.media as medium (medium.id)}
-	{#if multiDisc || medium.title}
-		<h3 class="disc">
-			<Icon name="disc" size={16} />
-			<span>Disc {medium.position}{medium.title ? ` — ${medium.title}` : ''}</span>
-			{#if medium.format}<span class="faint small">{medium.format}</span>{/if}
-		</h3>
-	{/if}
-	<ol class="tracklist">
-		{#each medium.tracks as t (t.id)}
-			{@const playing = player.isCurrent(t.id)}
-			{@const playable = canPlay(t.files[0])}
-			{@const tc = fullTrackCredits(credits, t.id)}
-			{@const p = byId.get(t.id)}
-			<li
-				id="track-{t.id}"
-				class:missing={!t.files.length}
-				class:playing
-				class:selected={selected === t.id}
-			>
-				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-				<div
-					class="row"
-					class:nomix={!hasMix}
-					class:can-play={playable}
-					onclick={(e) => playable && rowPlay(e, t.id)}
-					ondblclick={(e) => playable && rowPlay(e, t.id)}
+<!-- One Tab stop for the whole list: arrows move between tracks and across a track's
+     buttons (lib/roving.ts). -->
+<div class="tl" use:roving>
+	<p class="sr-only">
+		Up and down arrows move between tracks, left and right between a track’s buttons.
+	</p>
+	{#each release.media as medium (medium.id)}
+		{#if multiDisc || medium.title}
+			<h3 class="disc">
+				<Icon name="disc" size={16} />
+				<span>Disc {medium.position}{medium.title ? ` — ${medium.title}` : ''}</span>
+				{#if medium.format}<span class="faint small">{medium.format}</span>{/if}
+			</h3>
+		{/if}
+		<ol class="tracklist">
+			{#each medium.tracks as t (t.id)}
+				{@const playing = player.isCurrent(t.id)}
+				{@const playable = canPlay(t.files[0])}
+				{@const tc = fullTrackCredits(credits, t.id)}
+				{@const p = byId.get(t.id)}
+				<li
+					id="track-{t.id}"
+					class:missing={!t.files.length}
+					class:playing
+					class:selected={selected === t.id}
 				>
-					{#if playable}
-						<button
-							class="no tabular"
-							onclick={() => onplay(t.id)}
-							aria-label={playing && player.playing ? `Pause ${t.title}` : `Play ${t.title}`}
-						>
-							<span class="num">
-								{#if playing}<Playing />{:else}{t.number}{/if}
-							</span>
-							<span class="icon">
-								<Icon name={playing && player.playing ? 'pauseSolid' : 'playSolid'} size={14} />
-							</span>
-						</button>
-					{:else}
-						<span class="no tabular"><span class="num">{t.number}</span></span>
-					{/if}
-					<span class="title">
-						<span class="name">{t.title}</span>
-						{#if t.artist_credit.length}
-							<span class="small muted"><Credits credit={t.artist_credit} /></span>
+					<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+					<div
+						class="row"
+						class:nomix={!hasMix}
+						class:can-play={playable}
+						onclick={(e) => playable && rowPlay(e, t.id)}
+						ondblclick={(e) => playable && rowPlay(e, t.id)}
+					>
+						{#if playable}
+							<button
+								class="no tabular"
+								onclick={() => onplay(t.id)}
+								aria-label={playing && player.playing ? `Pause ${t.title}` : `Play ${t.title}`}
+							>
+								<span class="num">
+									{#if playing}<Playing />{:else}{t.number}{/if}
+								</span>
+								<span class="icon">
+									<Icon name={playing && player.playing ? 'pauseSolid' : 'playSolid'} size={14} />
+								</span>
+							</button>
+						{:else}
+							<span class="no tabular"><span class="num">{t.number}</span></span>
 						{/if}
-						{#if !t.files.length}
-							<span class="small faint">Not in library</span>
-						{:else if !playable}
-							<span class="small faint">{formatLine(t.files[0])} · can't play in this browser</span>
+						<span class="title">
+							<span class="name">{t.title}</span>
+							{#if t.artist_credit.length}
+								<span class="small muted"><Credits credit={t.artist_credit} /></span>
+							{/if}
+							{#if !t.files.length}
+								<span class="small faint">Not in library</span>
+							{:else if !playable}
+								<span class="small faint">
+									{formatLine(t.files[0])} · can't play in this browser
+								</span>
+							{/if}
+						</span>
+						{#if hasMix}
+							<span class="mix key muted">
+								{#if t.files[0]?.key}<span class="sr-only">Key</span>{/if}
+								<KeyCell file={t.files[0]} />
+							</span>
+							<span class="mix bpm tabular muted">
+								{#if t.files[0]?.tempo?.bpm}<span class="sr-only">Tempo</span>{/if}
+								{formatBpm(t.files[0]?.tempo?.bpm)}
+								{#if t.files[0]?.tempo?.bpm}<span class="sr-only">BPM</span>{/if}
+							</span>
 						{/if}
-					</span>
-					{#if hasMix}
-						<span class="mix key muted"><KeyCell file={t.files[0]} /></span>
-						<span class="mix bpm tabular muted">{formatBpm(t.files[0]?.tempo?.bpm)}</span>
-					{/if}
-					<span class="fmt small faint">{t.files[0] ? formatLine(t.files[0]) : ''}</span>
-					<span class="len tabular muted">{duration(t.length_ms)}</span>
-					{#if tc.length}
-						<button
-							class="more"
-							aria-expanded={!!open[t.id]}
-							aria-controls="tc-{t.id}"
-							aria-label="Credits for {t.title}"
-							onclick={() => (open[t.id] = !open[t.id])}
-						>
-							<Icon name="chevron" size={16} />
-						</button>
-					{:else}
-						<span class="more-space"></span>
-					{/if}
-					{#if p && t.files.length}
-						<TrackMenu
-							tracks={[p]}
-							label={t.title}
-							album={false}
-							extra={tc.length
-								? [
-										{
-											label: open[t.id] ? 'Hide credits' : 'Show credits',
-											icon: 'chevron',
-											run: () => (open[t.id] = !open[t.id])
-										}
-									]
-								: []}
-						/>
-					{:else}
-						<span></span>
-					{/if}
-				</div>
-				{#if open[t.id]}
-					<div class="tc small" id="tc-{t.id}">
-						{#each groupByRole(tc) as g (g.category)}
-							{#each g.roles as r (r.key)}
-								<div>
-									<span class="role">{r.name}</span>
-									<span class="faint">—</span>
-									<!-- Under one track "all tracks" says nothing, so it is left out here. -->
-									{#each r.credits as c (c.id)}
-										{@const href = creditHref(c)}
-										{@const d = creditDetails({ ...c, track_numbers: [] })}
-										<span class="who">
-											{#if href}<a class="link" {href}>
-													{c.name}
-												</a>{:else}{c.name}{/if}{#if d.length}<span class="muted extra">
-													({d.join(', ')})
-												</span>{/if}
-										</span>
-									{/each}
-								</div>
-							{/each}
-						{/each}
+						<span class="fmt small faint">{t.files[0] ? formatLine(t.files[0]) : ''}</span>
+						<span class="len tabular muted">
+							<span class="sr-only">Length</span>
+							{duration(t.length_ms)}
+						</span>
+						{#if tc.length}
+							<button
+								class="more"
+								aria-expanded={!!open[t.id]}
+								aria-controls="tc-{t.id}"
+								aria-label="Credits for {t.title}"
+								onclick={() => (open[t.id] = !open[t.id])}
+							>
+								<Icon name="chevron" size={16} />
+							</button>
+						{:else}
+							<span class="more-space"></span>
+						{/if}
+						{#if p && t.files.length}
+							<TrackMenu
+								tracks={[p]}
+								label={t.title}
+								album={false}
+								extra={tc.length
+									? [
+											{
+												label: open[t.id] ? 'Hide credits' : 'Show credits',
+												icon: 'chevron',
+												run: () => (open[t.id] = !open[t.id])
+											}
+										]
+									: []}
+							/>
+						{:else}
+							<span></span>
+						{/if}
 					</div>
-				{/if}
-			</li>
-		{/each}
-	</ol>
-{/each}
+					{#if open[t.id]}
+						<div class="tc small" id="tc-{t.id}">
+							{#each groupByRole(tc) as g (g.category)}
+								{#each g.roles as r (r.key)}
+									<div>
+										<span class="role">{r.name}</span>
+										<span class="faint">—</span>
+										<!-- Under one track "all tracks" says nothing, so it is left out here. -->
+										{#each r.credits as c (c.id)}
+											{@const href = creditHref(c)}
+											{@const d = creditDetails({ ...c, track_numbers: [] })}
+											<span class="who">
+												{#if href}<a class="link" {href}>
+														{c.name}
+													</a>{:else}{c.name}{/if}{#if d.length}<span class="muted extra">
+														({d.join(', ')})
+													</span>{/if}
+											</span>
+										{/each}
+									</div>
+								{/each}
+							{/each}
+						</div>
+					{/if}
+				</li>
+			{/each}
+		</ol>
+	{/each}
+</div>
 
 <style>
 	.disc {
@@ -187,7 +207,7 @@
 		margin: 1.25rem 0 0.4rem;
 		color: var(--fg-muted);
 	}
-	.disc:first-child {
+	.disc:first-of-type {
 		margin-top: 0;
 	}
 	.tracklist {
