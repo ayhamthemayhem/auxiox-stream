@@ -347,6 +347,7 @@
 						<TrackMenu
 							tracks={queue.filter((t) => t.file_id)}
 							label={release?.title ?? album?.title ?? ''}
+							name="More for the album {release?.title ?? album?.title ?? ''}"
 							album={false}
 							extra={inLibrary.length > 1
 								? [{ label: 'Default edition…', icon: 'disc', run: () => (defaultsOpen = true) }]

@@ -180,6 +180,18 @@
 		return lifeSpan(m.begin_date, m.end_date, m.ended);
 	}
 
+	/** "Former member · 2008–2015", "Original member · since 2008": said in words, not faded. */
+	function memberLine(m: Schemas['Membership']) {
+		const status = m.ended
+			? m.original
+				? 'Former original member'
+				: 'Former member'
+			: m.original
+				? 'Original member'
+				: null;
+		return [status, years(m)].filter(Boolean).join(' · ');
+	}
+
 	// Discography (PER-003)
 	type DiscItem = {
 		key: string;
@@ -509,14 +521,12 @@
 				<h2 id="h-members">{about.members.length ? 'Members' : 'Member of'}</h2>
 				<ul class="members">
 					{#each about.members.length ? about.members : about.member_of as m (m.artist_id + (m.begin_date ?? ''))}
-						<li class="card member" class:past={m.ended}>
+						<li class="card member">
 							<a class="link strong" href="/artists/{m.artist_id}">{m.name}</a>
 							{#if m.roles.filter((r) => r !== 'original').length}
 								<span class="small">{m.roles.filter((r) => r !== 'original').join(', ')}</span>
 							{/if}
-							<span class="small muted">
-								{years(m)}{#if m.original}{years(m) ? ' · ' : ''}original member{/if}
-							</span>
+							<span class="small muted">{memberLine(m)}</span>
 						</li>
 					{/each}
 				</ul>
@@ -524,9 +534,9 @@
 					<h3 class="sub">Member of</h3>
 					<ul class="members">
 						{#each about.member_of as m (m.artist_id + (m.begin_date ?? ''))}
-							<li class="card member" class:past={m.ended}>
+							<li class="card member">
 								<a class="link strong" href="/artists/{m.artist_id}">{m.name}</a>
-								<span class="small muted">{years(m)}</span>
+								<span class="small muted">{memberLine(m)}</span>
 							</li>
 						{/each}
 					</ul>
@@ -913,9 +923,6 @@
 		gap: 0.15rem;
 		padding: 0.7rem 1rem;
 		min-width: 180px;
-	}
-	.member.past {
-		opacity: 0.8;
 	}
 	.sub {
 		font-size: 1rem;

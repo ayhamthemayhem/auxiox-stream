@@ -5,6 +5,7 @@
 	// liner note) from the cover; on a phone the whole mini player opens now playing.
 	import { withKey } from '#lib/shortcuts.js';
 	import { duration, formatLine, keyTitle, mixLine } from '#lib/format.js';
+	import { toast } from '#lib/stores/toast.svelte.js';
 	import { player } from '#lib/stores/player.svelte.js';
 	import { picker } from '#lib/stores/playlists.svelte.js';
 	import { session } from '#lib/stores/session.svelte.js';
@@ -210,7 +211,14 @@
 					aria-valuetext="{Math.round(loud * 100)}%"
 				/>
 			</div>
-			<button class="icon-btn close" onclick={() => player.close()} aria-label="Close the player">
+			<button
+				class="icon-btn close"
+				onclick={() => {
+					player.close();
+					void toast.focusAction();
+				}}
+				aria-label="Close the player"
+			>
 				<Icon name="x" size={18} />
 			</button>
 		</div>
@@ -307,7 +315,7 @@
 		color: var(--fg-muted);
 	}
 	.count {
-		color: var(--fg-faint);
+		color: var(--fg-muted);
 	}
 	.fmt-line {
 		display: none;

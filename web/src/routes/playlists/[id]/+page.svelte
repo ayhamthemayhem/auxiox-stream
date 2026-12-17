@@ -391,7 +391,7 @@
 							<Icon name="sparkle" size={18} /> Order for mixing
 						</button>
 					{/if}
-					<Menu items={menu} label="More for {p.name}" title={p.name} />
+					<Menu items={menu} label="More for the playlist {p.name}" title={p.name} />
 				</div>
 			</div>
 		</header>

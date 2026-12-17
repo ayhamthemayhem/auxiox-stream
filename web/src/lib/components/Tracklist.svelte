@@ -264,6 +264,8 @@
 	.c-no {
 		text-align: right;
 	}
+	/* Keyboard focus anywhere in a row washes the whole row, as the pointer does. */
+	.tracklist li:has(:focus-visible),
 	.tracklist li:hover {
 		background: var(--bg-hover);
 	}

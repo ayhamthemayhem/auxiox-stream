@@ -3,6 +3,7 @@
 	// it can be taken back, Undo. A lifted sheet that floats, so it carries the shadow.
 	import { player } from '#lib/stores/player.svelte.js';
 	import { toast } from '#lib/stores/toast.svelte.js';
+	import { withKey } from '#lib/shortcuts.js';
 	import Icon from './Icon.svelte';
 </script>
 
@@ -20,7 +21,13 @@
 			>
 				<span class="msg">{toast.current.message}</span>
 				{#if toast.current.action}
-					<button class="act" onclick={() => toast.run()}>{toast.current.action.label}</button>
+					<button
+						class="act"
+						onclick={() => toast.run()}
+						title={withKey(toast.current.action.label, 'Z')}
+					>
+						{toast.current.action.label}
+					</button>
 				{/if}
 				<button class="close" onclick={() => toast.dismiss()} aria-label="Dismiss">
 					<Icon name="x" size={16} />

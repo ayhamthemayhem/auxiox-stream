@@ -1,5 +1,6 @@
 // One short message at a time along the bottom ("Added to Late night · Undo"). It stays
-// for six seconds, longer while the pointer or focus is on it.
+// for six seconds, longer while the pointer or focus is on it. Z runs its action.
+import { tick } from 'svelte';
 
 export interface ToastAction {
 	label: string;
@@ -41,6 +42,16 @@ class Toasts {
 		const action = this.current?.action;
 		this.dismiss();
 		action?.run();
+	}
+
+	/** After the control that had focus went away (closing the player): focus moves to the
+	 *  message's action, or to the page, never to nothing. */
+	async focusAction() {
+		await tick();
+		// After any sheet that was open has handed focus back to its (now gone) opener.
+		await new Promise((r) => requestAnimationFrame(r));
+		const act = document.querySelector<HTMLElement>('.toast .act');
+		(act ?? document.getElementById('main'))?.focus();
 	}
 
 	#arm() {

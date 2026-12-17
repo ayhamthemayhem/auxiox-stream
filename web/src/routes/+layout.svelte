@@ -20,6 +20,7 @@
 	import { playlists } from '#lib/stores/playlists.svelte.js';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { title } from '#lib/stores/title.svelte.js';
+	import { toast } from '#lib/stores/toast.svelte.js';
 	import { theme } from '#lib/stores/theme.svelte.js';
 	import type { LayoutProps } from './$types';
 
@@ -45,6 +46,12 @@
 	function active(href: string) {
 		const p = page.url.pathname;
 		return href === '/' ? p === '/' : p === href || p.startsWith(href + '/');
+	}
+
+	/** "page" on the section's own page; "true" on a page inside it (an album under Albums). */
+	function current(href: string): 'page' | 'true' | undefined {
+		if (page.url.pathname === href) return 'page';
+		return active(href) ? 'true' : undefined;
 	}
 
 	// The phone's Library tab returns to the section last open there.
@@ -148,6 +155,12 @@
 		if (e.key === '?') {
 			e.preventDefault();
 			showKeys = true;
+			return;
+		}
+		// Z takes back what the message along the bottom offers to undo.
+		if ((e.key === 'z' || e.key === 'Z') && toast.current?.action) {
+			e.preventDefault();
+			toast.run();
 			return;
 		}
 		if (!player.current) return;
@@ -260,19 +273,16 @@
 			</div>
 			<nav aria-label="Library">
 				{#each nav as n (n.href)}
-					<a
-						href={n.href}
-						class:active={active(n.href)}
-						aria-current={page.url.pathname === n.href ? 'page' : undefined}
-					>
+					<a href={n.href} class:active={active(n.href)} aria-current={current(n.href)}>
 						<Icon name={n.icon} />
 						<span>{n.label}</span>
 					</a>
 				{/each}
 			</nav>
-			<section class="lists" aria-labelledby="lists-head">
+			<!-- A labelled list, not a heading: it would come before every page's h1. -->
+			<nav class="lists" aria-labelledby="lists-head">
 				<div class="lists-head">
-					<h2 id="lists-head" class="small">Your playlists</h2>
+					<span id="lists-head" class="small">Your playlists</span>
 					<button
 						class="add"
 						onclick={() => (makingPlaylist = true)}
@@ -309,25 +319,21 @@
 				{:else if playlists.loaded}
 					<p class="small faint none">Make one with + or from any track’s ⋯ menu.</p>
 				{/if}
-			</section>
+			</nav>
 			<div class="jobs"><JobProgress /></div>
 			{#if session.isAdmin}
 				<nav class="tools" aria-label="Server">
 					<a
 						href="/review"
 						class:active={active('/review')}
-						aria-current={active('/review') ? 'page' : undefined}
+						aria-current={current('/review')}
 						aria-label={toReview ? `Review matches: ${toReview} waiting` : undefined}
 					>
 						<Icon name="review" size={18} />
 						<span>Review matches</span>
 						{#if toReview}<span class="count tabular" aria-hidden="true">{toReview}</span>{/if}
 					</a>
-					<a
-						href="/admin"
-						class:active={active('/admin')}
-						aria-current={active('/admin') ? 'page' : undefined}
-					>
+					<a href="/admin" class:active={active('/admin')} aria-current={current('/admin')}>
 						<Icon name="admin" size={18} />
 						<span>Administration</span>
 					</a>
@@ -338,7 +344,7 @@
 					class="me"
 					href="/settings"
 					class:active={active('/settings')}
-					aria-current={active('/settings') ? 'page' : undefined}
+					aria-current={current('/settings')}
 					aria-label="Settings, signed in as {session.me.display_name}"
 					title="Settings for {session.me.username}"
 				>
@@ -365,11 +371,7 @@
 			{#if libraryIndex}
 				<nav class="libtabs" aria-label="Library sections">
 					{#each LIBRARY as n (n.href)}
-						<a
-							href={n.href}
-							class:active={active(n.href)}
-							aria-current={active(n.href) ? 'page' : undefined}
-						>
+						<a href={n.href} class:active={active(n.href)} aria-current={current(n.href)}>
 							{n.label}
 						</a>
 					{/each}
@@ -389,7 +391,11 @@
 
 		<nav class="tabbar" aria-label="Sections">
 			{#each tabs as n (n.label)}
-				<a href={n.href} class:active={n.on} aria-current={n.on ? 'page' : undefined}>
+				<a
+					href={n.href}
+					class:active={n.on}
+					aria-current={n.on ? (page.url.pathname === n.href ? 'page' : 'true') : undefined}
+				>
 					<Icon name={n.icon} size={22} />
 					<span>{n.label}</span>
 				</a>
@@ -523,7 +529,7 @@
 		justify-content: space-between;
 		padding: 0 0.2rem 0.35rem 0.7rem;
 	}
-	.lists-head h2 {
+	.lists-head span {
 		font-size: 0.78rem;
 		font-weight: 600;
 		letter-spacing: 0.01em;

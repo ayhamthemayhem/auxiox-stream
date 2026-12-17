@@ -9,6 +9,7 @@
 	import { duration, formatLine, keyTitle, mixLine } from '#lib/format.js';
 	import type { MenuItem } from '#lib/menu.js';
 	import { releaseDetail } from '#lib/releases.js';
+	import { toast } from '#lib/stores/toast.svelte.js';
 	import { player } from '#lib/stores/player.svelte.js';
 	import { picker } from '#lib/stores/playlists.svelte.js';
 	import Cover from './Cover.svelte';
@@ -90,6 +91,7 @@
 						run: () => {
 							onclose();
 							player.close();
+							void toast.focusAction();
 						}
 					}
 				]

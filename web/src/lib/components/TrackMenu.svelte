@@ -12,7 +12,8 @@
 		tracks,
 		label,
 		album = true,
-		extra = []
+		extra = [],
+		name
 	}: {
 		tracks: Schemas['PlayableTrack'][];
 		/** What the tracks are: a title, "Hollow Coast". */
@@ -20,6 +21,9 @@
 		/** Offer "Go to album" (not on the album's own page). */
 		album?: boolean;
 		extra?: (MenuItem | null)[];
+		/** The button's name when "More for {label}" could be mistaken for a row's: a hero's
+		 *  "More for the album Hollow Coast" beside its track "Hollow Coast". */
+		name?: string;
 	} = $props();
 
 	const playable = $derived(tracks.some((t) => canPlayTrack(t)));
@@ -58,4 +62,4 @@
 	]);
 </script>
 
-<Menu {items} label="More for {label}" title={label} />
+<Menu {items} label={name ?? `More for ${label}`} title={label} />

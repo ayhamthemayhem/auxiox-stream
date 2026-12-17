@@ -6,6 +6,7 @@ export const SHORTCUTS: [string[], string][] = [
 	[['←', '→'], 'Back or forward 10 seconds'],
 	[['Shift ←', 'Shift →'], 'Previous or next track'],
 	[['M'], 'Mute or unmute'],
+	[['Z'], 'Undo, while a message offers it'],
 	[['/'], 'Search'],
 	[['?'], 'This list']
 ];

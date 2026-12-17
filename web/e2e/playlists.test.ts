@@ -28,7 +28,10 @@ test('make, fill, reorder and share a playlist', async ({ page, browser }) => {
 	if (isMobile()) {
 		// Phones keep the hero to Play, Shuffle and ⋯.
 		// (Track 8 is also called Hollow Coast: the hero's ⋯ is the one in the header.)
-		await page.locator('header').getByRole('button', { name: 'More for Hollow Coast' }).click();
+		await page
+			.locator('header')
+			.getByRole('button', { name: 'More for the album Hollow Coast' })
+			.click();
 		await page.getByRole('menuitem', { name: 'Add to playlist…' }).click();
 	} else {
 		await page.getByRole('button', { name: 'Add to playlist' }).click();
@@ -85,7 +88,7 @@ test('make, fill, reorder and share a playlist', async ({ page, browser }) => {
 	await shot(page, '9-playlist');
 
 	// Shared read-only: a member finds it, can play it, cannot change it.
-	await page.getByRole('button', { name: `More for ${name}` }).click();
+	await page.getByRole('button', { name: `More for the playlist ${name}` }).click();
 	await page.getByRole('menuitem', { name: 'Who can see it…' }).click();
 	await page.getByRole('radio', { name: /^Shared, read-only/ }).check();
 	await page.keyboard.press('Escape');
@@ -102,7 +105,7 @@ test('make, fill, reorder and share a playlist', async ({ page, browser }) => {
 	await expect(other.locator('[data-handle]')).toHaveCount(0);
 
 	// Private again: gone for the member.
-	await page.getByRole('button', { name: `More for ${name}` }).click();
+	await page.getByRole('button', { name: `More for the playlist ${name}` }).click();
 	await page.getByRole('menuitem', { name: 'Who can see it…' }).click();
 	await page.getByRole('radio', { name: /^Private/ }).check();
 	await page.keyboard.press('Escape');
