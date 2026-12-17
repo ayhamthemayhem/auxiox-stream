@@ -3,6 +3,7 @@
 	// entries, which the owner (and everyone, when shared as editable) can drag or move with
 	// the arrow keys, and take out again. Entries no longer in the library keep their place,
 	// greyed, with the text they had when they were added.
+	import PlayButton from '#lib/components/PlayButton.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { tick } from 'svelte';
@@ -115,9 +116,13 @@
 	}
 
 	/** A tap on a touch screen or a double click plays; clicks on links and buttons are theirs. */
+	/** The row last clicked: marked, so a double click is seen to be next. */
+	let marked = $state<number | null>(null);
+
 	function rowPlay(e: MouseEvent, i: number) {
 		if ((e.target as Element).closest('a, button, input, select, [popover]')) return;
 		if (e.type === 'dblclick' || matchMedia('(pointer: coarse)').matches) playFrom(i);
+		else marked = i;
 	}
 
 	// Changes to the order go out one at a time, each with the order as it is then.
@@ -348,13 +353,11 @@
 					{playlistSpec(p, count, longDuration)} · changed {relativeTime(p.updated_at)}
 				</p>
 				<div class="actions">
-					<button
-						class="btn play"
-						onclick={() => player.play(queue, 0, context)}
+					<PlayButton
+						href={context?.href}
+						onplay={() => player.play(queue, 0, context)}
 						disabled={!canPlay}
-					>
-						<Icon name="playSolid" size={16} /> Play
-					</button>
+					/>
 					<button class="btn" onclick={() => player.shuffle(queue, context)} disabled={!canPlay}>
 						<Icon name="shuffle" size={18} /> Shuffle
 					</button>
@@ -398,7 +401,7 @@
 						{@const t = e.track}
 						{@const playing = !!t && player.isCurrent(t.track_id)}
 						{@const playable = !!t && canPlayTrack(t)}
-						<li data-index={i} class:missing={e.missing} class:playing>
+						<li data-index={i} class:missing={e.missing} class:playing class:marked={marked === i}>
 							<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 							<div
 								class="row"
@@ -427,7 +430,12 @@
 										<span class="num">
 											{#if playing}<Playing />{:else}{i + 1}{/if}
 										</span>
-										<span class="icon"><Icon name="playSolid" size={14} /></span>
+										<span class="icon">
+											<Icon
+												name={playing && player.playing ? 'pauseSolid' : 'playSolid'}
+												size={14}
+											/>
+										</span>
 									</button>
 								{:else}
 									<span class="no tabular"><span class="num">{i + 1}</span></span>
@@ -685,13 +693,17 @@
 		display: none;
 		color: var(--accent-ink);
 	}
-	button.no:hover .num,
+	/* Hovering anywhere on a row turns its number into the play glyph. */
+	.row:hover button.no .num,
 	button.no:focus-visible .num {
 		visibility: hidden;
 	}
-	button.no:hover .icon,
+	.row:hover button.no .icon,
 	button.no:focus-visible .icon {
 		display: grid;
+	}
+	li.marked {
+		background: var(--bg-lift);
 	}
 	.title {
 		display: grid;

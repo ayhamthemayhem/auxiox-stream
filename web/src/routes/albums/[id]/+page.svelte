@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Album page (§6.7): header, then tracklist, about, release facts, credits, genres and
 	// tags, listener data, other editions, links and the admin actions.
+	import PlayButton from '#lib/components/PlayButton.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { tick } from 'svelte';
@@ -306,13 +307,11 @@
 					{#if formatSummary}<span class="badge accent">{formatSummary}</span>{/if}
 				</div>
 				<div class="actions">
-					<button
-						class="btn play"
-						onclick={() => player.play(queue, 0, context)}
+					<PlayButton
+						href={context?.href}
+						onplay={() => player.play(queue, 0, context)}
 						disabled={!canPlay}
-					>
-						<Icon name="playSolid" size={16} /> Play
-					</button>
+					/>
 					<button class="btn" onclick={() => player.shuffle(queue, context)} disabled={!canPlay}>
 						<Icon name="shuffle" size={18} /> Shuffle
 					</button>

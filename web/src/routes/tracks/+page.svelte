@@ -220,12 +220,17 @@
 		anchor = null;
 	}
 
-	/** A tap on a touch screen plays the row (or picks it while selecting); a double click too. */
+	/** The row last clicked: marked, so a double click is seen to be next. */
+	let marked = $state<string | null>(null);
+
+	/** A tap on a touch screen plays the row (or picks it while selecting); a double click
+	 *  too, and a single click marks it. */
 	function rowTap(e: MouseEvent, i: number) {
 		if ((e.target as Element).closest('a, button, input, label, [popover]')) return;
 		if (selecting) {
 			if (e.type === 'click') pick(i, e);
 		} else if (e.type === 'dblclick' || matchMedia('(pointer: coarse)').matches) void play(i);
+		else marked = list.items[i]?.id ?? null;
 	}
 </script>
 
@@ -388,6 +393,7 @@
 			<li
 				class:playing
 				class:chosen={selected.has(t.id)}
+				class:marked={marked === t.id && !selecting}
 				onclick={(e) => rowTap(e, i)}
 				ondblclick={(e) => rowTap(e, i)}
 			>
@@ -619,10 +625,14 @@
 		background: color-mix(in srgb, var(--rail) 70%, transparent);
 		color: var(--accent-ink);
 	}
-	.art:hover .glyph,
+	/* Hovering anywhere on a row shows the play glyph on its cover. */
+	li:hover .glyph,
 	.art:focus-visible .glyph,
 	li.playing .glyph {
 		display: grid;
+	}
+	li.marked {
+		background: var(--bg-lift);
 	}
 	.main {
 		min-width: 0;

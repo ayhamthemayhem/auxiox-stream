@@ -41,10 +41,9 @@
 		if (to !== null) void move(i, to, true);
 	}
 
+	/** The toast says what came out and offers Undo. */
 	function remove(i: number) {
-		const t = upcoming[i];
 		player.remove(player.index + 1 + i);
-		announce = `Removed ${t?.title ?? 'the track'} from the queue.`;
 	}
 </script>
 

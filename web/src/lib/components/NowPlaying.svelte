@@ -1,8 +1,8 @@
 <script lang="ts">
 	// The player bar along the bottom of every page: what is playing, the transport, and
 	// the file's real format, key and tempo. The spot ink marks only the play button and
-	// the progress. Wide screens open the queue in a drawer; on a phone the mini player
-	// opens the whole now-playing screen.
+	// the progress. Wide screens open the queue in a drawer and now playing (the track's
+	// liner note) from the cover; on a phone the whole mini player opens now playing.
 	import { duration, formatLine, keyTitle, mixLine } from '#lib/format.js';
 	import { player } from '#lib/stores/player.svelte.js';
 	import { picker } from '#lib/stores/playlists.svelte.js';
@@ -35,6 +35,13 @@
 	const fmt = $derived(formatLine(player.current?.file));
 	const mix = $derived(mixLine(player.current?.file));
 	const loud = $derived(player.muted ? 0 : player.volume);
+	const repeatLabel = $derived(
+		player.repeat === 'one'
+			? 'Repeat: this track'
+			: player.repeat === 'all'
+				? 'Repeat: the whole queue'
+				: 'Repeat: off'
+	);
 	const trackHref = $derived(
 		player.current?.album_id
 			? `/albums/${player.current.album_id}?edition=${player.current.release_id}#track-${player.current.track_id}`
@@ -48,13 +55,14 @@
 	{@const t = player.current}
 	<section class="bar" id="player" tabindex="-1" aria-label="Now playing">
 		<div class="meta">
-			{#if trackHref}
-				<a class="art" href={trackHref} aria-label="Open {t.release_title || 'the album'}">
-					<Cover id={t.cover_image_id} title={t.release_title} size={128} />
-				</a>
-			{:else}
-				<span class="art"><Cover id={t.cover_image_id} title={t.release_title} size={128} /></span>
-			{/if}
+			<button
+				class="art"
+				onclick={() => (fullOpen = true)}
+				aria-label="Now playing: credits and queue"
+				title="Now playing"
+			>
+				<Cover id={t.cover_image_id} title={t.release_title} size={128} />
+			</button>
 			<div class="text">
 				<div class="title" title={t.title}>
 					{#if trackHref}<a class="link" href={trackHref}>{t.title}</a>{:else}{t.title}{/if}
@@ -85,6 +93,16 @@
 
 		<div class="transport">
 			<div class="controls">
+				<button
+					class="icon-btn mode"
+					class:on={player.shuffleOn}
+					onclick={() => player.toggleShuffle()}
+					aria-pressed={player.shuffleOn}
+					aria-label="Shuffle"
+					title={player.shuffleOn ? 'Shuffle: on' : 'Shuffle: off'}
+				>
+					<Icon name="shuffle" size={18} />
+				</button>
 				<button class="icon-btn prev" onclick={() => player.prev()} aria-label="Previous track">
 					<Icon name="prev" size={18} />
 				</button>
@@ -102,6 +120,15 @@
 					aria-label="Next track"
 				>
 					<Icon name="next" size={18} />
+				</button>
+				<button
+					class="icon-btn mode"
+					class:on={player.repeat !== 'off'}
+					onclick={() => player.cycleRepeat()}
+					aria-label={repeatLabel}
+					title={repeatLabel}
+				>
+					<Icon name={player.repeat === 'one' ? 'repeatOne' : 'repeat'} size={18} />
 				</button>
 			</div>
 			<div class="pos">
@@ -134,6 +161,15 @@
 				title="Add to playlist"
 			>
 				<Icon name="playlistAdd" size={18} />
+			</button>
+			<button
+				class="icon-btn"
+				onclick={() => (fullOpen = true)}
+				aria-label="Now playing: credits and queue"
+				aria-haspopup="dialog"
+				title="Now playing"
+			>
+				<Icon name="expand" size={18} />
 			</button>
 			<button
 				class="icon-btn"
@@ -221,6 +257,13 @@
 	.art {
 		flex: none;
 		width: calc(var(--module) / 3);
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+	}
+	.art:hover {
+		opacity: 0.85;
 	}
 	.text {
 		min-width: 0;
@@ -296,6 +339,10 @@
 	.icon-btn.on {
 		color: var(--fg);
 		background: var(--bg-hover);
+	}
+	/* Shuffle and repeat when on: paper white on lifted ink, never violet. */
+	.icon-btn.mode.on {
+		background: var(--bg-lift);
 	}
 	.play {
 		display: grid;
@@ -464,6 +511,7 @@
 			gap: 0.1rem;
 		}
 		.prev,
+		.mode,
 		.pos,
 		.side {
 			display: none;

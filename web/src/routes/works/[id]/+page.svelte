@@ -1,5 +1,6 @@
 <script lang="ts">
 	// Work page: its writers and every recording of it in the library (covers included).
+	import PlayButton from '#lib/components/PlayButton.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { page } from '$app/state';
 	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
@@ -82,14 +83,13 @@
 						{count(work.tracks.length, 'track')}
 					</span>
 				</h2>
-				<button
-					class="btn play"
+				<PlayButton
+					href="/works/{work.id}"
+					label="Play all"
 					disabled={!playable}
-					onclick={() =>
+					onplay={() =>
 						player.play(work!.tracks, 0, { label: work!.title, href: `/works/${work!.id}` })}
-				>
-					<Icon name="playSolid" size={16} /> Play all
-				</button>
+				/>
 			</div>
 			<ol class="recs">
 				{#each work.tracks as t, i (t.track_id)}

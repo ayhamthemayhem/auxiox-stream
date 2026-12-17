@@ -6,6 +6,7 @@ import {
 	fullTrackCredits,
 	groupByPerson,
 	groupByRole,
+	linerNote,
 	roleName,
 	trackCredits,
 	trackRange
@@ -154,5 +155,124 @@ describe('grouping', () => {
 		expect(fullTrackCredits(all, 't8')).toEqual([guitar]);
 		const unresolved = { ...guitar, id: 'c9', unresolved_tracks: 'C1 to C3' };
 		expect(fullTrackCredits([unresolved], 't8')).toEqual([]);
+	});
+});
+
+describe('linerNote', () => {
+	const credits: Credit[] = [
+		credit({
+			id: 'a',
+			name: 'The Lanterns',
+			artist_id: 'l',
+			role: 'main',
+			category: 'main_artists'
+		}),
+		credit({
+			id: 'w1',
+			name: 'Rhys Calder',
+			artist_id: 'rhys',
+			role: 'composer',
+			role_label: 'Composer',
+			category: 'writing',
+			category_label: 'Writing'
+		}),
+		credit({
+			id: 'w2',
+			name: 'Rhys Calder',
+			artist_id: 'rhys',
+			role: 'lyricist',
+			role_label: 'Lyricist',
+			category: 'writing',
+			category_label: 'Writing'
+		}),
+		credit({
+			id: 'p1',
+			name: 'Rhys Calder',
+			artist_id: 'rhys',
+			role: 'vocals',
+			role_label: 'Vocals',
+			attributes: ['lead'],
+			category: 'performance',
+			category_label: 'Performance'
+		}),
+		credit({
+			id: 'p2',
+			name: 'Mae Lund',
+			artist_id: 'mae',
+			role: 'performer',
+			role_label: 'Performer',
+			instrument: 'bass guitar',
+			category: 'performance',
+			category_label: 'Performance',
+			track_ids: ['t5'],
+			track_numbers: ['5']
+		}),
+		credit({
+			id: 'h',
+			name: 'Hidden Person',
+			artist_id: 'h',
+			role: 'producer',
+			role_label: 'Producer',
+			category: 'production',
+			hidden: true
+		}),
+		credit({
+			id: 's1',
+			name: 'Harbour Studio',
+			place_id: 'harbour',
+			role: 'recorded_at',
+			role_label: 'Recorded at',
+			category: 'studios',
+			date_begin: '2010-09',
+			date_end: '2010-10'
+		}),
+		credit({
+			id: 'x',
+			name: 'Cover Artist',
+			artist_id: 'c',
+			role: 'design',
+			role_label: 'Design',
+			category: 'artwork'
+		})
+	];
+	const release = {
+		credits,
+		labels: [{ id: 'dw', name: 'Driftwood Records', catalog_number: 'DW-041' }],
+		date: '2011-03-14'
+	};
+
+	it('groups each person once per line with all their roles', () => {
+		const rows = linerNote(release, 't1');
+		expect(rows.map((r) => r.label)).toEqual([
+			'Written by',
+			'Performed by',
+			'Recorded at',
+			'Label'
+		]);
+		expect(rows[0].entries).toEqual([
+			{ key: 'rhys', name: 'Rhys Calder', href: '/artists/rhys', detail: 'Composer, Lyricist' }
+		]);
+		expect(rows[1].entries.map((e) => e.detail)).toEqual(['Vocals (lead)']);
+		expect(rows[2].entries[0]).toMatchObject({ href: '/places/harbour' });
+		expect(rows[3].entries[0]).toMatchObject({
+			name: 'Driftwood Records',
+			href: '/labels/dw',
+			detail: 'DW-041 · 2011'
+		});
+	});
+
+	it('adds credits for this track only, and leaves hidden ones and artwork out', () => {
+		const rows = linerNote(release, 't5');
+		const performed = rows.find((r) => r.label === 'Performed by')!;
+		expect(performed.entries.map((e) => `${e.name}: ${e.detail}`)).toEqual([
+			'Mae Lund: Bass guitar',
+			'Rhys Calder: Vocals (lead)'
+		]);
+		expect(rows.some((r) => r.entries.some((e) => e.name === 'Hidden Person'))).toBe(false);
+		expect(rows.some((r) => r.entries.some((e) => e.name === 'Cover Artist'))).toBe(false);
+	});
+
+	it('is empty without credits or labels', () => {
+		expect(linerNote({ credits: [], labels: [], date: null }, 't1')).toEqual([]);
 	});
 });

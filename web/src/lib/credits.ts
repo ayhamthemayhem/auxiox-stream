@@ -209,3 +209,107 @@ const SOURCE_SHORT: Record<string, string> = {
 export function sourceShort(source: string): string {
 	return SOURCE_SHORT[source] ?? capitalize(source);
 }
+
+/** One line of a track's liner note: who, linked when they have a page, and what they did. */
+export interface LinerEntry {
+	key: string;
+	name: string;
+	href: string | null;
+	/** Their roles ("Lead vocals, Guitar"), a studio's dates, a label's catalogue number. */
+	detail: string;
+}
+
+export interface LinerRow {
+	key: string;
+	/** "Written by", "Recorded at", "Label". */
+	label: string;
+	entries: LinerEntry[];
+}
+
+/** How a credit category reads at the head of a liner-note line. */
+const LINER_LABELS: Record<string, string> = {
+	writing: 'Written by',
+	performance: 'Performed by',
+	production: 'Produced by',
+	engineering: 'Engineered by'
+};
+
+/** A role as one track's liner note prints it: "Guitar", "Vocals (lead, guest)". */
+function linerRole(c: Credit): string {
+	const name = roleName(c);
+	return c.attributes.length ? `${name} (${c.attributes.join(', ')})` : name;
+}
+
+/**
+ * The liner note of one track, as now playing prints it: everyone credited on the track
+ * (its own credits and the release-wide ones that cover every track) grouped by what they
+ * did, each person once per line with all their roles; then the studios, with dates; then
+ * the label, with catalogue number and year. The track's main artist is already named
+ * above, and hidden credits stay out.
+ */
+export function linerNote(
+	release: Pick<Schemas['ReleaseDetail'], 'credits' | 'labels' | 'date'>,
+	trackId: string
+): LinerRow[] {
+	const visible = release.credits.filter((c) => !c.hidden);
+	const rows: LinerRow[] = [];
+
+	const people = fullTrackCredits(visible, trackId).filter(
+		(c) => c.category !== 'main_artists' && c.category !== 'studios'
+	);
+	for (const group of groupByRole(people)) {
+		const credits = group.roles.flatMap((r) => r.credits);
+		const entries: LinerEntry[] = [];
+		const roles = new Map<string, string[]>();
+		for (const c of credits) {
+			const key = c.artist_id ?? c.label_id ?? c.place_id ?? `name:${c.name}`;
+			let list = roles.get(key);
+			if (!list) {
+				list = [];
+				roles.set(key, list);
+				entries.push({ key, name: c.name, href: creditHref(c), detail: '' });
+			}
+			const role = linerRole(c);
+			if (!list.includes(role)) list.push(role);
+		}
+		for (const e of entries) e.detail = roles.get(e.key)!.join(', ');
+		rows.push({
+			key: group.category,
+			label: LINER_LABELS[group.category] ?? group.label,
+			entries
+		});
+	}
+
+	// Studios: this track's own, else the release's.
+	const studios = visible.filter((c) => c.category === 'studios');
+	const own = studios.filter((c) => c.track_ids.includes(trackId));
+	const places = own.length ? own : studios.filter((c) => !c.track_ids.length);
+	for (const role of groupByRole(places).flatMap((g) => g.roles)) {
+		rows.push({
+			key: `studio:${role.key}`,
+			label: role.name,
+			entries: role.credits.map((c) => ({
+				key: c.id,
+				name: c.name,
+				href: creditHref(c),
+				detail: dateRange(c.date_begin, c.date_end)
+			}))
+		});
+	}
+
+	const year = release.date?.slice(0, 4) ?? '';
+	const labels = release.labels.filter((l) => l.name);
+	if (labels.length) {
+		rows.push({
+			key: 'label',
+			label: labels.length > 1 ? 'Labels' : 'Label',
+			entries: labels.map((l, i) => ({
+				key: l.id ?? `label:${i}`,
+				name: l.name!,
+				href: l.id ? `/labels/${l.id}` : null,
+				detail: [l.catalog_number, year].filter(Boolean).join(' · ')
+			}))
+		});
+	}
+	return rows;
+}

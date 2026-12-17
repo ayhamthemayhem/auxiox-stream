@@ -1,19 +1,23 @@
 <script lang="ts">
 	// An album in a grid: its sleeve, title, artist and year. The cover carries a play
 	// square (on hover or focus with a pointer, always on touch) that plays the preferred
-	// edition without opening the album.
+	// edition without opening the album. The album that is playing carries the level bars
+	// on its sleeve, and its square pauses and resumes.
 	import type { Schemas } from '#lib/api/client.js';
 	import { albumQueue } from '#lib/albums.js';
 	import { player } from '#lib/stores/player.svelte.js';
 	import { toast } from '#lib/stores/toast.svelte.js';
 	import Cover from './Cover.svelte';
 	import Icon from './Icon.svelte';
+	import Playing from './Playing.svelte';
 
 	let { album }: { album: Schemas['AlbumCard'] | Schemas['AlbumSummary'] } = $props();
 	const credit = $derived('artist_credit' in album ? (album.artist_credit ?? '') : '');
 	const cover = $derived('cover_image_id' in album ? album.cover_image_id : null);
 	const editions = $derived('edition_count' in album ? album.edition_count : 1);
 	let loading = $state(false);
+	const here = $derived(!player.failed && player.current?.album_id === album.id);
+	const pause = $derived(here && player.playing);
 
 	async function play() {
 		loading = true;
@@ -28,13 +32,19 @@
 	}
 </script>
 
-<div class="album">
+<div class="album" class:here>
 	<div class="sleeve">
 		<a href="/albums/{album.id}" tabindex="-1" aria-hidden="true">
 			<Cover id={cover} title={album.title} />
 		</a>
-		<button class="play" onclick={play} disabled={loading} aria-label="Play {album.title}">
-			<Icon name="playSolid" size={18} />
+		{#if here}<span class="now"><Playing /></span>{/if}
+		<button
+			class="play"
+			onclick={() => (here ? player.toggle() : play())}
+			disabled={loading}
+			aria-label="{pause ? 'Pause' : here ? 'Resume' : 'Play'} {album.title}"
+		>
+			<Icon name={pause ? 'pauseSolid' : 'playSolid'} size={18} />
 		</button>
 		{#if editions > 1}<span class="editions small">{editions} editions</span>{/if}
 	</div>
@@ -92,9 +102,21 @@
 		background: var(--accent-pressed);
 	}
 	.album:hover .play,
+	.album.here .play,
 	.play:focus-visible {
 		opacity: 1;
 		transform: none;
+	}
+	/* The playing album: the level bars on the sleeve's corner. */
+	.now {
+		position: absolute;
+		left: 0.5rem;
+		bottom: 0.5rem;
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		background: var(--rail);
 	}
 	@media (hover: none) {
 		.play {

@@ -2,7 +2,8 @@
 	// Tracklist by medium (§6.7 section 1): disc format and title, per-track artist when it
 	// differs from the album's, key and tempo (SCAN-009), local quality, missing tracks
 	// greyed; a track expands to show its credits. A row plays on a tap (touch) or a double
-	// click; the number is the play button for keyboards; "⋯" holds Play next, Add to queue
+	// click, and a single click selects it; hovering a row turns its number into the play
+	// glyph, which is also the play button for keyboards; "⋯" holds Play next, Add to queue
 	// and Add to playlist.
 	import type { Schemas } from '#lib/api/client.js';
 	import { creditDetails, creditHref, fullTrackCredits, groupByRole } from '#lib/credits.js';
@@ -30,6 +31,8 @@
 	} = $props();
 
 	let open = $state<Record<string, boolean>>({});
+	/** The row last clicked: marked, so a double click is seen to be next. */
+	let selected = $state<string | null>(null);
 	const multiDisc = $derived(release.media.length > 1);
 	const byId = $derived(new Map(playables.map((p) => [p.track_id, p])));
 	/** Key and tempo columns only when some track has them. */
@@ -41,6 +44,7 @@
 	function rowPlay(e: MouseEvent, trackId: string) {
 		if ((e.target as Element).closest('a, button, input, select, [popover]')) return;
 		if (e.type === 'dblclick' || matchMedia('(pointer: coarse)').matches) onplay(trackId);
+		else selected = trackId;
 	}
 </script>
 
@@ -66,7 +70,12 @@
 			{@const playable = canPlay(t.files[0])}
 			{@const tc = fullTrackCredits(credits, t.id)}
 			{@const p = byId.get(t.id)}
-			<li id="track-{t.id}" class:missing={!t.files.length} class:playing>
+			<li
+				id="track-{t.id}"
+				class:missing={!t.files.length}
+				class:playing
+				class:selected={selected === t.id}
+			>
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 				<div
 					class="row"
@@ -84,7 +93,9 @@
 							<span class="num">
 								{#if playing}<Playing />{:else}{t.number}{/if}
 							</span>
-							<span class="icon"><Icon name="playSolid" size={14} /></span>
+							<span class="icon">
+								<Icon name={playing && player.playing ? 'pauseSolid' : 'playSolid'} size={14} />
+							</span>
 						</button>
 					{:else}
 						<span class="no tabular"><span class="num">{t.number}</span></span>
@@ -276,13 +287,17 @@
 		display: none;
 		color: var(--accent-ink);
 	}
-	button.no:hover .num,
+	/* Hovering anywhere on a row turns its number into the play glyph. */
+	.row:hover button.no .num,
 	button.no:focus-visible .num {
 		visibility: hidden;
 	}
-	button.no:hover .icon,
+	.row:hover button.no .icon,
 	button.no:focus-visible .icon {
 		display: grid;
+	}
+	.tracklist li.selected {
+		background: var(--bg-lift);
 	}
 	.title {
 		display: grid;

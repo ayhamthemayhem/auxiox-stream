@@ -16,7 +16,12 @@ export interface PlayContext {
 	href?: string;
 }
 
+/** Off, the whole queue again from the top, or the same track again. */
+export type Repeat = 'off' | 'all' | 'one';
+const REPEATS: Repeat[] = ['off', 'all', 'one'];
+
 const VOLUME_KEY = 'auxiox.volume';
+const REPEAT_KEY = 'auxiox.repeat';
 const QUEUE_KEY = 'auxiox.queue';
 const POSITION_KEY = 'auxiox.queue.position';
 /** The most tracks kept between visits, around the current one. */
@@ -28,6 +33,8 @@ interface Saved {
 	queue: Track[];
 	index: number;
 	context: PlayContext | null;
+	/** While shuffled: the queue's positions in the order it was given. */
+	order?: number[];
 }
 
 interface Snapshot {
@@ -35,6 +42,7 @@ interface Snapshot {
 	index: number;
 	position: number;
 	context: PlayContext | null;
+	ordered: Track[] | null;
 }
 
 /** "FLAC", "DSD128", "WavPack": the format family without its numbers. */
@@ -64,6 +72,12 @@ class Player {
 	/** 0 to 1, kept between visits. */
 	volume = $state(1);
 	muted = $state(false);
+	/** Kept between visits. */
+	repeat = $state<Repeat>('off');
+	/** The queue plays in a shuffled order; switching it off goes back to the given order. */
+	shuffleOn = $state(false);
+	/** While shuffled: the same tracks in the order they were given, for switching back. */
+	#ordered: Track[] | null = null;
 	#audio: HTMLAudioElement | null = null;
 	#user: string | null = null;
 	#positionSavedAt = 0;
@@ -75,8 +89,15 @@ class Player {
 		return this.queue[this.index] ?? null;
 	}
 
+	/** What plays after the current track (with repeat all, the top again), or -1. */
+	#after(): number {
+		if (this.index < 0) return -1;
+		if (this.index < this.queue.length - 1) return this.index + 1;
+		return this.repeat === 'all' && this.queue.length ? 0 : -1;
+	}
+
 	get hasNext() {
-		return this.index >= 0 && this.index < this.queue.length - 1;
+		return this.#after() >= 0;
 	}
 
 	get hasPrev() {
@@ -88,12 +109,19 @@ class Player {
 		return !!trackId && !this.failed && this.current?.track_id === trackId;
 	}
 
+	/** Whether the loaded queue came from this page (an album, playlist, artist…). */
+	inContext(href: string | null | undefined) {
+		return !!href && !!this.current && !this.failed && this.context?.href === href;
+	}
+
 	/** Connects the layout's <audio> element for this user; returns the cleanup. */
 	attach(el: HTMLAudioElement, user: string) {
 		this.#audio = el;
 		this.#user = user;
 		const saved = Number(localStorage.getItem(VOLUME_KEY));
 		if (localStorage.getItem(VOLUME_KEY) !== null && saved >= 0 && saved <= 1) this.volume = saved;
+		const repeat = localStorage.getItem(REPEAT_KEY) as Repeat | null;
+		if (repeat && REPEATS.includes(repeat)) this.repeat = repeat;
 		el.volume = this.volume;
 		const on = (target: EventTarget, type: string, f: () => void) => {
 			target.addEventListener(type, f);
@@ -123,7 +151,13 @@ class Player {
 				this.#resumeAt = 0;
 			}),
 			on(el, 'ended', () => {
-				if (this.hasNext) this.#load(this.index + 1);
+				if (this.repeat === 'one') {
+					el.currentTime = 0;
+					this.#start();
+					return;
+				}
+				const next = this.#after();
+				if (next >= 0) this.#load(next);
 				else this.playing = false;
 			}),
 			on(el, 'error', () => {
@@ -151,6 +185,8 @@ class Player {
 		}
 		this.queue = queue;
 		this.context = context;
+		this.shuffleOn = false;
+		this.#ordered = null;
 		this.#load(index);
 	}
 
@@ -160,10 +196,56 @@ class Player {
 		else this.play(tracks, start, context);
 	}
 
+	/**
+	 * A page's own Play: pauses and resumes when its queue is the one loaded, instead of
+	 * starting it over.
+	 */
+	playContext(tracks: readonly Track[], context: PlayContext | null, start = 0) {
+		if (context && this.inContext(context.href)) this.toggle();
+		else this.play(tracks, start, context);
+	}
+
+	/** Plays the tracks in a shuffled order; switching shuffle off goes back to theirs. */
 	shuffle(tracks: readonly Track[], context: PlayContext | null = null) {
 		const ok = tracks.filter((t) => canPlayTrack(t));
-		if (!ok.length) this.#nothingPlayable(tracks);
-		else this.play(shuffled(ok), 0, context);
+		if (!ok.length) return this.#nothingPlayable(tracks);
+		this.play(shuffled(ok), 0, context);
+		this.shuffleOn = true;
+		this.#ordered = ok;
+		this.#save();
+	}
+
+	/** Shuffles what comes next, or puts the queue back in its order, from the current track. */
+	toggleShuffle() {
+		if (!this.current) return;
+		if (this.shuffleOn) {
+			const ordered = this.#ordered;
+			const at = ordered ? ordered.indexOf(this.current) : -1;
+			if (ordered && at >= 0) {
+				this.queue = ordered;
+				this.index = at;
+			}
+			this.shuffleOn = false;
+			this.#ordered = null;
+		} else {
+			this.#ordered = [...this.queue];
+			this.queue = [
+				...this.queue.slice(0, this.index + 1),
+				...shuffled(this.queue.slice(this.index + 1))
+			];
+			this.shuffleOn = true;
+		}
+		this.#save();
+	}
+
+	/** Off, then the whole queue, then the same track. */
+	cycleRepeat() {
+		this.repeat = REPEATS[(REPEATS.indexOf(this.repeat) + 1) % REPEATS.length];
+		try {
+			localStorage.setItem(REPEAT_KEY, this.repeat);
+		} catch {
+			// Not kept: storage is full or blocked.
+		}
 	}
 
 	/** Puts the tracks right after the current one. */
@@ -171,9 +253,13 @@ class Player {
 		const ok = tracks.filter((t) => canPlayTrack(t));
 		if (!ok.length) return this.#nothingPlayable(tracks);
 		if (!this.current) return this.play(ok);
+		const before = this.#snapshot();
+		if (this.#ordered) {
+			this.#ordered = insertAfter(this.#ordered, this.#ordered.indexOf(this.current), ok);
+		}
 		this.queue = insertAfter(this.queue, this.index, ok);
 		this.#save();
-		toast.show(`${capitalised(tracksLabel(ok))} will play next.`);
+		toast.show(`${capitalised(tracksLabel(ok))} will play next.`, this.#undo(before));
 	}
 
 	/** Adds the tracks at the end of the queue. */
@@ -181,9 +267,11 @@ class Player {
 		const ok = tracks.filter((t) => canPlayTrack(t));
 		if (!ok.length) return this.#nothingPlayable(tracks);
 		if (!this.current) return this.play(ok);
+		const before = this.#snapshot();
+		if (this.#ordered) this.#ordered = [...this.#ordered, ...ok];
 		this.queue = [...this.queue, ...ok];
 		this.#save();
-		toast.show(`Added ${tracksLabel(ok)} to the queue.`);
+		toast.show(`Added ${tracksLabel(ok)} to the queue.`, this.#undo(before));
 	}
 
 	/** Plays the queue item at `i`. */
@@ -193,16 +281,24 @@ class Player {
 
 	/** Takes the item at `i` out of the queue. */
 	remove(i: number) {
+		const item = this.queue[i];
+		if (!item) return;
+		if (this.queue.length === 1) return this.close();
+		const before = this.#snapshot();
 		const wasCurrent = i === this.index;
 		const wasPlaying = this.playing;
 		const next = removeAt(this.queue, this.index, i);
-		if (!next.queue.length) return this.stop();
+		if (this.#ordered) {
+			const at = this.#ordered.indexOf(item);
+			if (at >= 0) this.#ordered = [...this.#ordered.slice(0, at), ...this.#ordered.slice(at + 1)];
+		}
 		this.queue = next.queue;
 		if (wasCurrent) this.#load(next.index, wasPlaying);
 		else {
 			this.index = next.index;
 			this.#save();
 		}
+		toast.show(`Took ${quoted(item.title)} out of the queue.`, this.#undo(before));
 	}
 
 	/** Moves a queue item; the current track keeps playing. */
@@ -215,9 +311,10 @@ class Player {
 
 	/** Removes everything after the current track. */
 	clearUpcoming() {
-		if (!this.hasNext) return;
+		if (this.index >= this.queue.length - 1) return;
 		const removed = this.#snapshot();
 		this.queue = this.queue.slice(0, this.index + 1);
+		if (this.#ordered) this.#ordered = this.#ordered.filter((t) => this.queue.includes(t));
 		this.#save();
 		toast.show('Cleared the queue.', { label: 'Undo', run: () => this.#resume(removed, true) });
 	}
@@ -231,7 +328,8 @@ class Player {
 	}
 
 	next() {
-		if (this.hasNext) this.#load(this.index + 1);
+		const next = this.#after();
+		if (next >= 0) this.#load(next);
 	}
 
 	/** Back to the start of the track, or to the previous one in the first 3 seconds. */
@@ -282,6 +380,8 @@ class Player {
 		this.queue = [];
 		this.index = -1;
 		this.context = null;
+		this.shuffleOn = false;
+		this.#ordered = null;
 		this.playing = false;
 		this.position = 0;
 		this.duration = 0;
@@ -330,7 +430,8 @@ class Player {
 		}
 		const what = formatName(t) || 'this format';
 		this.failed = true;
-		if (this.hasNext) {
+		// Skips forward only: wrapping round (repeat all) could loop over files that all fail.
+		if (this.index < this.queue.length - 1) {
 			toast.show(`Skipped ${quoted(t?.title)}: this browser can't play ${what}.`);
 			this.#load(this.index + 1);
 		} else {
@@ -352,15 +453,23 @@ class Player {
 			queue: [...this.queue],
 			index: this.index,
 			position: this.position,
-			context: this.context
+			context: this.context,
+			ordered: this.#ordered ? [...this.#ordered] : null
 		};
+	}
+
+	/** The toast's Undo for a queue edit: puts the queue back as it was. */
+	#undo(s: Snapshot) {
+		return { label: 'Undo', run: () => this.#resume(s, true) };
 	}
 
 	#resume(s: Snapshot, keepPlaying: boolean) {
 		const current = this.current;
 		this.queue = s.queue;
 		this.context = s.context;
-		// Undoing "clear" while the same track plays only puts the rest back.
+		this.#ordered = s.ordered;
+		this.shuffleOn = !!s.ordered;
+		// Undoing an edit while the same track plays only puts the rest back.
 		if (keepPlaying && current && s.queue[s.index]?.track_id === current.track_id) {
 			this.index = s.index;
 			this.#save();
@@ -384,12 +493,14 @@ class Player {
 			}
 			let queue = this.queue;
 			let index = this.index;
+			let order = this.#ordered ? positions(this.#ordered, queue) : undefined;
 			if (queue.length > SAVED_MAX) {
 				const from = Math.max(0, Math.min(index - 100, queue.length - SAVED_MAX));
 				queue = queue.slice(from, from + SAVED_MAX);
 				index -= from;
+				order = undefined;
 			}
-			const saved: Saved = { v: 1, user: this.#user, queue, index, context: this.context };
+			const saved: Saved = { v: 1, user: this.#user, queue, index, context: this.context, order };
 			localStorage.setItem(QUEUE_KEY, JSON.stringify(saved));
 		} catch {
 			// Storage full or blocked: the queue just isn't kept.
@@ -420,6 +531,11 @@ class Player {
 		const position = Number(localStorage.getItem(POSITION_KEY)) || 0;
 		this.queue = saved.queue;
 		this.context = saved.context ?? null;
+		const order = saved.order;
+		if (order?.length === saved.queue.length && order.every((i) => saved.queue[i])) {
+			this.#ordered = order.map((i) => saved.queue[i]);
+			this.shuffleOn = true;
+		}
 		this.#resumeAt = position;
 		this.#load(Math.min(Math.max(saved.index, 0), saved.queue.length - 1), false);
 		this.position = position;
@@ -494,6 +610,19 @@ class Player {
 			// Position past the end while a new track loads: the next update fixes it.
 		}
 	}
+}
+
+/** Where each of `items` sits in `queue` (the same objects, in another order), or undefined. */
+function positions(items: readonly Track[], queue: readonly Track[]): number[] | undefined {
+	const used: boolean[] = [];
+	const out: number[] = [];
+	for (const t of items) {
+		const i = queue.findIndex((q, k) => q === t && !used[k]);
+		if (i < 0) return undefined;
+		used[i] = true;
+		out.push(i);
+	}
+	return out.length === queue.length ? out : undefined;
 }
 
 function capitalised(s: string) {

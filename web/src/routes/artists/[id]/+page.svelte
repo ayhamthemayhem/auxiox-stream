@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Person page (§6.8): header, members, then Discography, Credits and Writing tabs,
 	// and collaborators.
+	import PlayButton from '#lib/components/PlayButton.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { goto } from '$app/navigation';
@@ -410,13 +411,11 @@
 				{/if}
 				{#if artist.album_count}
 					<div class="actions">
-						<button
-							class="btn play"
+						<PlayButton
+							href={ownContext?.href}
 							disabled={ownBusy}
-							onclick={() => withOwn((t) => player.play(t, 0, ownContext))}
-						>
-							<Icon name="playSolid" size={16} /> Play
-						</button>
+							onplay={() => withOwn((t) => player.play(t, 0, ownContext))}
+						/>
 						<button
 							class="btn"
 							disabled={ownBusy}
