@@ -369,18 +369,23 @@
 		letter-spacing: -0.015em;
 		overflow-wrap: anywhere;
 	}
+	/* Links in the note carry the house rule: a faint underline at rest, full on hover. */
 	.title a,
 	.artist a,
 	.spec a,
-	.name {
+	a.name {
 		color: inherit;
-		text-decoration: none;
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+		transition: text-decoration-color 0.15s;
 	}
 	.title a:hover,
 	.artist a:hover,
 	.spec a:hover,
 	a.name:hover {
-		text-decoration: underline;
+		text-decoration-color: currentColor;
 	}
 	.artist {
 		margin: 0;
@@ -448,20 +453,47 @@
 	.seek::-webkit-slider-thumb,
 	.level::-webkit-slider-thumb {
 		-webkit-appearance: none;
-		width: 14px;
-		height: 14px;
-		margin-top: -5px;
+		width: 12px;
+		height: 12px;
+		margin-top: -4px;
 		border: 0;
 		border-radius: 0;
 		background: var(--fg);
+		opacity: 0;
+		transition: opacity 0.15s;
 	}
 	.seek::-moz-range-thumb,
 	.level::-moz-range-thumb {
-		width: 14px;
-		height: 14px;
+		width: 12px;
+		height: 12px;
 		border: 0;
 		border-radius: 0;
 		background: var(--fg);
+		opacity: 0;
+		transition: opacity 0.15s;
+	}
+	.seek:hover::-webkit-slider-thumb,
+	.seek:focus-visible::-webkit-slider-thumb,
+	.level:hover::-webkit-slider-thumb,
+	.level:focus-visible::-webkit-slider-thumb {
+		opacity: 1;
+	}
+	.seek:hover::-moz-range-thumb,
+	.seek:focus-visible::-moz-range-thumb,
+	.level:hover::-moz-range-thumb,
+	.level:focus-visible::-moz-range-thumb {
+		opacity: 1;
+	}
+	/* Touch screens have no hover: the thumb stays, so the bar reads as something to drag. */
+	@media (hover: none) {
+		.seek::-webkit-slider-thumb,
+		.level::-webkit-slider-thumb {
+			opacity: 1;
+		}
+		.seek::-moz-range-thumb,
+		.level::-moz-range-thumb {
+			opacity: 1;
+		}
 	}
 	.times {
 		display: flex;
@@ -625,18 +657,27 @@
 			align-items: center;
 			gap: 0.25rem;
 		}
+		/* The note leads here, so the title stays at headline scale and the names in the
+		   credits carry the weight. */
 		.title {
-			font-size: clamp(2.25rem, 5vw, 5rem);
-			line-height: 1.02;
-			letter-spacing: -0.035em;
+			font-size: 2.25rem;
+			line-height: 1.15;
+			letter-spacing: -0.03em;
 		}
 		.artist {
-			font-size: 1.25rem;
+			font-size: 1.1rem;
 		}
 		.row {
 			grid-template-columns: 10rem minmax(0, 1fr);
 			gap: 1.5rem;
-			padding: 0.85rem 0;
+			padding: 0.95rem 0;
+		}
+		dt {
+			padding-top: 0.3rem;
+		}
+		.name {
+			font-size: 1.1rem;
+			font-weight: 600;
 		}
 		.queue {
 			grid-area: auto;

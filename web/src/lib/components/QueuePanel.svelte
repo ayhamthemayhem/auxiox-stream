@@ -269,8 +269,11 @@
 	.pick .cover {
 		width: 40px;
 	}
-	.pick:hover {
-		background: var(--bg-hover);
+	/* Hover only where there is a pointer: on touch it would stick after the tap. */
+	@media (hover: hover) {
+		.pick:hover {
+			background: var(--bg-hover);
+		}
 	}
 	.empty {
 		margin: 0;
