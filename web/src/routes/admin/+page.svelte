@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { jobName, jobStatus } from '#lib/jobs.js';
 	import PageTitle from '#lib/components/PageTitle.svelte';
-	import { goto } from '$app/navigation';
 	import { api, call, type Schemas } from '#lib/api/client.js';
 	import Icon from '#lib/components/Icon.svelte';
 	import JobProgress from '#lib/components/JobProgress.svelte';
@@ -22,11 +21,7 @@
 	let newName = $state('');
 
 	$effect(() => {
-		if (session.loaded && !session.isAdmin) void goto('/', { replace: true });
-	});
-
-	$effect(() => {
-		void loadAll();
+		if (session.isAdmin) void loadAll();
 	});
 
 	// Live: the job list reloads when a job starts or finishes (not on every progress tick).
@@ -37,6 +32,7 @@
 	);
 	$effect(() => {
 		void jobStates;
+		if (!session.isAdmin) return;
 		void loadJobs();
 		// A finished scan or analysis changes ffmpeg's status and the failures.
 		void loadLibrary();
@@ -163,319 +159,335 @@
 
 <PageTitle value="Administration" />
 
-<div class="page narrow">
-	<div class="page-head">
-		<div>
-			<h1>Administration</h1>
-			<p class="spec">
-				{[
-					update ? `Version ${update.current_version}` : '',
-					users.length ? `${users.length} ${users.length === 1 ? 'user' : 'users'}` : '',
-					library
-						? `${library.paths.length} library ${library.paths.length === 1 ? 'folder' : 'folders'}`
-						: ''
-				]
-					.filter(Boolean)
-					.join(' · ')}
-			</p>
-		</div>
-		<nav class="subnav" aria-label="Administration pages">
-			<a class="btn" href="/admin/metadata"><Icon name="sources" size={18} /> Metadata sources</a>
-			<a class="btn" href="/review"><Icon name="review" size={18} /> Review matches</a>
-		</nav>
-	</div>
-	{#if message}<p class="error" role="alert">{message}</p>{/if}
-
-	<!-- Updates -->
-	<section class="section first">
-		<h2>Updates</h2>
-		{#if update}
-			<div class="card">
-				<div class="row">
-					<div>
-						<div class="strong">
-							Auxiox {update.current_version}
-							<span class="badge" class:accent={update.update_available}>
-								{UPDATE_STATE[update.state] ?? update.state}
-							</span>
-						</div>
-						<div class="small muted">
-							{#if update.enabled}
-								Releases from <code>{update.repo}</code> · checked {relativeTime(
-									update.last_checked_at
-								)}
-								· {update.auto_install ? 'installs automatically' : 'asks before installing'}
-							{:else}
-								{update.error}
-							{/if}
-						</div>
-					</div>
-					{#if update.enabled}
-						<div class="actions">
-							<button
-								class="btn"
-								onclick={checkUpdate}
-								disabled={!!busy || update.state === 'checking'}
-							>
-								<Icon name="refresh" size={18} /> Check now
-							</button>
-							{#if update.update_available && !update.restart_pending}
-								<button class="btn primary" onclick={installUpdate} disabled={!!busy}>
-									<Icon name="download" size={18} /> Install {update.latest_version}
-								</button>
-							{/if}
-						</div>
-					{/if}
-				</div>
-				{#if update.enabled && update.error}<p class="error small">{update.error}</p>{/if}
-				{#if update.update_available && update.release_notes}
-					<details>
-						<summary class="small">What's new in {update.latest_version}</summary>
-						<pre class="notes">{update.release_notes}</pre>
-					</details>
-				{/if}
+{#if session.loaded && !session.isAdmin}
+	<div class="page narrow">
+		<div class="page-head">
+			<div>
+				<h1>Administration</h1>
+				<p class="spec">For the admins of this server</p>
 			</div>
-		{/if}
-	</section>
+		</div>
+		<div class="card">
+			<h2>Only admins can open Administration</h2>
+			<p class="muted">Ask an admin of this server to add a library folder, a user or an update.</p>
+			<a class="btn" href="/">Go to Home</a>
+		</div>
+	</div>
+{:else}
+	<div class="page narrow">
+		<div class="page-head">
+			<div>
+				<h1>Administration</h1>
+				<p class="spec">
+					{[
+						update ? `Version ${update.current_version}` : '',
+						users.length ? `${users.length} ${users.length === 1 ? 'user' : 'users'}` : '',
+						library
+							? `${library.paths.length} library ${library.paths.length === 1 ? 'folder' : 'folders'}`
+							: ''
+					]
+						.filter(Boolean)
+						.join(' · ')}
+				</p>
+			</div>
+			<nav class="subnav" aria-label="Administration pages">
+				<a class="btn" href="/admin/metadata"><Icon name="sources" size={18} /> Metadata sources</a>
+				<a class="btn" href="/review"><Icon name="review" size={18} /> Review matches</a>
+			</nav>
+		</div>
+		{#if message}<p class="error" role="alert">{message}</p>{/if}
 
-	<!-- Library -->
-	<section class="section">
-		<h2>Library</h2>
-		{#if library}
-			<div class="card">
-				<div class="row">
-					<div>
-						{#if library.paths.length}
-							{#each library.paths as p (p)}<div><code>{p}</code></div>{/each}
-						{:else}
-							<div class="strong">No library folders configured</div>
-						{/if}
-						<div class="small muted">
-							Last full scan {relativeTime(library.last_scan_at)} · file watching {library.watch
-								? 'on'
-								: 'off'}
-							{#if library.config_path}· set in <code>{library.config_path}</code>{/if}
-						</div>
-						{#if library.ffmpeg?.version}
+		<!-- Updates -->
+		<section class="section first">
+			<h2>Updates</h2>
+			{#if update}
+				<div class="card">
+					<div class="row">
+						<div>
+							<div class="strong">
+								Auxiox {update.current_version}
+								<span class="badge" class:accent={update.update_available}>
+									{UPDATE_STATE[update.state] ?? update.state}
+								</span>
+							</div>
 							<div class="small muted">
-								ffmpeg {library.ffmpeg.version} · <code>{library.ffmpeg.path}</code>
+								{#if update.enabled}
+									Releases from <code>{update.repo}</code> · checked {relativeTime(
+										update.last_checked_at
+									)}
+									· {update.auto_install ? 'installs automatically' : 'asks before installing'}
+								{:else}
+									{update.error}
+								{/if}
+							</div>
+						</div>
+						{#if update.enabled}
+							<div class="actions">
+								<button
+									class="btn"
+									onclick={checkUpdate}
+									disabled={!!busy || update.state === 'checking'}
+								>
+									<Icon name="refresh" size={18} /> Check now
+								</button>
+								{#if update.update_available && !update.restart_pending}
+									<button class="btn primary" onclick={installUpdate} disabled={!!busy}>
+										<Icon name="download" size={18} /> Install {update.latest_version}
+									</button>
+								{/if}
 							</div>
 						{/if}
 					</div>
-					<div class="actions">
-						<button class="btn" onclick={() => scan(false)} disabled={!!busy}>
-							<Icon name="refresh" size={18} /> Rescan
-						</button>
-						<button
-							class="btn ghost"
-							onclick={() => scan(true)}
-							disabled={!!busy}
-							title="Re-read every file"
-						>
-							Full rescan
-						</button>
-					</div>
+					{#if update.enabled && update.error}<p class="error small">{update.error}</p>{/if}
+					{#if update.update_available && update.release_notes}
+						<details>
+							<summary class="small">What's new in {update.latest_version}</summary>
+							<pre class="notes">{update.release_notes}</pre>
+						</details>
+					{/if}
 				</div>
-				{#if !library.paths.length}
-					<p class="small muted">
-						Set <code>library.paths</code> in the config file (or
-						<code>AUXIOX_LIBRARY__PATHS</code>) and restart the server.
-					</p>
-				{/if}
-				{#if library.ffmpeg && !library.ffmpeg.version}
-					<div class="notice small" role="status">
-						<div class="error">
-							ffmpeg is not available: <code>{library.ffmpeg.path}</code>
-							{library.ffmpeg.error ?? 'did not run'}.
+			{/if}
+		</section>
+
+		<!-- Library -->
+		<section class="section">
+			<h2>Library</h2>
+			{#if library}
+				<div class="card">
+					<div class="row">
+						<div>
+							{#if library.paths.length}
+								{#each library.paths as p (p)}<div><code>{p}</code></div>{/each}
+							{:else}
+								<div class="strong">No library folders configured</div>
+							{/if}
+							<div class="small muted">
+								Last full scan {relativeTime(library.last_scan_at)} · file watching {library.watch
+									? 'on'
+									: 'off'}
+								{#if library.config_path}· set in <code>{library.config_path}</code>{/if}
+							</div>
+							{#if library.ffmpeg?.version}
+								<div class="small muted">
+									ffmpeg {library.ffmpeg.version} · <code>{library.ffmpeg.path}</code>
+								</div>
+							{/if}
 						</div>
-						<div class="muted">
-							Opus, DSD, WavPack, APE and Musepack files can't be analysed until it is. Install
-							ffmpeg, or set <code>transcode.ffmpeg_path</code> to its full path, then rescan.
-						</div>
-					</div>
-				{/if}
-				{#if failed}
-					<div class="notice small">
-						<div class="strong">
-							{failed === 1 ? '1 file' : `${failed.toLocaleString()} files`} could not be analysed
-						</div>
-						<ul class="failures">
-							{#each library.analysis_failures as f (f.error)}
-								<li>
-									<details>
-										<summary>
-											<span class="tabular">{f.files.toLocaleString()}</span>
-											<code>{f.error}</code>
-										</summary>
-										<ul class="paths">
-											{#each f.paths as path (path)}<li title={path}>{shortPath(path)}</li>{/each}
-											{#if f.files > f.paths.length}
-												<li class="faint">
-													and {(f.files - f.paths.length).toLocaleString()} more
-												</li>
-											{/if}
-										</ul>
-									</details>
-								</li>
-							{/each}
-						</ul>
-						<div class="muted">
-							They're tried again once a day, and at the next scan after ffmpeg or the server
-							changes.
+						<div class="actions">
+							<button class="btn" onclick={() => scan(false)} disabled={!!busy}>
+								<Icon name="refresh" size={18} /> Rescan
+							</button>
+							<button
+								class="btn ghost"
+								onclick={() => scan(true)}
+								disabled={!!busy}
+								title="Re-read every file"
+							>
+								Full rescan
+							</button>
 						</div>
 					</div>
-				{/if}
-				<JobProgress />
+					{#if !library.paths.length}
+						<p class="small muted">
+							Set <code>library.paths</code> in the config file (or
+							<code>AUXIOX_LIBRARY__PATHS</code>) and restart the server.
+						</p>
+					{/if}
+					{#if library.ffmpeg && !library.ffmpeg.version}
+						<div class="notice small" role="status">
+							<div class="error">
+								ffmpeg is not available: <code>{library.ffmpeg.path}</code>
+								{library.ffmpeg.error ?? 'did not run'}.
+							</div>
+							<div class="muted">
+								Opus, DSD, WavPack, APE and Musepack files can't be analysed until it is. Install
+								ffmpeg, or set <code>transcode.ffmpeg_path</code> to its full path, then rescan.
+							</div>
+						</div>
+					{/if}
+					{#if failed}
+						<div class="notice small">
+							<div class="strong">
+								{failed === 1 ? '1 file' : `${failed.toLocaleString()} files`} could not be analysed
+							</div>
+							<ul class="failures">
+								{#each library.analysis_failures as f (f.error)}
+									<li>
+										<details>
+											<summary>
+												<span class="tabular">{f.files.toLocaleString()}</span>
+												<code>{f.error}</code>
+											</summary>
+											<ul class="paths">
+												{#each f.paths as path (path)}<li title={path}>{shortPath(path)}</li>{/each}
+												{#if f.files > f.paths.length}
+													<li class="faint">
+														and {(f.files - f.paths.length).toLocaleString()} more
+													</li>
+												{/if}
+											</ul>
+										</details>
+									</li>
+								{/each}
+							</ul>
+							<div class="muted">
+								They're tried again once a day, and at the next scan after ffmpeg or the server
+								changes.
+							</div>
+						</div>
+					{/if}
+					<JobProgress />
+				</div>
+			{/if}
+		</section>
+
+		<!-- Jobs -->
+		<section class="section">
+			<h2>Jobs</h2>
+			<div class="card tight">
+				<table class="list">
+					<thead><tr><th>Job</th><th>Status</th><th>When</th><th></th></tr></thead>
+					<tbody>
+						{#each jobs as j (j.id)}
+							<tr>
+								<td>
+									<div>{jobName(j.kind)}</div>
+									{#if j.error}<div class="small error">{j.error}</div>{/if}
+									{#if j.progress_message && j.status === 'running'}
+										<div class="small muted">
+											{j.progress_message}
+											{j.progress_done ?? ''}{j.progress_total ? ` / ${j.progress_total}` : ''}
+										</div>
+									{/if}
+								</td>
+								<td>
+									<span class="badge {STATUS_CLASS[j.status] ?? ''}">{jobStatus(j.status)}</span>
+								</td>
+								<td class="small muted">
+									{relativeTime(j.finished_at ?? j.started_at ?? j.created_at)}
+								</td>
+								<td>
+									{#if j.status === 'queued'}
+										<button class="btn ghost small" onclick={() => cancelJob(j.id)}>Cancel</button>
+									{/if}
+								</td>
+							</tr>
+						{:else}
+							<tr><td colspan="4" class="muted">No jobs yet.</td></tr>
+						{/each}
+					</tbody>
+				</table>
 			</div>
-		{/if}
-	</section>
+		</section>
 
-	<!-- Jobs -->
-	<section class="section">
-		<h2>Jobs</h2>
-		<div class="card tight">
-			<table class="list">
-				<thead><tr><th>Job</th><th>Status</th><th>When</th><th></th></tr></thead>
-				<tbody>
-					{#each jobs as j (j.id)}
-						<tr>
-							<td>
-								<div>{jobName(j.kind)}</div>
-								{#if j.error}<div class="small error">{j.error}</div>{/if}
-								{#if j.progress_message && j.status === 'running'}
-									<div class="small muted">
-										{j.progress_message}
-										{j.progress_done ?? ''}{j.progress_total ? ` / ${j.progress_total}` : ''}
-									</div>
-								{/if}
-							</td>
-							<td>
-								<span class="badge {STATUS_CLASS[j.status] ?? ''}">{jobStatus(j.status)}</span>
-							</td>
-							<td class="small muted">
-								{relativeTime(j.finished_at ?? j.started_at ?? j.created_at)}
-							</td>
-							<td>
-								{#if j.status === 'queued'}
-									<button class="btn ghost small" onclick={() => cancelJob(j.id)}>Cancel</button>
-								{/if}
-							</td>
-						</tr>
-					{:else}
-						<tr><td colspan="4" class="muted">No jobs yet.</td></tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
-	</section>
-
-	<!-- Users -->
-	<section class="section">
-		<h2>Users</h2>
-		<div class="card tight">
-			<table class="list">
-				<thead><tr><th>User</th><th>Role</th><th></th></tr></thead>
-				<tbody>
-					{#each users as u (u.id)}
-						<tr>
-							<td>
-								<div class="strong">{u.display_name}</div>
-								<div class="small muted">{u.username}</div>
-							</td>
-							<td>
-								<select
-									class="input role"
-									aria-label="Role for {u.display_name}"
-									value={u.role}
-									onchange={(e) => setRole(u, e.currentTarget.value)}
-									disabled={u.id === session.me?.id}
-								>
-									<option value="member">Member</option>
-									<option value="admin">Admin</option>
-								</select>
-							</td>
-							<td class="right">
-								{#if u.id !== session.me?.id}
-									<button
-										class="btn ghost danger"
-										onclick={() => deleteUser(u)}
-										aria-label="Delete {u.username}"
+		<!-- Users -->
+		<section class="section">
+			<h2>Users</h2>
+			<div class="card tight">
+				<table class="list">
+					<thead><tr><th>User</th><th>Role</th><th></th></tr></thead>
+					<tbody>
+						{#each users as u (u.id)}
+							<tr>
+								<td>
+									<div class="strong">{u.display_name}</div>
+									<div class="small muted">{u.username}</div>
+								</td>
+								<td>
+									<select
+										class="input role"
+										aria-label="Role for {u.display_name}"
+										value={u.role}
+										onchange={(e) => setRole(u, e.currentTarget.value)}
+										disabled={u.id === session.me?.id}
 									>
-										<Icon name="trash" size={18} />
-									</button>
-								{/if}
-							</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-			<form class="inline" onsubmit={addUser}>
-				<input
-					class="input"
-					placeholder="Username"
-					aria-label="Username"
-					bind:value={newUser.username}
-					required
-					autocapitalize="none"
-				/>
-				<input
-					class="input"
-					placeholder="Display name"
-					aria-label="Display name"
-					bind:value={newUser.display_name}
-				/>
-				<input
-					class="input"
-					placeholder="Password (8+)"
-					aria-label="Password, at least 8 characters"
-					type="password"
-					bind:value={newUser.password}
-					minlength="8"
-					required
-					autocomplete="new-password"
-				/>
-				<select class="input" aria-label="Role for the new user" bind:value={newUser.role}>
-					<option value="member">Member</option>
-					<option value="admin">Admin</option>
-				</select>
-				<button class="btn primary" type="submit" disabled={!!busy}>
-					<Icon name="plus" size={18} /> Add
-				</button>
-			</form>
-		</div>
-	</section>
-
-	<!-- Never split -->
-	<section class="section">
-		<h2>Artist names that are never split</h2>
-		<p class="small muted">
-			Names like “AC/DC” or “Earth, Wind & Fire” contain separators but are one artist. Changes
-			apply at the next full rescan.
-		</p>
-		<div class="card">
-			<div class="chips">
-				{#each neverSplit as n (n)}
-					<span class="chip">
-						{n}<button onclick={() => removeName(n)} aria-label="Remove {n}">
-							<Icon name="x" size={14} />
-						</button>
-					</span>
-				{/each}
+										<option value="member">Member</option>
+										<option value="admin">Admin</option>
+									</select>
+								</td>
+								<td class="right">
+									{#if u.id !== session.me?.id}
+										<button
+											class="btn ghost danger"
+											onclick={() => deleteUser(u)}
+											aria-label="Delete {u.username}"
+										>
+											<Icon name="trash" size={18} />
+										</button>
+									{/if}
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+				<form class="inline" onsubmit={addUser}>
+					<input
+						class="input"
+						placeholder="Username"
+						aria-label="Username"
+						bind:value={newUser.username}
+						required
+						autocapitalize="none"
+					/>
+					<input
+						class="input"
+						placeholder="Display name"
+						aria-label="Display name"
+						bind:value={newUser.display_name}
+					/>
+					<input
+						class="input"
+						placeholder="Password (8+)"
+						aria-label="Password, at least 8 characters"
+						type="password"
+						bind:value={newUser.password}
+						minlength="8"
+						required
+						autocomplete="new-password"
+					/>
+					<select class="input" aria-label="Role for the new user" bind:value={newUser.role}>
+						<option value="member">Member</option>
+						<option value="admin">Admin</option>
+					</select>
+					<button class="btn primary" type="submit" disabled={!!busy}>
+						<Icon name="plus" size={18} /> Add
+					</button>
+				</form>
 			</div>
-			<form class="inline two" onsubmit={addName}>
-				<input
-					class="input"
-					placeholder="Artist name"
-					aria-label="Artist name to keep whole"
-					bind:value={newName}
-				/>
-				<button class="btn" type="submit" disabled={!!busy}>
-					<Icon name="plus" size={18} /> Add
-				</button>
-			</form>
-		</div>
-	</section>
-</div>
+		</section>
+
+		<!-- Never split -->
+		<section class="section">
+			<h2>Artist names that are never split</h2>
+			<p class="small muted">
+				Names like “AC/DC” or “Earth, Wind & Fire” contain separators but are one artist. Changes
+				apply at the next full rescan.
+			</p>
+			<div class="card">
+				<div class="chips">
+					{#each neverSplit as n (n)}
+						<span class="chip">
+							{n}<button onclick={() => removeName(n)} aria-label="Remove {n}">
+								<Icon name="x" size={14} />
+							</button>
+						</span>
+					{/each}
+				</div>
+				<form class="inline two" onsubmit={addName}>
+					<input
+						class="input"
+						placeholder="Artist name"
+						aria-label="Artist name to keep whole"
+						bind:value={newName}
+					/>
+					<button class="btn" type="submit" disabled={!!busy}>
+						<Icon name="plus" size={18} /> Add
+					</button>
+				</form>
+			</div>
+		</section>
+	</div>
+{/if}
 
 <style>
 	.narrow {

@@ -479,6 +479,9 @@ pub struct ArtistCard {
     /// person shows instead of their own albums.
     pub credited_album_count: i64,
     pub image_id: Option<String>,
+    /// Known only from file tags (no MusicBrainz identity): how the list tells two people
+    /// with the same name apart.
+    pub from_tags: bool,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

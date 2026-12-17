@@ -3,6 +3,8 @@
 	// entries, which the owner (and everyone, when shared as editable) can drag or move with
 	// the arrow keys, and take out again. Entries no longer in the library keep their place,
 	// greyed, with the text they had when they were added.
+	import Missing from '#lib/components/Missing.svelte';
+	import { loadError, type LoadError } from '#lib/load-error.js';
 	import PlayButton from '#lib/components/PlayButton.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
@@ -40,7 +42,7 @@
 	type Sharing = Schemas['PlaylistSharing'];
 
 	let p = $state<Schemas['PlaylistDetail'] | null>(null);
-	let error = $state<string | null>(null);
+	let error = $state<LoadError | null>(null);
 	let announce = $state('');
 	let list: HTMLOListElement | undefined = $state();
 
@@ -64,10 +66,7 @@
 			error = null;
 		} catch (e) {
 			p = null;
-			error =
-				e instanceof ApiError && e.status === 404
-					? 'This playlist was deleted, or it isn’t shared with you.'
-					: String(e instanceof Error ? e.message : e);
+			error = loadError(e);
 		}
 	}
 
@@ -334,7 +333,13 @@
 	<BackLink href="/playlists" label="Playlists" />
 
 	{#if error}
-		<p class="muted">{error}</p>
+		<Missing
+			{error}
+			what="playlist"
+			gone="It was deleted, or it isn’t shared with you."
+			list={{ href: '/playlists', label: 'Playlists' }}
+			onretry={() => void load(id)}
+		/>
 	{:else if p}
 		<header class="head">
 			<div class="art"><PlaylistCover ids={p.cover_image_ids} title={p.name} size={512} /></div>

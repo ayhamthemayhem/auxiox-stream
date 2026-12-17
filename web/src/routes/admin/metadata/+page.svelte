@@ -4,7 +4,6 @@
 	// (CR-003) and the matching runs.
 	import BackLink from '#lib/components/BackLink.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
-	import { goto } from '$app/navigation';
 	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
 	import Icon from '#lib/components/Icon.svelte';
 	import { percent, relativeTime, sourceName } from '#lib/format.js';
@@ -18,12 +17,8 @@
 	let secrets = $state<Record<string, string>>({});
 
 	$effect(() => {
-		if (session.loaded && !session.isAdmin) void goto('/', { replace: true });
-	});
-
-	$effect(() => {
 		void live.libraryVersion;
-		void load();
+		if (session.isAdmin) void load();
 	});
 
 	async function load() {
@@ -126,205 +121,220 @@
 
 <PageTitle value="Metadata sources" />
 
-<div class="page narrow">
-	<BackLink href="/admin" label="Administration" />
-	<div class="page-head">
-		<div>
-			<h1>Metadata sources</h1>
-			<p class="spec">
-				{#if data}
-					{data.sources.filter((s) => s.enabled).length} of {data.sources.length} sources active{data.offline
-						? ' · offline mode'
-						: ''}
-				{/if}
-			</p>
+{#if session.loaded && !session.isAdmin}
+	<div class="page narrow">
+		<div class="page-head">
+			<div>
+				<h1>Metadata sources</h1>
+				<p class="spec">For the admins of this server</p>
+			</div>
 		</div>
-		<a class="btn ghost" href="/review"><Icon name="review" size={18} /> Review queue</a>
+		<div class="card">
+			<h2>Only admins can change metadata sources</h2>
+			<p class="muted">Ask an admin of this server to turn a source on or off.</p>
+			<a class="btn" href="/">Go to Home</a>
+		</div>
 	</div>
-	{#if error}<p class="error" role="alert">{error}</p>{/if}
-	{#if message}<p class="note" role="status">{message}</p>{/if}
-
-	{#if data}
-		{@const p = data.progress}
-		<section class="section first" aria-labelledby="h-match">
-			<h2 id="h-match">Matching</h2>
-			<div class="card">
-				<div class="row">
-					<div>
-						<div class="strong">{p.text}</div>
-						<div class="small muted">
-							{p.review} to review · {p.unmatched} unmatched · {p.not_on_musicbrainz} not on MusicBrainz
-							· {p.pending} waiting · {p.enrich_pending} waiting for enrichment
-						</div>
-						<div class="small muted">
-							Accepted automatically from {percent(data.auto_accept_threshold)}, sent to review from {percent(
-								data.review_threshold
-							)}
-							{#if data.offline}· <strong>offline mode: no requests to the sources</strong>{/if}
-						</div>
-					</div>
-				</div>
-				<div class="actions">
-					<button class="btn primary" onclick={runNow} disabled={!!busy}>
-						<Icon name="play" size={16} /> Run now
-					</button>
-					<button class="btn" onclick={() => rematch(true)} disabled={!!busy}>
-						<Icon name="review" size={16} /> Rematch unmatched
-					</button>
-					<button class="btn" onclick={() => rematch(false)} disabled={!!busy}>
-						Rematch all
-					</button>
-					<button class="btn" onclick={refreshAll} disabled={!!busy}>
-						<Icon name="refresh" size={16} /> Refresh all
-					</button>
-				</div>
+{:else}
+	<div class="page narrow">
+		<BackLink href="/admin" label="Administration" />
+		<div class="page-head">
+			<div>
+				<h1>Metadata sources</h1>
+				<p class="spec">
+					{#if data}
+						{data.sources.filter((s) => s.enabled).length} of {data.sources.length} sources active{data.offline
+							? ' · offline mode'
+							: ''}
+					{/if}
+				</p>
 			</div>
-		</section>
+			<a class="btn ghost" href="/review"><Icon name="review" size={18} /> Review queue</a>
+		</div>
+		{#if error}<p class="error" role="alert">{error}</p>{/if}
+		{#if message}<p class="note" role="status">{message}</p>{/if}
 
-		<section class="section" aria-labelledby="h-sources">
-			<h2 id="h-sources">Sources</h2>
-			<div class="card tight">
-				<table class="list">
-					<thead>
-						<tr>
-							<th>Source</th><th>Status</th><th class="num">Requests</th><th class="num">
-								Cached
-							</th><th>On</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each data.sources as s (s.source)}
-							<tr>
-								<td class="strong">{sourceName(s.source)}</td>
-								<td>
-									{#if s.enabled}
-										<span class="badge ok">active</span>
-									{:else if s.switched_off}
-										<span class="badge">switched off here</span>
-									{:else if s.off_in_config}
-										<span class="badge">off in the config file</span>
-									{:else if s.needs_key}
-										<span class="badge">needs a key</span>
-									{:else}
-										<span class="badge">not available</span>
-									{/if}
-									{#if s.needs_key && !s.switched_off && !s.off_in_config}
-										<div class="small muted">
-											<a class="link" href="#h-keys">Add it under API keys</a>
-										</div>
-									{:else if s.reason}<div class="small muted">{s.reason}</div>{/if}
-									{#if s.last_error}
-										<div class="small error">
-											{s.last_error}{#if s.last_error_at}
-												· {relativeTime(s.last_error_at)}{/if}
-										</div>
-									{/if}
-								</td>
-								<td class="num tabular">{s.requests.toLocaleString()}</td>
-								<td class="num tabular">{s.cache_hits.toLocaleString()}</td>
-								<td>
-									<input
-										type="checkbox"
-										role="switch"
-										class="switch"
-										checked={!s.switched_off && !s.off_in_config && !s.needs_key}
-										disabled={s.off_in_config || s.needs_key || !!busy}
-										aria-label="Use {sourceName(s.source)}"
-										title={s.off_in_config
-											? 'Switched off in the config file'
-											: s.needs_key
-												? 'Add its key under API keys first'
-												: undefined}
-										onchange={(e) => toggle(s, e.currentTarget.checked)}
-									/>
-								</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-		</section>
-
-		<section class="section" aria-labelledby="h-keys">
-			<h2 id="h-keys">API keys</h2>
-			<p class="small muted">
-				Keys are stored encrypted and never shown again. A key set here replaces the one in the
-				config file; remove it to use the config file's again.
-			</p>
-			<div class="card keys">
-				{#each data.secrets as s (s.name)}
-					<form class="key" onsubmit={(e) => saveSecret(e, s)}>
-						<div class="kl">
-							<label class="strong" for="secret-{s.name}">{label(s.name)}</label>
+		{#if data}
+			{@const p = data.progress}
+			<section class="section first" aria-labelledby="h-match">
+				<h2 id="h-match">Matching</h2>
+				<div class="card">
+					<div class="row">
+						<div>
+							<div class="strong">{p.text}</div>
 							<div class="small muted">
-								<span class="badge" class:accent={s.origin === 'settings'}>
-									{ORIGIN[s.origin] ?? s.origin}
-								</span>
-								<code>{s.config_key}</code>
-								{#if s.updated_at}· changed {relativeTime(s.updated_at)}{/if}
+								{p.review} to review · {p.unmatched} unmatched · {p.not_on_musicbrainz} not on MusicBrainz
+								· {p.pending} waiting · {p.enrich_pending} waiting for enrichment
+							</div>
+							<div class="small muted">
+								Accepted automatically from {percent(data.auto_accept_threshold)}, sent to review
+								from {percent(data.review_threshold)}
+								{#if data.offline}· <strong>offline mode: no requests to the sources</strong>{/if}
 							</div>
 						</div>
-						<input
-							id="secret-{s.name}"
-							class="input"
-							type="password"
-							autocomplete="off"
-							placeholder={s.origin === 'unset' ? 'Enter a key' : 'Enter a new key to replace it'}
-							bind:value={secrets[s.name]}
-						/>
-						<button class="btn" type="submit" disabled={!!busy || !secrets[s.name]?.trim()}>
-							Save
+					</div>
+					<div class="actions">
+						<button class="btn primary" onclick={runNow} disabled={!!busy}>
+							<Icon name="play" size={16} /> Run now
 						</button>
-						{#if s.origin === 'settings'}
-							<button
-								class="btn ghost danger"
-								type="button"
-								onclick={() => clearSecret(s)}
-								disabled={!!busy}
-							>
-								Remove
-							</button>
-						{/if}
-					</form>
-				{/each}
-			</div>
-		</section>
+						<button class="btn" onclick={() => rematch(true)} disabled={!!busy}>
+							<Icon name="review" size={16} /> Rematch unmatched
+						</button>
+						<button class="btn" onclick={() => rematch(false)} disabled={!!busy}>
+							Rematch all
+						</button>
+						<button class="btn" onclick={refreshAll} disabled={!!busy}>
+							<Icon name="refresh" size={16} /> Refresh all
+						</button>
+					</div>
+				</div>
+			</section>
 
-		<section class="section" aria-labelledby="h-roles">
-			<h2 id="h-roles">Unmapped roles</h2>
-			<p class="small muted">
-				Credit roles the sources use that Auxiox does not know yet. They show as written under
-				“Other”.
-			</p>
-			<div class="card tight">
-				<table class="list">
-					<thead>
-						<tr>
-							<th>Role as written</th><th>Source</th><th class="num">Credits</th><th>
-								Example
-							</th><th>Last seen</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each data.unmapped_roles as r (r.source + r.role_raw)}
+			<section class="section" aria-labelledby="h-sources">
+				<h2 id="h-sources">Sources</h2>
+				<div class="card tight">
+					<table class="list">
+						<thead>
 							<tr>
-								<td class="strong">{r.role_raw}</td>
-								<td>{sourceName(r.source)}</td>
-								<td class="num tabular">{r.count}</td>
-								<td class="small muted">{r.example ?? ''}</td>
-								<td class="small muted">{relativeTime(r.last_seen)}</td>
+								<th>Source</th><th>Status</th><th class="num">Requests</th><th class="num">
+									Cached
+								</th><th>On</th>
 							</tr>
-						{:else}
-							<tr><td colspan="5" class="muted">Every role is mapped.</td></tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-		</section>
-	{:else if !error}
-		<p class="muted">Loading…</p>
-	{/if}
-</div>
+						</thead>
+						<tbody>
+							{#each data.sources as s (s.source)}
+								<tr>
+									<td class="strong">{sourceName(s.source)}</td>
+									<td>
+										{#if s.enabled}
+											<span class="badge ok">active</span>
+										{:else if s.switched_off}
+											<span class="badge">switched off here</span>
+										{:else if s.off_in_config}
+											<span class="badge">off in the config file</span>
+										{:else if s.needs_key}
+											<span class="badge">needs a key</span>
+										{:else}
+											<span class="badge">not available</span>
+										{/if}
+										{#if s.needs_key && !s.switched_off && !s.off_in_config}
+											<div class="small muted">
+												<a class="link" href="#h-keys">Add it under API keys</a>
+											</div>
+										{:else if s.reason}<div class="small muted">{s.reason}</div>{/if}
+										{#if s.last_error}
+											<div class="small error">
+												{s.last_error}{#if s.last_error_at}
+													· {relativeTime(s.last_error_at)}{/if}
+											</div>
+										{/if}
+									</td>
+									<td class="num tabular">{s.requests.toLocaleString()}</td>
+									<td class="num tabular">{s.cache_hits.toLocaleString()}</td>
+									<td>
+										<input
+											type="checkbox"
+											role="switch"
+											class="switch"
+											checked={!s.switched_off && !s.off_in_config && !s.needs_key}
+											disabled={s.off_in_config || s.needs_key || !!busy}
+											aria-label="Use {sourceName(s.source)}"
+											title={s.off_in_config
+												? 'Switched off in the config file'
+												: s.needs_key
+													? 'Add its key under API keys first'
+													: undefined}
+											onchange={(e) => toggle(s, e.currentTarget.checked)}
+										/>
+									</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+			</section>
+
+			<section class="section" aria-labelledby="h-keys">
+				<h2 id="h-keys">API keys</h2>
+				<p class="small muted">
+					Keys are stored encrypted and never shown again. A key set here replaces the one in the
+					config file; remove it to use the config file's again.
+				</p>
+				<div class="card keys">
+					{#each data.secrets as s (s.name)}
+						<form class="key" onsubmit={(e) => saveSecret(e, s)}>
+							<div class="kl">
+								<label class="strong" for="secret-{s.name}">{label(s.name)}</label>
+								<div class="small muted">
+									<span class="badge" class:accent={s.origin === 'settings'}>
+										{ORIGIN[s.origin] ?? s.origin}
+									</span>
+									<code>{s.config_key}</code>
+									{#if s.updated_at}· changed {relativeTime(s.updated_at)}{/if}
+								</div>
+							</div>
+							<input
+								id="secret-{s.name}"
+								class="input"
+								type="password"
+								autocomplete="off"
+								placeholder={s.origin === 'unset' ? 'Enter a key' : 'Enter a new key to replace it'}
+								bind:value={secrets[s.name]}
+							/>
+							<button class="btn" type="submit" disabled={!!busy || !secrets[s.name]?.trim()}>
+								Save
+							</button>
+							{#if s.origin === 'settings'}
+								<button
+									class="btn ghost danger"
+									type="button"
+									onclick={() => clearSecret(s)}
+									disabled={!!busy}
+								>
+									Remove
+								</button>
+							{/if}
+						</form>
+					{/each}
+				</div>
+			</section>
+
+			<section class="section" aria-labelledby="h-roles">
+				<h2 id="h-roles">Unmapped roles</h2>
+				<p class="small muted">
+					Credit roles the sources use that Auxiox does not know yet. They show as written under
+					“Other”.
+				</p>
+				<div class="card tight">
+					<table class="list">
+						<thead>
+							<tr>
+								<th>Role as written</th><th>Source</th><th class="num">Credits</th><th>
+									Example
+								</th><th>Last seen</th>
+							</tr>
+						</thead>
+						<tbody>
+							{#each data.unmapped_roles as r (r.source + r.role_raw)}
+								<tr>
+									<td class="strong">{r.role_raw}</td>
+									<td>{sourceName(r.source)}</td>
+									<td class="num tabular">{r.count}</td>
+									<td class="small muted">{r.example ?? ''}</td>
+									<td class="small muted">{relativeTime(r.last_seen)}</td>
+								</tr>
+							{:else}
+								<tr><td colspan="5" class="muted">Every role is mapped.</td></tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+			</section>
+		{:else if !error}
+			<p class="muted">Loading…</p>
+		{/if}
+	</div>
+{/if}
 
 <style>
 	.narrow {

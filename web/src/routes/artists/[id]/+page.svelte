@@ -1,12 +1,14 @@
 <script lang="ts">
 	// Person page (§6.8): header, members, then Discography, Credits and Writing tabs,
 	// and collaborators.
+	import Missing from '#lib/components/Missing.svelte';
+	import { loadError, type LoadError } from '#lib/load-error.js';
 	import PlayButton from '#lib/components/PlayButton.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { ApiError, api, call, imageUrl, type Schemas } from '#lib/api/client.js';
+	import { api, call, imageUrl, type Schemas } from '#lib/api/client.js';
 	import About from '#lib/components/About.svelte';
 	import AlbumCard from '#lib/components/AlbumCard.svelte';
 	import Cover from '#lib/components/Cover.svelte';
@@ -41,7 +43,7 @@
 	];
 
 	let artist = $state<Schemas['ArtistDetail'] | null>(null);
-	let error = $state<string | null>(null);
+	let error = $state<LoadError | null>(null);
 	let credits = $state<Schemas['PersonCredit'][] | null>(null);
 	let works = $state<Schemas['WrittenWork'][] | null>(null);
 	let tabError = $state<string | null>(null);
@@ -91,10 +93,7 @@
 			);
 		} catch (e) {
 			artist = null;
-			error =
-				e instanceof ApiError && e.status === 404
-					? 'This artist is no longer in the library.'
-					: String(e);
+			error = loadError(e);
 		}
 	}
 
@@ -292,19 +291,28 @@
 		artist ? { label: artist.name, href: `/artists/${artist.id}` } : null
 	);
 
-	/** Plays every track behind the credits of `key` (or all roles), within the decade filter;
-	 *  with `save`, offers them to a playlist instead ("Mae Lund: bass, 1990s"). */
-	async function playCredits(key: string, label: string, save = false) {
+	/** Plays every track behind the credits of `key` (or all roles), within the decade filter
+	 *  unless `all`; `shuffle` shuffles them, `save` offers them to a playlist instead
+	 *  ("Mae Lund: bass, 1990s"). Hero buttons (`all`) report through a toast, the Credits
+	 *  tab through its own error line. */
+	async function playCredits(
+		key: string,
+		label: string,
+		mode: 'play' | 'shuffle' | 'save' = 'play',
+		all = false
+	) {
 		if (!artist) return;
+		const a = artist;
 		const [role, instrument] = key ? key.split('|') : ['', ''];
-		const decade = decadeFilter ? Number(decadeFilter) : null;
+		const decade = !all && decadeFilter ? Number(decadeFilter) : null;
+		const fail = (message: string) => (all ? toast.show(message) : (tabError = message));
 		playing = label;
 		tabError = null;
 		try {
 			const tracks = await call(
 				api.GET('/api/v1/library/artists/{id}/credits/tracks', {
 					params: {
-						path: { id: artist.id },
+						path: { id: a.id },
 						query: {
 							...(role ? { role } : {}),
 							...(instrument ? { instrument } : {}),
@@ -313,28 +321,34 @@
 					}
 				})
 			);
-			if (!tracks.some((t) => t.file_id))
-				tabError = 'None of these tracks has a file in the library.';
-			else if (save) {
+			const context = { label: a.name, href: `/artists/${a.id}` };
+			if (!tracks.some((t) => t.file_id)) fail('None of these tracks has a file in the library.');
+			else if (mode === 'save') {
 				const what = [
 					roleOptions.find((o) => o.key === key)?.label.toLowerCase(),
 					decade != null ? decadeLabel(decade) : ''
 				]
 					.filter(Boolean)
 					.join(', ');
-				const name = what ? `${artist.name}: ${what}` : `${artist.name}: credits`;
+				const name = what ? `${a.name}: ${what}` : `${a.name}: credits`;
 				picker.open(
 					tracks.filter((t) => t.file_id),
 					name,
 					name
 				);
-			} else player.play(tracks, 0, { label: artist.name, href: `/artists/${artist.id}` });
+			} else if (mode === 'shuffle') player.shuffle(tracks, context);
+			else player.play(tracks, 0, context);
 		} catch (e) {
-			tabError = String((e as Error).message ?? e);
+			fail(`Couldn't load ${a.name}'s credits: ${(e as Error).message ?? e}`);
 		} finally {
 			playing = null;
 		}
 	}
+	// People known only from the credits get their page-level Play from those credits.
+	const creditsOnly = $derived(
+		!artist?.album_count && (about?.roles ?? []).some((r) => r.category !== 'main_artists')
+	);
+	const narrowed = $derived(!!roleFilter || !!decadeFilter);
 
 	// Writing (PER-003): works with their recordings in the library.
 	async function toggleWork(w: Schemas['WrittenWork']) {
@@ -359,7 +373,12 @@
 <div class="page">
 	<BackLink href="/artists" label="Artists" />
 	{#if error}
-		<p class="muted">{error}</p>
+		<Missing
+			{error}
+			what="artist"
+			list={{ href: '/artists', label: 'Artists' }}
+			onretry={() => void load(id)}
+		/>
 	{:else if artist && about}
 		<header class="head">
 			<figure class="pic">
@@ -433,6 +452,29 @@
 										artist?.name ?? ''
 									)
 								)}
+						>
+							<Icon name="playlistAdd" size={18} /><span class="wide-only">Add to playlist</span>
+						</button>
+					</div>
+				{:else if creditsOnly}
+					<div class="actions">
+						<PlayButton
+							href={ownContext?.href}
+							label="Play all credits"
+							disabled={!!playing}
+							onplay={() => playCredits('', 'hero', 'play', true)}
+						/>
+						<button
+							class="btn"
+							disabled={!!playing}
+							onclick={() => playCredits('', 'hero', 'shuffle', true)}
+						>
+							<Icon name="shuffle" size={18} /> Shuffle
+						</button>
+						<button
+							class="btn"
+							disabled={!!playing}
+							onclick={() => playCredits('', 'hero', 'save', true)}
 						>
 							<Icon name="playlistAdd" size={18} /><span class="wide-only">Add to playlist</span>
 						</button>
@@ -573,18 +615,21 @@
 								<option value="release">Release</option>
 							</select>
 						</label>
-						<button
-							class="btn play"
-							disabled={!!playing || !filtered.length}
-							onclick={() => playCredits(roleFilter, 'all')}
-						>
-							<Icon name="playSolid" size={16} />
-							{playing === 'all' ? 'Loading…' : 'Play all'}
-						</button>
+						<!-- The hero already plays every credit; here Play keeps to the filters. -->
+						{#if narrowed || !creditsOnly}
+							<button
+								class="btn"
+								disabled={!!playing || !filtered.length}
+								onclick={() => playCredits(roleFilter, 'all')}
+							>
+								<Icon name="playSolid" size={16} />
+								{playing === 'all' ? 'Loading…' : narrowed ? 'Play these' : 'Play all credits'}
+							</button>
+						{/if}
 						<button
 							class="btn"
 							disabled={!!playing || !filtered.length}
-							onclick={() => playCredits(roleFilter, 'save', true)}
+							onclick={() => playCredits(roleFilter, 'save', 'save')}
 						>
 							<Icon name="playlistAdd" size={18} />
 							{playing === 'save' ? 'Loading…' : 'Save as playlist'}

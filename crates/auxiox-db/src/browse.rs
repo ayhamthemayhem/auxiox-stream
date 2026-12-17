@@ -438,6 +438,8 @@ pub struct ArtistItem {
     /// have none of their own.
     pub credited_album_count: i64,
     pub cover_image_id: Option<String>,
+    /// Known only from file tags: no MusicBrainz identity to tell same-named people apart.
+    pub from_tags: bool,
 }
 
 /// Artists by sort name. `own_only` leaves out people who are only credited on tracks;
@@ -459,7 +461,8 @@ pub async fn artists(
                   (SELECT rg.cover_image_id FROM artist_credit_name acn
                    JOIN release_group rg ON rg.artist_credit_id = acn.artist_credit_id
                    WHERE acn.artist_id = a.id AND rg.in_library = 1 AND rg.cover_image_id IS NOT NULL
-                   ORDER BY rg.year DESC LIMIT 1) AS "cover_image_id?: String"
+                   ORDER BY rg.year DESC LIMIT 1) AS "cover_image_id?: String",
+                  a.mbid IS NULL AS "from_tags!: bool"
            FROM artist a
            WHERE a.in_library = 1 AND (NOT ?1 OR (a.sort_name, a.id) > (?2, ?3))
              AND (NOT ?5 OR a.album_count > 0 OR a.track_count > 0)

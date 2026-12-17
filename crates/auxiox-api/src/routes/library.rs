@@ -405,6 +405,7 @@ pub async fn artists(
                 track_count: a.track_count,
                 credited_album_count: a.credited_album_count,
                 image_id: a.cover_image_id,
+                from_tags: a.from_tags,
             })
             .collect(),
         next_cursor,

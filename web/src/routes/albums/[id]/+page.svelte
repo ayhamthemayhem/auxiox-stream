@@ -1,13 +1,15 @@
 <script lang="ts">
 	// Album page (§6.7): header, then tracklist, about, release facts, credits, genres and
 	// tags, listener data, other editions, links and the admin actions.
+	import Missing from '#lib/components/Missing.svelte';
+	import { loadError, type LoadError } from '#lib/load-error.js';
 	import PlayButton from '#lib/components/PlayButton.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
+	import { api, call, type Schemas } from '#lib/api/client.js';
 	import About from '#lib/components/About.svelte';
 	import AlbumCard from '#lib/components/AlbumCard.svelte';
 	import AlbumCredits from '#lib/components/AlbumCredits.svelte';
@@ -42,7 +44,7 @@
 
 	let album = $state<Schemas['AlbumDetail'] | null>(null);
 	let release = $state<Schemas['ReleaseDetail'] | null>(null);
-	let error = $state<string | null>(null);
+	let error = $state<LoadError | null>(null);
 	let message = $state<string | null>(null);
 	let busy = $state<string | null>(null);
 	let allEditions = $state(false);
@@ -87,10 +89,7 @@
 			);
 		} catch (e) {
 			album = null;
-			error =
-				e instanceof ApiError && e.status === 404
-					? 'This album is no longer in the library.'
-					: String(e);
+			error = loadError(e);
 		}
 	}
 
@@ -279,7 +278,12 @@
 	<BackLink href="/albums" label="Albums" />
 
 	{#if error}
-		<p class="muted">{error}</p>
+		<Missing
+			{error}
+			what="album"
+			list={{ href: '/albums', label: 'Albums' }}
+			onretry={() => void loadAlbum(id)}
+		/>
 	{:else if album}
 		<header class="head">
 			<div class="art">

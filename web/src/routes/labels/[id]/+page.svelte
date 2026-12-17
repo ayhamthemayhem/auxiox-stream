@@ -1,16 +1,20 @@
 <script lang="ts">
 	// Label page (PER-005): releases on the label with their catalogue numbers.
+	import Missing from '#lib/components/Missing.svelte';
+	import { loadError, type LoadError } from '#lib/load-error.js';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { page } from '$app/state';
-	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
+	import { api, call, type Schemas } from '#lib/api/client.js';
 	import About from '#lib/components/About.svelte';
+	import BackLink from '#lib/components/BackLink.svelte';
+	import ReleasesPlay from '#lib/components/ReleasesPlay.svelte';
 	import ExternalLinks from '#lib/components/ExternalLinks.svelte';
 	import ReleaseList from '#lib/components/ReleaseList.svelte';
 	import { count } from '#lib/format.js';
 	import { live } from '#lib/stores/live.svelte.js';
 
 	let label = $state<Schemas['LabelDetail'] | null>(null);
-	let error = $state<string | null>(null);
+	let error = $state<LoadError | null>(null);
 	const id = $derived(page.params.id ?? '');
 
 	$effect(() => {
@@ -26,7 +30,7 @@
 			);
 		} catch (e) {
 			label = null;
-			error = e instanceof ApiError && e.status === 404 ? 'This label is not known.' : String(e);
+			error = loadError(e);
 		}
 	}
 
@@ -44,13 +48,23 @@
 <PageTitle value={label?.name} />
 
 <div class="page">
+	<BackLink href="/albums" label="Albums" back />
 	{#if error}
-		<p class="muted">{error}</p>
+		<Missing
+			{error}
+			what="label"
+			list={{ href: '/albums', label: 'Albums' }}
+			onretry={() => void load(id)}
+		/>
 	{:else if label}
 		<header>
 			<h1>{label.name}</h1>
 			{#if label.disambiguation}<p class="muted">{label.disambiguation}</p>{/if}
 			<p class="spec">{['Label', ...facts].join(' · ')}</p>
+			<ReleasesPlay
+				releases={label.releases}
+				context={{ label: label.name, href: `/labels/${label.id}` }}
+			/>
 		</header>
 		{#if label.descriptions.length}
 			<section class="section"><About descriptions={label.descriptions} /></section>

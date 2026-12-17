@@ -37,6 +37,11 @@
 		)
 	);
 
+	/** Names that more than one artist goes by: each says where it comes from. */
+	const shared = $derived(
+		list.items.map((a) => a.name).filter((name, i, names) => names.indexOf(name) !== i)
+	);
+
 	$effect(() => {
 		void stats.refresh(live.libraryVersion);
 	});
@@ -122,7 +127,11 @@
 									? `Credited on ${count(a.credited_album_count, 'album')}`
 									: 'In the credits'}
 					</div>
-					{#if a.disambiguation}<div class="small faint dis">{a.disambiguation}</div>{/if}
+					{#if a.disambiguation}
+						<div class="small faint dis">{a.disambiguation}</div>
+					{:else if shared.includes(a.name) && a.from_tags}
+						<div class="small faint dis">From file tags</div>
+					{/if}
 				</div>
 			</a>
 		{/each}

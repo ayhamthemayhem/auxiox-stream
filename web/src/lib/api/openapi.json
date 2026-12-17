@@ -3199,7 +3199,8 @@
           "sort_name",
           "album_count",
           "track_count",
-          "credited_album_count"
+          "credited_album_count",
+          "from_tags"
         ],
         "properties": {
           "album_count": {
@@ -3216,6 +3217,10 @@
               "string",
               "null"
             ]
+          },
+          "from_tags": {
+            "type": "boolean",
+            "description": "Known only from file tags (no MusicBrainz identity): how the list tells two people\nwith the same name apart."
           },
           "id": {
             "type": "string"

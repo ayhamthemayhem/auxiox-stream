@@ -62,3 +62,15 @@ export async function playHit(type: string, hit: Schemas['SearchHit']): Promise<
 		toast.show(`Couldn't play ${hit.name}: ${(e as Error).message ?? e}`);
 	}
 }
+
+/**
+ * The tracks of a label's or a studio's releases that are in the library, release by
+ * release in the order listed, for its "Play all".
+ */
+export async function releasesQueue(
+	releases: readonly Schemas['EntityRelease'][]
+): Promise<Schemas['PlayableTrack'][]> {
+	const own = releases.filter((r) => r.in_library && r.album_id);
+	const queues = await Promise.all(own.map((r) => albumQueue(r.album_id, r.release_id)));
+	return queues.flatMap((q) => q.tracks);
+}

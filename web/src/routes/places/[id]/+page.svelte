@@ -1,16 +1,20 @@
 <script lang="ts">
 	// Studio page (PER-005): releases recorded, mixed or mastered there.
+	import Missing from '#lib/components/Missing.svelte';
+	import { loadError, type LoadError } from '#lib/load-error.js';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { page } from '$app/state';
-	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
+	import { api, call, type Schemas } from '#lib/api/client.js';
 	import About from '#lib/components/About.svelte';
+	import BackLink from '#lib/components/BackLink.svelte';
+	import ReleasesPlay from '#lib/components/ReleasesPlay.svelte';
 	import ExternalLinks from '#lib/components/ExternalLinks.svelte';
 	import ReleaseList from '#lib/components/ReleaseList.svelte';
 	import { count, lifeSpan } from '#lib/format.js';
 	import { live } from '#lib/stores/live.svelte.js';
 
 	let place = $state<Schemas['PlaceDetail'] | null>(null);
-	let error = $state<string | null>(null);
+	let error = $state<LoadError | null>(null);
 	const id = $derived(page.params.id ?? '');
 
 	$effect(() => {
@@ -26,13 +30,15 @@
 			);
 		} catch (e) {
 			place = null;
-			error = e instanceof ApiError && e.status === 404 ? 'This studio is not known.' : String(e);
+			error = loadError(e);
 		}
 	}
 
 	const facts = $derived(
 		place
-			? [place.type, place.area, lifeSpan(place.begin_date, place.end_date)].filter(Boolean)
+			? [place.type ?? 'Studio', place.area, lifeSpan(place.begin_date, place.end_date)].filter(
+					Boolean
+				)
 			: []
 	);
 </script>
@@ -40,15 +46,25 @@
 <PageTitle value={place?.name} />
 
 <div class="page">
+	<BackLink href="/albums" label="Albums" back />
 	{#if error}
-		<p class="muted">{error}</p>
+		<Missing
+			{error}
+			what="studio"
+			list={{ href: '/albums', label: 'Albums' }}
+			onretry={() => void load(id)}
+		/>
 	{:else if place}
 		<header>
 			<h1>{place.name}</h1>
 			{#if place.disambiguation}<p class="muted">{place.disambiguation}</p>{/if}
-			<p class="spec">{[place.type ?? 'Studio', ...facts].join(' · ')}</p>
+			<p class="spec">{facts.join(' · ')}</p>
 			{#if place.address}<p class="small muted">{place.address}</p>{/if}
 			{#if place.coordinates}<p class="small faint">{place.coordinates}</p>{/if}
+			<ReleasesPlay
+				releases={place.releases}
+				context={{ label: place.name, href: `/places/${place.id}` }}
+			/>
 		</header>
 		{#if place.descriptions.length}
 			<section class="section"><About descriptions={place.descriptions} /></section>

@@ -175,8 +175,9 @@ test('person page: credits by role, play all and the other tabs', async ({ page 
 	await expect(page.getByRole('heading', { level: 1, name: 'Mae Lund' })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'The Lanterns' }).first()).toBeVisible();
 
-	// With no albums of her own, her page opens on Credits.
+	// With no albums of her own, her page opens on Credits and its Play plays them.
 	await expect(page.getByRole('tab', { name: 'Credits' })).toHaveAttribute('aria-selected', 'true');
+	await expect(page.getByRole('button', { name: 'Play all credits' })).toBeVisible();
 	await expect(page.getByRole('region', { name: /^Bass guitar/ })).toBeVisible();
 
 	// Discography: library only by default.
@@ -194,7 +195,7 @@ test('person page: credits by role, play all and the other tabs', async ({ page 
 	// Filter by role, then play everything the filter keeps.
 	await page.getByRole('combobox', { name: /^Role/ }).selectOption({ label: 'Bass guitar' });
 	await expect(page.getByRole('region', { name: /^Composer/ })).toBeHidden();
-	await page.getByRole('button', { name: 'Play all', exact: true }).click();
+	await page.getByRole('button', { name: 'Play these', exact: true }).click();
 
 	const bar = page.getByRole('region', { name: 'Now playing' });
 	await expect(bar).toContainText('Tidewater');

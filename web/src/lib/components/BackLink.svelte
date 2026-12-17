@@ -1,25 +1,35 @@
 <script lang="ts">
 	// "← Albums" above a detail page. Coming straight from that list, it goes back in history
 	// so the list keeps its sort, filters and scroll position; otherwise it opens the list.
+	// Pages with no list of their own (a label, a studio, a work) pass `back`: arriving from
+	// any page of the app it reads "Back" and returns there, so an installed app, which has
+	// no browser back button, never leaves the visitor stranded.
 	import { afterNavigate } from '$app/navigation';
 	import Icon from './Icon.svelte';
 
-	let { href, label }: { href: string; label: string } = $props();
+	let { href, label, back = false }: { href: string; label: string; back?: boolean } = $props();
 
 	let fromList = $state(false);
+	let fromApp = $state(false);
 
 	afterNavigate(({ from }) => {
 		fromList = !!from && from.url.pathname === new URL(href, from.url).pathname;
+		fromApp = !!from && from.url.origin === location.origin;
 	});
 
+	const returns = $derived(fromList || (back && fromApp));
+
 	function onclick(e: MouseEvent) {
-		if (!fromList || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		if (!returns || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 		e.preventDefault();
 		history.back();
 	}
 </script>
 
-<a class="back small muted" {href} {onclick}><Icon name="back" size={16} /> {label}</a>
+<a class="back small muted" {href} {onclick}>
+	<Icon name="back" size={16} />
+	{back && fromApp && !fromList ? 'Back' : label}
+</a>
 
 <style>
 	.back {

@@ -1219,6 +1219,11 @@ export interface components {
              */
             credited_album_count: number;
             disambiguation?: string | null;
+            /**
+             * @description Known only from file tags (no MusicBrainz identity): how the list tells two people
+             *     with the same name apart.
+             */
+            from_tags: boolean;
             id: string;
             image_id?: string | null;
             name: string;

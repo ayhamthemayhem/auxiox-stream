@@ -1,16 +1,19 @@
 <script lang="ts">
 	// Work page: its writers and every recording of it in the library (covers included).
+	import Missing from '#lib/components/Missing.svelte';
+	import { loadError, type LoadError } from '#lib/load-error.js';
 	import PlayButton from '#lib/components/PlayButton.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { page } from '$app/state';
-	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
+	import { api, call, type Schemas } from '#lib/api/client.js';
+	import BackLink from '#lib/components/BackLink.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { count, duration } from '#lib/format.js';
 	import { live } from '#lib/stores/live.svelte.js';
 	import { player } from '#lib/stores/player.svelte.js';
 
 	let work = $state<Schemas['WorkDetail'] | null>(null);
-	let error = $state<string | null>(null);
+	let error = $state<LoadError | null>(null);
 	const id = $derived(page.params.id ?? '');
 
 	$effect(() => {
@@ -26,7 +29,7 @@
 			);
 		} catch (e) {
 			work = null;
-			error = e instanceof ApiError && e.status === 404 ? 'This work is not known.' : String(e);
+			error = loadError(e);
 		}
 	}
 
@@ -44,14 +47,26 @@
 			.join(', ');
 	});
 	const facts = $derived(work ? [work.type, languages].filter(Boolean) : []);
+	/** Without a page to return to, the back link opens the first writer's page. */
+	const writer = $derived(work?.writers.find((w) => w.artist_id));
 	const playable = $derived(work?.tracks.some((t) => t.file_id) ?? false);
 </script>
 
 <PageTitle value={work?.title} />
 
 <div class="page">
+	<BackLink
+		href={writer ? `/artists/${writer.artist_id}` : '/albums'}
+		label={writer?.name ?? 'Albums'}
+		back
+	/>
 	{#if error}
-		<p class="muted">{error}</p>
+		<Missing
+			{error}
+			what="work"
+			list={{ href: '/albums', label: 'Albums' }}
+			onretry={() => void load(id)}
+		/>
 	{:else if work}
 		<header>
 			<h1>{work.title}</h1>
