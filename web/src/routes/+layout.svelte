@@ -250,8 +250,9 @@
 	<main class="center"><span class="muted">Loading…</span></main>
 {:else}
 	<!-- The house duotone for people's photos: luminance mapped onto ink, a dark violet ink, a
-	     muted violet grey and a pale highlight (paper on the light theme). Never the spot
-	     violet itself, which marks only what is playing. -->
+	     violet-tinged grey and a pale highlight (paper on the light theme). Never the spot
+	     violet itself, which marks only what is playing; the middle stays grey enough that a
+	     portrait never reads as a violet field beside the violet Play. -->
 	<svg class="filters" aria-hidden="true" focusable="false">
 		<filter id="duotone" color-interpolation-filters="sRGB">
 			<feColorMatrix
@@ -259,9 +260,9 @@
 				values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"
 			/>
 			<feComponentTransfer>
-				<feFuncR type="table" tableValues="0.051 0.18 0.561 0.937" />
-				<feFuncG type="table" tableValues="0.047 0.075 0.416 0.902" />
-				<feFuncB type="table" tableValues="0.055 0.259 0.659 0.969" />
+				<feFuncR type="table" tableValues="0.051 0.14 0.5 0.937" />
+				<feFuncG type="table" tableValues="0.047 0.1 0.455 0.902" />
+				<feFuncB type="table" tableValues="0.055 0.18 0.55 0.969" />
 			</feComponentTransfer>
 		</filter>
 		<filter id="duotone-paper" color-interpolation-filters="sRGB">
@@ -270,9 +271,9 @@
 				values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"
 			/>
 			<feComponentTransfer>
-				<feFuncR type="table" tableValues="0.102 0.231 0.659 0.965" />
-				<feFuncG type="table" tableValues="0.102 0.094 0.549 0.957" />
-				<feFuncB type="table" tableValues="0.102 0.337 0.753 0.969" />
+				<feFuncR type="table" tableValues="0.102 0.18 0.6 0.965" />
+				<feFuncG type="table" tableValues="0.102 0.125 0.565 0.957" />
+				<feFuncB type="table" tableValues="0.102 0.23 0.65 0.969" />
 			</feComponentTransfer>
 		</filter>
 	</svg>
