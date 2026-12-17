@@ -4,6 +4,7 @@
 	// the arrow keys, and take out again. Entries no longer in the library keep their place,
 	// greyed, with the text they had when they were added.
 	import Missing from '#lib/components/Missing.svelte';
+	import PageLoading from '#lib/components/PageLoading.svelte';
 	import { loadError, type LoadError } from '#lib/load-error.js';
 	import PlayButton from '#lib/components/PlayButton.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
@@ -498,7 +499,7 @@
 			{/if}
 		</section>
 	{:else}
-		<p class="muted">Loading…</p>
+		<PageLoading label="Loading the playlist" />
 	{/if}
 </div>
 

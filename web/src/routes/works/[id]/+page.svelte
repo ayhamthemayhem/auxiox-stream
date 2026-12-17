@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Work page: its writers and every recording of it in the library (covers included).
 	import Missing from '#lib/components/Missing.svelte';
+	import PageLoading from '#lib/components/PageLoading.svelte';
 	import { loadError, type LoadError } from '#lib/load-error.js';
 	import PlayButton from '#lib/components/PlayButton.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
@@ -133,7 +134,7 @@
 			</ol>
 		</section>
 	{:else}
-		<p class="muted">Loading…</p>
+		<PageLoading label="Loading the work" sleeve={false} />
 	{/if}
 </div>
 

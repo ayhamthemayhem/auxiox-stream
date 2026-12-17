@@ -2,6 +2,7 @@
 	// Playlists: the listener's own, then the ones others share with everyone on the server.
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { onMount } from 'svelte';
+	import LoadFailed from '#lib/components/LoadFailed.svelte';
 	import NewPlaylist from '#lib/components/NewPlaylist.svelte';
 	import PlaylistCard from '#lib/components/PlaylistCard.svelte';
 	import { count } from '#lib/format.js';
@@ -30,10 +31,7 @@
 	</div>
 
 	{#if playlists.error && !playlists.loaded}
-		<p class="error">
-			Couldn't load the playlists: {playlists.error}.
-			<button class="btn ghost" onclick={() => playlists.load()}>Try again</button>
-		</p>
+		<LoadFailed what="your playlists" error={playlists.error} onretry={() => playlists.load()} />
 	{:else if playlists.loaded && !playlists.list.length}
 		<div class="empty">
 			<h2>No playlists yet</h2>

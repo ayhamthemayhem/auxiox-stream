@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import { api, call, type Schemas } from '#lib/api/client.js';
 	import AlbumCard from '#lib/components/AlbumCard.svelte';
+	import LoadFailed from '#lib/components/LoadFailed.svelte';
 	import LoadMore from '#lib/components/LoadMore.svelte';
 	import { Paged } from '#lib/paged.svelte.js';
 	import { count } from '#lib/format.js';
@@ -65,7 +66,6 @@
 		</label>
 	</div>
 
-	{#if list.error}<p class="error">{list.error}</p>{/if}
 	{#if list.done && !list.items.length && !list.error}
 		<p class="muted">No albums yet.</p>
 	{/if}
@@ -76,6 +76,9 @@
 		{/each}
 	</div>
 	<LoadMore more={() => list.more()} done={list.done} loading={list.loading} />
+	{#if list.error}
+		<LoadFailed what="the albums" error={list.error} onretry={() => list.retry()} />
+	{/if}
 </div>
 
 <style>

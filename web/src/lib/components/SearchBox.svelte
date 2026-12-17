@@ -2,7 +2,8 @@
 	// One search box for everything (§6.10): results as you type (debounced 120 ms),
 	// grouped by type, as an ARIA combobox (arrow keys, Enter, Escape).
 	import { goto } from '$app/navigation';
-	import { ApiError, searchLibrary, type Schemas } from '#lib/api/client.js';
+	import { searchLibrary, type Schemas } from '#lib/api/client.js';
+	import { loadError, plainError } from '#lib/load-error.js';
 	import { canPlayHit, playHit } from '#lib/play.js';
 	import { groupLabel, hitHref } from '#lib/search.js';
 	import Cover from './Cover.svelte';
@@ -65,8 +66,8 @@
 			error = null;
 		} catch (e) {
 			if (c.signal.aborted) return;
-			groups = [];
-			error = e instanceof ApiError ? e.message : 'Search failed';
+			// Earlier matches stay below the note, so a blip doesn't empty the list.
+			error = plainError(loadError(e));
 		}
 		searched = text;
 		open = true;
@@ -161,7 +162,11 @@
 		onpointerdown={(e) => e.preventDefault()}
 	>
 		{#if error}
-			<div class="note error small">{error}</div>
+			<div class="note small" role="alert">
+				<strong class="err">Couldn’t search.</strong>
+				<span class="muted">{error}</span>
+				<button class="link" type="button" onclick={() => void run(q.trim())}>Try again</button>
+			</div>
 		{:else if !groups.length}
 			<div class="note muted small">No matches</div>
 		{/if}
@@ -302,6 +307,16 @@
 	}
 	.note {
 		padding: 0.5rem 0.6rem;
+	}
+	.err {
+		color: var(--danger);
+		font-weight: 600;
+	}
+	.note .link {
+		background: none;
+		border: 0;
+		padding: 0;
+		cursor: pointer;
 	}
 	.gl {
 		font-size: 0.75rem;

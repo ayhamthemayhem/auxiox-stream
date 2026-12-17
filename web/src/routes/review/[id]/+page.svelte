@@ -11,6 +11,9 @@
 	import { ApiError, api, call, reviewDetail, type Schemas } from '#lib/api/client.js';
 	import Cover from '#lib/components/Cover.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import Missing from '#lib/components/Missing.svelte';
+	import PageLoading from '#lib/components/PageLoading.svelte';
+	import { loadError, type LoadError } from '#lib/load-error.js';
 	import { duration, percent, sourceName } from '#lib/format.js';
 	import {
 		assignTrack,
@@ -27,7 +30,7 @@
 	import { session } from '#lib/stores/session.svelte.js';
 
 	let detail = $state<Schemas['ReviewDetail'] | null>(null);
-	let error = $state<string | null>(null);
+	let error = $state<LoadError | null>(null);
 	let forbidden = $state(false);
 	let message = $state<string | null>(null);
 	let busy = $state<string | null>(null);
@@ -64,11 +67,7 @@
 		} catch (e) {
 			detail = null;
 			forbidden = e instanceof ApiError && e.status === 403;
-			error = forbidden
-				? null
-				: e instanceof ApiError && e.status === 404
-					? 'This album is no longer in the library.'
-					: String((e as Error).message ?? e);
+			error = forbidden ? null : loadError(e);
 		}
 	}
 
@@ -277,9 +276,16 @@
 		<div class="card">
 			<h2>Only admins can review matches</h2>
 			<p class="muted">Ask an admin of this server to fix the match of this album.</p>
+			<a class="btn" href="/">Go to Home</a>
 		</div>
 	{:else if error}
-		<p class="muted">{error}</p>
+		<Missing
+			{error}
+			what="album to review"
+			list={{ href: '/review', label: 'Review matches' }}
+			gone="It may have been matched since, or its folder may have left the library."
+			onretry={() => load(id)}
+		/>
 	{:else if detail}
 		{@const it = detail.item}
 		<header class="head">
@@ -303,9 +309,17 @@
 				</div>
 			</div>
 			<div class="decisions">
-				<button class="btn" onclick={rematch} disabled={!!busy}>
+				<button
+					class="btn"
+					onclick={rematch}
+					disabled={!!busy || offline}
+					aria-describedby={offline ? 'rematch-why' : undefined}
+				>
 					<Icon name="refresh" size={16} /> Match again automatically
 				</button>
+				{#if offline}
+					<span id="rematch-why" class="small muted">Off in offline mode</span>
+				{/if}
 				<button
 					class="btn"
 					aria-expanded={showNotOnMb}
@@ -581,7 +595,7 @@
 			</div>
 		{/if}
 	{:else}
-		<p class="muted">Loading…</p>
+		<PageLoading label="Loading the album to review" />
 	{/if}
 </div>
 
@@ -620,6 +634,7 @@
 		display: flex;
 		gap: 0.5rem;
 		flex-wrap: wrap;
+		align-items: center;
 	}
 	.notmb {
 		display: flex;

@@ -3,6 +3,7 @@
 // `picker.open(tracks, label)`. Changes go to the server first; the list then takes the
 // summary the server answers with, so counts and covers are always the server's.
 import { api, call, type Schemas } from '#lib/api/client.js';
+import { loadError, type LoadError } from '#lib/load-error.js';
 
 type Track = Schemas['PlayableTrack'];
 type Summary = Schemas['PlaylistSummary'];
@@ -29,7 +30,7 @@ export interface Added {
 class Playlists {
 	list = $state<Summary[]>([]);
 	loaded = $state(false);
-	error = $state<string | null>(null);
+	error = $state<LoadError | null>(null);
 	#loading: Promise<void> | null = null;
 
 	mine = $derived(this.list.filter((p) => p.is_owner));
@@ -49,7 +50,7 @@ class Playlists {
 				this.error = null;
 			})
 			.catch((e: unknown) => {
-				this.error = e instanceof Error ? e.message : String(e);
+				this.error = loadError(e);
 			})
 			.finally(() => (this.#loading = null));
 		return this.#loading;

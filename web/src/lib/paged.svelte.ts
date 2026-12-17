@@ -1,9 +1,11 @@
 // Infinite list over the API's cursor pagination (API-003).
+import { loadError, type LoadError } from './load-error';
+
 export class Paged<T> {
 	items = $state<T[]>([]);
 	done = $state(false);
 	loading = $state(false);
-	error = $state<string | null>(null);
+	error = $state<LoadError | null>(null);
 	#cursor: string | null = null;
 	#generation = 0;
 
@@ -24,6 +26,14 @@ export class Paged<T> {
 		await this.more();
 	}
 
+	/** After a failure: the next page again, or the first when nothing loaded. */
+	async retry() {
+		if (!this.items.length) return this.reset();
+		this.error = null;
+		this.done = false;
+		await this.more();
+	}
+
 	async more() {
 		if (this.loading || this.done) return;
 		const gen = this.#generation;
@@ -36,7 +46,7 @@ export class Paged<T> {
 			this.done = !this.#cursor;
 		} catch (e) {
 			if (gen === this.#generation) {
-				this.error = String((e as Error).message ?? e);
+				this.error = loadError(e);
 				this.done = true;
 			}
 		} finally {

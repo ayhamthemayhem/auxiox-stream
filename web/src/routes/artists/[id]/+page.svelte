@@ -2,6 +2,7 @@
 	// Person page (§6.8): header, members, then Discography, Credits and Writing tabs,
 	// and collaborators.
 	import Missing from '#lib/components/Missing.svelte';
+	import PageLoading from '#lib/components/PageLoading.svelte';
 	import { loadError, type LoadError } from '#lib/load-error.js';
 	import PlayButton from '#lib/components/PlayButton.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
@@ -823,7 +824,7 @@
 			<p class="small faint">Details from MusicBrainz and Wikipedia are on their way.</p>
 		{/if}
 	{:else}
-		<p class="muted">Loading…</p>
+		<PageLoading label="Loading the artist" person />
 	{/if}
 </div>
 

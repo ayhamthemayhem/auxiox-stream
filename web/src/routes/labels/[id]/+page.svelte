@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Label page (PER-005): releases on the label with their catalogue numbers.
 	import Missing from '#lib/components/Missing.svelte';
+	import PageLoading from '#lib/components/PageLoading.svelte';
 	import { loadError, type LoadError } from '#lib/load-error.js';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { page } from '$app/state';
@@ -82,7 +83,7 @@
 			</section>
 		{/if}
 	{:else}
-		<p class="muted">Loading…</p>
+		<PageLoading label="Loading the label" sleeve={false} />
 	{/if}
 </div>
 

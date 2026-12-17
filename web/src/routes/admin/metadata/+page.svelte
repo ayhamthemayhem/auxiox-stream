@@ -186,24 +186,50 @@
 							<div class="small muted">
 								Accepted automatically from {percent(data.auto_accept_threshold)}, sent to review
 								from {percent(data.review_threshold)}
-								{#if data.offline}· <strong>offline mode: no requests to the sources</strong>{/if}
 							</div>
 						</div>
 					</div>
 					<div class="actions">
-						<button class="btn primary" onclick={runNow} disabled={!!busy}>
+						<button
+							class="btn primary"
+							onclick={runNow}
+							disabled={!!busy || data.offline}
+							aria-describedby={data.offline ? 'offline-why' : undefined}
+						>
 							<Icon name="play" size={16} /> Match new albums now
 						</button>
-						<button class="btn" onclick={() => rematch(true)} disabled={!!busy}>
+						<button
+							class="btn"
+							onclick={() => rematch(true)}
+							disabled={!!busy || data.offline}
+							aria-describedby={data.offline ? 'offline-why' : undefined}
+						>
 							<Icon name="review" size={16} /> Rematch unmatched
 						</button>
-						<button class="btn" onclick={() => rematch(false)} disabled={!!busy}>
+						<button
+							class="btn"
+							onclick={() => rematch(false)}
+							disabled={!!busy || data.offline}
+							aria-describedby={data.offline ? 'offline-why' : undefined}
+						>
 							Rematch all
 						</button>
-						<button class="btn" onclick={refreshAll} disabled={!!busy}>
+						<button
+							class="btn"
+							onclick={refreshAll}
+							disabled={!!busy || data.offline}
+							aria-describedby={data.offline ? 'offline-why' : undefined}
+						>
 							<Icon name="refresh" size={16} /> Refresh all
 						</button>
 					</div>
+					{#if data.offline}
+						<p id="offline-why" class="small muted why">
+							Off while the server is in offline mode: matching needs the sources. Set
+							<code>offline = false</code> under <code>[metadata]</code> in
+							<code>auxiox.toml</code> and restart to turn them back on.
+						</p>
+					{/if}
 				</div>
 			</section>
 
@@ -382,6 +408,10 @@
 		gap: 0.5rem 0.75rem;
 		align-items: center;
 		margin-top: 1rem;
+	}
+	.why {
+		margin: 0.6rem 0 0;
+		max-width: 40rem;
 	}
 	.tight {
 		padding: 0.25rem 0.75rem 0.5rem;

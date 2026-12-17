@@ -7,6 +7,8 @@
 	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
 	import Cover from '#lib/components/Cover.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import LoadFailed from '#lib/components/LoadFailed.svelte';
+	import { loadError, type LoadError } from '#lib/load-error.js';
 	import { percent, relativeTime, shortPath } from '#lib/format.js';
 	import { live } from '#lib/stores/live.svelte.js';
 	import { session } from '#lib/stores/session.svelte.js';
@@ -38,7 +40,7 @@
 	}
 
 	let data = $state<Schemas['ReviewPage'] | null>(null);
-	let error = $state<string | null>(null);
+	let error = $state<LoadError | null>(null);
 	let forbidden = $state(false);
 	let busy = $state(false);
 	let message = $state<string | null>(null);
@@ -62,7 +64,7 @@
 		} catch (e) {
 			data = null;
 			forbidden = e instanceof ApiError && e.status === 403;
-			error = forbidden ? null : String((e as Error).message ?? e);
+			error = forbidden ? null : loadError(e);
 		}
 	}
 
@@ -119,9 +121,10 @@
 		<div class="card">
 			<h2>Only admins can review matches</h2>
 			<p class="muted">Ask an admin of this server to check albums the matcher was unsure about.</p>
+			<a class="btn" href="/">Go to Home</a>
 		</div>
 	{:else if error}
-		<p class="error" role="alert">{error}</p>
+		<LoadFailed what="the albums to review" {error} onretry={() => load(status, sort)} />
 	{:else if data}
 		{@const p = data.progress}
 		<div class="card progress">

@@ -23,14 +23,13 @@
 	} = $props();
 
 	const missing = $derived(error.status === 404);
+	const barred = $derived(error.status === 403);
 </script>
 
 <header class="page-head">
 	<div>
 		<h1>{missing ? `No such ${what}` : `Couldn't open this ${what}`}</h1>
-		<p class="spec tabular">
-			{error.status || 'No connection'} · {page.url.pathname}
-		</p>
+		<p class="spec">{page.url.pathname}</p>
 	</div>
 </header>
 <p class="lead muted">
@@ -38,13 +37,19 @@
 		There's no {what} at this address. {gone}
 	{:else if error.status === 0}
 		The server could not be reached. Check the connection, then try again.
+	{:else if barred}
+		This {what} isn't open to your account. If someone sent you the link, ask them to share it with you.
 	{:else}
-		{error.message} Try again, or reload the page.
+		The server hit an error ({error.status}). Try again, or reload the page.
 	{/if}
 </p>
 <div class="actions">
-	{#if !missing && onretry}<button class="btn primary" onclick={onretry}>Try again</button>{/if}
-	<a class="btn" class:primary={missing || !onretry} href={list.href}>Go to {list.label}</a>
+	{#if !missing && !barred && onretry}
+		<button class="btn primary" onclick={onretry}>Try again</button>
+	{/if}
+	<a class="btn" class:primary={missing || barred || !onretry} href={list.href}>
+		Go to {list.label}
+	</a>
 	<a class="btn" href="/search">Search the library</a>
 </div>
 

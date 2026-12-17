@@ -6,7 +6,9 @@
 	import { tick, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { ApiError, searchLibrary, type Schemas } from '#lib/api/client.js';
+	import { searchLibrary, type Schemas } from '#lib/api/client.js';
+	import LoadFailed from '#lib/components/LoadFailed.svelte';
+	import { loadError, type LoadError } from '#lib/load-error.js';
 	import Cover from '#lib/components/Cover.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { canPlayHit, playHit } from '#lib/play.js';
@@ -16,7 +18,7 @@
 	let q = $state(untrack(() => urlQuery));
 	let groups = $state<Schemas['SearchGroup'][]>([]);
 	let searched = $state<string | null>(null);
-	let error = $state<string | null>(null);
+	let error = $state<LoadError | null>(null);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	let controller: AbortController | null = null;
 	let input: HTMLInputElement | undefined = $state();
@@ -53,8 +55,9 @@
 			error = null;
 		} catch (e) {
 			if (c.signal.aborted) return;
-			groups = [];
-			error = e instanceof ApiError ? e.message : 'Search failed';
+			// The last results stay, dimmed, so the page doesn't go blank on a blip.
+			error = loadError(e);
+			return;
 		}
 		searched = text.trim();
 	}
@@ -132,7 +135,9 @@
 		{/each}
 	</div>
 
-	{#if error}<p class="error" role="alert">{error}</p>{/if}
+	{#if error}
+		<LoadFailed heading="Couldn’t search." {error} onretry={() => run(urlQuery)} />
+	{/if}
 	<p class="sr-only" role="status">
 		{searched ? `${total} results for ${searched}` : ''}
 	</p>
@@ -188,24 +193,30 @@
 		</li>
 	{/snippet}
 
-	{#if top}
-		<section class="section" aria-labelledby="g-top">
-			<h2 id="g-top">Top result</h2>
-			<ul class="hits top">{@render row(top.type, top.hit, hitKind(top.type))}</ul>
-		</section>
-	{/if}
+	<div class="found" class:stale={!!error}>
+		{#if top}
+			<section class="section" aria-labelledby="g-top">
+				<h2 id="g-top">Top result</h2>
+				<ul class="hits top">{@render row(top.type, top.hit, hitKind(top.type))}</ul>
+			</section>
+		{/if}
 
-	{#each ordered as g (g.type)}
-		<section class="section" aria-labelledby="g-{g.type}">
-			<h2 id="g-{g.type}">{groupLabel(g.type)}</h2>
-			<ul class="hits">
-				{#each g.hits as hit (hit.id)}{@render row(g.type, hit)}{/each}
-			</ul>
-		</section>
-	{/each}
+		{#each ordered as g (g.type)}
+			<section class="section" aria-labelledby="g-{g.type}">
+				<h2 id="g-{g.type}">{groupLabel(g.type)}</h2>
+				<ul class="hits">
+					{#each g.hits as hit (hit.id)}{@render row(g.type, hit)}{/each}
+				</ul>
+			</section>
+		{/each}
+	</div>
 </div>
 
 <style>
+	/* Results from before a failed search: still there, plainly not current. */
+	.stale {
+		opacity: 0.55;
+	}
 	.big {
 		font-size: 1.1rem;
 		padding: 0.75rem 1rem;

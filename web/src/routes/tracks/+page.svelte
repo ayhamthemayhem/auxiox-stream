@@ -12,6 +12,7 @@
 	import Cover from '#lib/components/Cover.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import KeyCell from '#lib/components/KeyCell.svelte';
+	import LoadFailed from '#lib/components/LoadFailed.svelte';
 	import LoadMore from '#lib/components/LoadMore.svelte';
 	import Playing from '#lib/components/Playing.svelte';
 	import TrackMenu from '#lib/components/TrackMenu.svelte';
@@ -369,7 +370,6 @@
 		</p>
 	{/if}
 
-	{#if list.error}<p class="error">{list.error}</p>{/if}
 	{#if list.done && !list.items.length && !list.error}
 		<div class="empty">
 			{#if filtered}
@@ -434,6 +434,9 @@
 		{/each}
 	</ol>
 	<LoadMore more={() => list.more()} done={list.done} loading={list.loading} />
+	{#if list.error}
+		<LoadFailed what="the tracks" error={list.error} onretry={() => list.retry()} />
+	{/if}
 
 	{#if selecting && selected.size}
 		<div class="selbar" role="region" aria-label="Selected tracks">

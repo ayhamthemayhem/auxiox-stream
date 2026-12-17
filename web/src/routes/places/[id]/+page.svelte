@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Studio page (PER-005): releases recorded, mixed or mastered there.
 	import Missing from '#lib/components/Missing.svelte';
+	import PageLoading from '#lib/components/PageLoading.svelte';
 	import { loadError, type LoadError } from '#lib/load-error.js';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { page } from '$app/state';
@@ -97,7 +98,7 @@
 			</section>
 		{/if}
 	{:else}
-		<p class="muted">Loading…</p>
+		<PageLoading label="Loading the studio" sleeve={false} />
 	{/if}
 </div>
 

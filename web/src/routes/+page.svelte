@@ -7,6 +7,7 @@
 	import Cover from '#lib/components/Cover.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import JobProgress from '#lib/components/JobProgress.svelte';
+	import LoadFailed from '#lib/components/LoadFailed.svelte';
 	import PlaylistCard from '#lib/components/PlaylistCard.svelte';
 	import { bytes, count, longDuration, relativeTime } from '#lib/format.js';
 	import { live } from '#lib/stores/live.svelte.js';
@@ -15,10 +16,12 @@
 	import { session } from '#lib/stores/session.svelte.js';
 	import { toast } from '#lib/stores/toast.svelte.js';
 	import { listedTrack } from '#lib/play.js';
+	import { loadError, plainError, type LoadError } from '#lib/load-error.js';
 
 	let stats = $state<Schemas['LibraryStats'] | null>(null);
 	let recent = $state<Schemas['AlbumCard'][]>([]);
 	let toReview = $state(0);
+	let failed = $state<LoadError | null>(null);
 
 	$effect(() => {
 		void live.libraryVersion;
@@ -26,16 +29,22 @@
 	});
 
 	async function load() {
-		const [s, r] = await Promise.all([
-			call(api.GET('/api/v1/library/stats')),
-			call(
-				api.GET('/api/v1/library/release-groups', {
-					params: { query: { sort: 'added', limit: 12 } }
-				})
-			)
-		]);
-		stats = s;
-		recent = r.items;
+		try {
+			const [s, r] = await Promise.all([
+				call(api.GET('/api/v1/library/stats')),
+				call(
+					api.GET('/api/v1/library/release-groups', {
+						params: { query: { sort: 'added', limit: 12 } }
+					})
+				)
+			]);
+			stats = s;
+			recent = r.items;
+			failed = null;
+		} catch (e) {
+			failed = loadError(e);
+			return;
+		}
 		if (session.isAdmin)
 			toReview = (await call(api.GET('/api/v1/review/progress')).catch(() => null))?.review ?? 0;
 	}
@@ -58,7 +67,7 @@
 			} while (cursor && tracks.length < 5000);
 			player.shuffle(tracks.map(listedTrack), { label: 'The whole library', href: '/tracks' });
 		} catch (e) {
-			toast.show(`Couldn't shuffle the library: ${(e as Error).message ?? e}`);
+			toast.show(`Couldn't shuffle the library. ${plainError(loadError(e))}`);
 		} finally {
 			shuffling = false;
 		}
@@ -94,13 +103,27 @@
 				</p>
 			{/if}
 		</div>
-		{#if stats && stats.tracks > 0}
-			<button class="btn play" onclick={shuffleAll} disabled={shuffling}>
-				<Icon name="shuffle" size={18} />
-				{shuffling ? 'Shuffling…' : 'Shuffle the library'}
-			</button>
+		{#if (stats && stats.tracks > 0) || failed}
+			<div class="shuf">
+				<button
+					class="btn play"
+					onclick={shuffleAll}
+					disabled={shuffling || !!failed}
+					aria-describedby={failed ? 'shuffle-why' : undefined}
+				>
+					<Icon name="shuffle" size={18} />
+					{shuffling ? 'Shuffling…' : 'Shuffle the library'}
+				</button>
+				{#if failed}
+					<span id="shuffle-why" class="small muted">Back once the server answers</span>
+				{/if}
+			</div>
 		{/if}
 	</div>
+
+	{#if failed}
+		<LoadFailed what="what’s new" error={failed} onretry={load} />
+	{/if}
 
 	{#if live.activeJobs.length}
 		<div class="card jobs"><JobProgress /></div>
@@ -190,6 +213,11 @@
 </div>
 
 <style>
+	.shuf {
+		display: grid;
+		justify-items: end;
+		gap: 0.35rem;
+	}
 	.jobs {
 		margin-bottom: 1rem;
 		padding-top: 0.5rem;

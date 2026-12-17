@@ -2,6 +2,7 @@
 	// Album page (§6.7): header, then tracklist, about, release facts, credits, genres and
 	// tags, listener data, other editions, links and the admin actions.
 	import Missing from '#lib/components/Missing.svelte';
+	import PageLoading from '#lib/components/PageLoading.svelte';
 	import { loadError, type LoadError } from '#lib/load-error.js';
 	import PlayButton from '#lib/components/PlayButton.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
@@ -676,7 +677,7 @@
 			</section>
 		{/if}
 	{:else}
-		<p class="muted">Loading…</p>
+		<PageLoading label="Loading the album" />
 	{/if}
 </div>
 
