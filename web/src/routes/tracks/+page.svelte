@@ -266,9 +266,12 @@
 					<Icon name="playSolid" size={16} /> Play
 				</button>
 			{/if}
-			<button class="btn" onclick={saveAll} disabled={!list.items.length || saving}>
-				<Icon name="playlistAdd" size={18} /><span class="wide-only">Save as playlist</span>
-			</button>
+			{#if !selecting}
+				<!-- Saves the whole filtered list; while selecting, the selection bar adds the chosen ones. -->
+				<button class="btn" onclick={saveAll} disabled={!list.items.length || saving}>
+					<Icon name="playlistAdd" size={18} /><span class="wide-only">Save as playlist</span>
+				</button>
+			{/if}
 			<button
 				class="btn ghost"
 				aria-pressed={selecting}
@@ -358,25 +361,26 @@
 			Key and tempo come from analysing the files. Keys that mix sit next to each other on the
 			Camelot wheel; Match what’s playing finds those within 6% of the playing track’s tempo.
 		</p>
+		<!-- Match first and Clear last, so nothing moves when filters come and go; the reason
+		     Match is off sits under it. -->
 		<div class="buttons">
-			<button
-				class="btn"
-				onclick={matchPlaying}
-				disabled={!canMatch}
-				title={canMatch
-					? 'Tracks in a key that mixes with the playing track, within 6% of its tempo'
-					: 'Play a track with a known key or tempo first'}
-			>
-				Match what’s playing
-			</button>
-			{#if filtered}<button class="btn ghost" onclick={clear}>Clear filters</button>{/if}
-			{#if !canMatch}
-				<p class="why small muted">
-					{player.current
-						? 'The playing track has no known key or tempo yet.'
-						: 'Play a track to find what mixes with it.'}
-				</p>
-			{/if}
+			<div class="match">
+				<button
+					class="btn"
+					onclick={matchPlaying}
+					disabled={!canMatch}
+					aria-describedby={canMatch ? undefined : 'match-why'}
+				>
+					Match what’s playing
+				</button>
+				{#if !canMatch}
+					<p class="why small muted" id="match-why">
+						{player.current ? 'No key or tempo known for it yet' : 'Play a track first'}
+					</p>
+				{/if}
+			</div>
+			<!-- Its place is kept while there is nothing to clear (hidden, out of the Tab order). -->
+			<button class="btn ghost" class:reserved={!filtered} onclick={clear}>Clear filters</button>
 		</div>
 	</div>
 
@@ -527,8 +531,16 @@
 	.buttons {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: flex-start;
 		gap: 0.5rem;
 		margin-left: auto;
+	}
+	.match {
+		display: grid;
+		gap: 0.3rem;
+	}
+	.reserved {
+		visibility: hidden;
 	}
 	.hint {
 		order: 1;
@@ -540,9 +552,7 @@
 		margin: 0 0 0.75rem;
 	}
 	.why {
-		flex-basis: 100%;
 		margin: 0;
-		text-align: right;
 	}
 	.empty {
 		padding: 1rem 0;

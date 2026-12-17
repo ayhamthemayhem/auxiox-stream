@@ -180,9 +180,18 @@
 					autocomplete="new-password"
 					minlength="8"
 					required
+					aria-describedby="pw-hint"
 				/>
+				<!-- Read as the field's description, not as part of its name. -->
+				<span class="small muted pw-hint" id="pw-hint" aria-hidden="true">
+					At least 8 characters
+				</span>
 			</label>
-			{#if pwMessage}<p class:error={!pwMessage.ok} class:ok={pwMessage.ok}>
+			{#if pwMessage}<p
+					class:error={!pwMessage.ok}
+					class:ok={pwMessage.ok}
+					role={pwMessage.ok ? 'status' : 'alert'}
+				>
 					{pwMessage.text}
 				</p>{/if}
 			<div><button class="btn primary" type="submit">Change password</button></div>
@@ -264,6 +273,9 @@
 </div>
 
 <style>
+	.pw-hint {
+		font-weight: 400;
+	}
 	.narrow {
 		max-width: 760px;
 	}
