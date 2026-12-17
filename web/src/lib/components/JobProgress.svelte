@@ -40,14 +40,14 @@
 	}
 	.bar {
 		height: 4px;
-		border-radius: 0;
+		border-radius: 2px;
 		background: var(--bg-sunken);
 		overflow: hidden;
 	}
 	.fill {
 		height: 100%;
 		background: var(--fg-muted);
-		border-radius: 0;
+		border-radius: 2px;
 		transition: width 0.4s;
 	}
 	.indeterminate .fill {

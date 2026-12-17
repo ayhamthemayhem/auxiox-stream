@@ -223,15 +223,16 @@
 		grid-template-columns: 36px minmax(0, 1fr) 36px;
 		align-items: center;
 		padding: 0 0.5rem 0 0.4rem;
-		background: var(--bg-elev);
+		border-radius: var(--r-md);
 		transition: transform 0.15s;
 	}
+	/* The row in hand lifts off the glass. */
 	.list li:global(.dragging) {
 		position: relative;
 		z-index: 1;
 		transition: none;
 		background: var(--bg-lift);
-		box-shadow: var(--shadow);
+		box-shadow: var(--sheen), var(--shadow);
 	}
 	.handle,
 	.remove {
@@ -240,6 +241,7 @@
 		width: 36px;
 		height: 44px;
 		border: 0;
+		border-radius: var(--r-sm);
 		background: transparent;
 		color: var(--fg-faint);
 		cursor: grab;
@@ -262,6 +264,7 @@
 		min-height: 52px;
 		padding: 0.3rem 0.4rem;
 		border: 0;
+		border-radius: var(--r-sm);
 		background: transparent;
 		text-align: left;
 		cursor: pointer;

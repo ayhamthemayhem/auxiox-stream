@@ -299,14 +299,14 @@
 	.seg {
 		display: inline-flex;
 		padding: 3px;
-		border-radius: 0;
+		border-radius: var(--r-md);
 		background: var(--bg-sunken);
 	}
 	.seg button {
 		border: 0;
 		background: transparent;
 		padding: 0.4rem 1rem;
-		border-radius: 0;
+		border-radius: var(--r-sm);
 		cursor: pointer;
 		font-weight: 600;
 		color: var(--fg-muted);
@@ -314,6 +314,9 @@
 	.seg button.on {
 		background: var(--bg-lift);
 		color: var(--fg);
+		box-shadow:
+			var(--sheen),
+			0 1px 3px rgb(0 0 0 / 0.3);
 	}
 	.form {
 		display: grid;

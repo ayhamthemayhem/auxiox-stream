@@ -54,7 +54,9 @@
 		padding: 0.9rem 1rem;
 		margin: 0 0 1.25rem;
 		border: 1px solid var(--border);
+		border-radius: var(--r-lg);
 		background: var(--bg-elev);
+		box-shadow: var(--sheen);
 	}
 	.failed p {
 		margin: 0;

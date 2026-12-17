@@ -8,7 +8,8 @@ packages, so `cargo-about` and the web build do not see them:
   https://github.com/rust-lang/rust/blob/master/LICENSE-MIT
 - `musl-COPYRIGHT`: musl libc 1.2.5, linked into the `*-unknown-linux-musl` builds, from
   musl's `COPYRIGHT` file at tag v1.2.5
-- `ibm-plex-sans-OFL.txt`: the IBM Plex Sans font files in `web/static/fonts`, from
-  https://github.com/IBM/plex/blob/master/LICENSE.txt
+- `bricolage-grotesque-OFL.txt`: the Bricolage Grotesque font files in `web/static/fonts`
+  (Google Fonts' latin and latin-ext subsets, width axis pinned at 100 and weight cut to
+  300–800 with fontTools' instancer), from https://github.com/ateliertriay/bricolage/blob/main/OFL.txt
 
 Update `musl-COPYRIGHT` when the Rust toolchain moves to a newer musl.

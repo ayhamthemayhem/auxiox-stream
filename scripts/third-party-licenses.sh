@@ -27,7 +27,7 @@ written by others, under the licences reproduced in this file:
   2. musl libc (statically linked into the Linux builds)
   3. The Rust crates built into the server
   4. The npm packages built into the web app
-  5. The IBM Plex Sans font served by the web app
+  5. The Bricolage Grotesque font served by the web app
 TXT
   rule
   echo "1. The Rust standard library (MIT OR Apache-2.0; distributed here under MIT)"
@@ -48,9 +48,9 @@ TXT
   echo
   cat "$web"
   rule
-  echo "5. IBM Plex Sans (SIL Open Font License 1.1), in the web app's fonts"
-  echo "   https://github.com/IBM/plex"
+  echo "5. Bricolage Grotesque (SIL Open Font License 1.1), in the web app's fonts"
+  echo "   https://github.com/ateliertriay/bricolage"
   echo
-  cat licenses/ibm-plex-sans-OFL.txt
+  cat licenses/bricolage-grotesque-OFL.txt
 } >"$out"
 echo "wrote $out ($(wc -c <"$out" | tr -d ' ') bytes)"

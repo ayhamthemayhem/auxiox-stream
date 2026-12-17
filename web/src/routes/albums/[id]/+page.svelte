@@ -731,7 +731,7 @@
 	h1 {
 		font-size: clamp(2.25rem, 5vw, 5rem);
 		line-height: 1.02;
-		letter-spacing: -0.035em;
+		letter-spacing: -0.015em;
 	}
 	.dis {
 		margin: 0.2rem 0 0;

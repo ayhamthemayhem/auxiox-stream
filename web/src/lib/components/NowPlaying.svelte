@@ -1,8 +1,12 @@
 <script lang="ts">
-	// The player bar along the bottom of every page: what is playing, the transport, and
-	// the file's real format, key and tempo. The spot ink marks only the play button and
-	// the progress. Wide screens open the queue in a drawer and now playing (the track's
-	// liner note) from the cover; on a phone the whole mini player opens now playing.
+	// The player along the bottom of every page: a bar of smoked glass floating over the
+	// page, with what is playing, the transport, and the file's real format, key and tempo.
+	// The spot ink marks only the play button and the progress. Wide screens open the queue
+	// in a drawer and now playing (the track's liner note) from the cover; on a phone the
+	// whole mini player opens now playing.
+	import { fly } from 'svelte/transition';
+	import { cubicOut } from 'svelte/easing';
+	import { ms } from '#lib/motion.js';
 	import { withKey } from '#lib/shortcuts.js';
 	import { duration, formatLine, keyTitle, mixLine } from '#lib/format.js';
 	import { panels } from '#lib/stores/panels.svelte.js';
@@ -54,7 +58,13 @@
 
 {#if player.current}
 	{@const t = player.current}
-	<section class="bar" id="player" tabindex="-1" aria-label="Now playing">
+	<section
+		class="bar"
+		id="player"
+		tabindex="-1"
+		aria-label="Now playing"
+		transition:fly={{ y: 32, duration: ms(320), easing: cubicOut }}
+	>
 		<div class="meta">
 			<button class="art" onclick={() => (panels.credits = true)} aria-label="Credits and queue">
 				<Cover id={t.cover_image_id} title={t.release_title} size={128} />
@@ -236,11 +246,12 @@
 	audio {
 		display: none;
 	}
+	/* Smoked glass floating a finger's width off the edges: the page scrolls on beneath it. */
 	.bar {
 		position: fixed;
-		left: 0;
-		right: 0;
-		bottom: 0;
+		left: calc(var(--float-gap) + var(--safe-left));
+		right: calc(var(--float-gap) + var(--safe-right));
+		bottom: calc(var(--float-gap) + var(--safe-bottom));
 		z-index: 15;
 		display: grid;
 		/* The side column takes what the format, key and controls need: the format is never cut. */
@@ -248,13 +259,17 @@
 		align-items: center;
 		gap: 1.5rem;
 		height: var(--player);
-		padding: 0 1rem;
-		background: var(--rail);
-		border-top: 1px solid var(--border);
+		padding: 0 0.75rem 0 0.6rem;
+		border: 1px solid var(--edge);
+		border-radius: var(--r-xl);
+		background: var(--glass-bar);
+		-webkit-backdrop-filter: var(--frost);
+		backdrop-filter: var(--frost);
+		box-shadow: var(--sheen), var(--shadow);
 	}
 
 	.bar:focus-visible {
-		outline-offset: -2px;
+		outline-offset: 2px;
 	}
 
 	/* What is playing. */
@@ -270,19 +285,26 @@
 		display: none;
 	}
 	.art {
+		--r-cover: var(--r-sm);
 		flex: none;
-		width: calc(var(--module) / 3);
+		width: 52px;
 		padding: 0;
 		border: 0;
+		border-radius: var(--r-sm);
 		background: none;
 		cursor: pointer;
 		position: relative;
+		transition: transform var(--t-open) var(--ease-out);
+	}
+	.art:hover {
+		transform: scale(1.04);
 	}
 	.cap {
 		position: absolute;
 		inset: 0;
 		display: grid;
 		place-items: center;
+		border-radius: var(--r-sm);
 		font-size: 0.75rem;
 		font-weight: 600;
 		color: #fff;
@@ -307,7 +329,7 @@
 		text-overflow: ellipsis;
 	}
 	.title {
-		font-weight: 600;
+		font-weight: 650;
 	}
 	.artist {
 		font-size: 0.85rem;
@@ -335,7 +357,7 @@
 	/* Transport. */
 	.transport {
 		display: grid;
-		gap: 0.35rem;
+		gap: 0.3rem;
 		justify-items: center;
 		min-width: 0;
 	}
@@ -350,13 +372,21 @@
 		width: 36px;
 		height: 36px;
 		border: 0;
+		border-radius: var(--r-full);
 		background: transparent;
 		cursor: pointer;
 		color: var(--fg-muted);
-		transition: color 0.15s;
+		transition:
+			color 0.15s,
+			background-color 0.15s,
+			transform var(--t-quick) var(--ease-out);
 	}
 	.icon-btn:hover {
 		color: var(--fg);
+		background: var(--bg-hover);
+	}
+	.icon-btn:active:not(:disabled) {
+		transform: scale(0.9);
 	}
 	.icon-btn:disabled {
 		opacity: 0.35;
@@ -364,6 +394,7 @@
 	}
 	.icon-btn:disabled:hover {
 		color: var(--fg-muted);
+		background: transparent;
 	}
 	.icon-btn.on {
 		color: var(--fg);
@@ -372,23 +403,33 @@
 	/* Shuffle and repeat when on: paper white on lifted ink, never violet. */
 	.icon-btn.mode.on {
 		background: var(--bg-lift);
+		box-shadow: var(--sheen);
 	}
+	/* Play: the round violet light at the centre. */
 	.play {
 		display: grid;
 		place-items: center;
 		width: 40px;
 		height: 40px;
 		border: 0;
+		border-radius: 50%;
 		background: var(--accent);
 		color: var(--accent-fg);
 		cursor: pointer;
-		transition: background-color 0.15s;
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.22),
+			0 6px 16px -6px rgb(0 0 0 / 0.7);
+		transition:
+			background-color 0.15s,
+			transform var(--t-quick) var(--ease-out);
 	}
 	.play:hover {
 		background: var(--accent-hover);
+		transform: scale(1.06);
 	}
 	.play:active {
 		background: var(--accent-pressed);
+		transform: scale(0.94);
 	}
 	.pos {
 		width: 100%;
@@ -406,7 +447,7 @@
 		text-align: left;
 	}
 
-	/* Sliders: a hairline track, the filled part in ink, a square thumb on hover. */
+	/* Sliders: a rounded hairline track, the filled part in ink, a round thumb on hover. */
 	.seek,
 	.level {
 		--fill: var(--accent);
@@ -427,16 +468,19 @@
 	.seek::-webkit-slider-runnable-track,
 	.level::-webkit-slider-runnable-track {
 		height: 4px;
+		border-radius: 2px;
 		background: linear-gradient(to right, var(--fill) var(--pct), var(--bg-lift) var(--pct));
 	}
 	.seek::-moz-range-track,
 	.level::-moz-range-track {
 		height: 4px;
+		border-radius: 2px;
 		background: var(--bg-lift);
 	}
 	.seek::-moz-range-progress,
 	.level::-moz-range-progress {
 		height: 4px;
+		border-radius: 2px;
 		background: var(--fill);
 	}
 	.seek::-webkit-slider-thumb,
@@ -446,8 +490,9 @@
 		height: 12px;
 		margin-top: -4px;
 		border: 0;
-		border-radius: 0;
+		border-radius: 50%;
 		background: var(--fg);
+		box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
 		opacity: 0;
 		transition: opacity 0.15s;
 	}
@@ -456,8 +501,9 @@
 		width: 12px;
 		height: 12px;
 		border: 0;
-		border-radius: 0;
+		border-radius: 50%;
 		background: var(--fg);
+		box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
 		opacity: 0;
 		transition: opacity 0.15s;
 	}
@@ -492,7 +538,8 @@
 	}
 	.fmt {
 		flex: none;
-		padding: 0.2rem 0.5rem;
+		padding: 0.2rem 0.55rem;
+		border-radius: var(--r-full);
 		font-size: 0.75rem;
 		font-weight: 600;
 		letter-spacing: 0.01em;
@@ -509,8 +556,9 @@
 		align-items: center;
 		gap: 0.4rem;
 		height: 36px;
-		padding: 0 0.7rem 0 0.55rem;
+		padding: 0 0.85rem 0 0.65rem;
 		border: 1px solid var(--border);
+		border-radius: var(--r-full);
 		background: transparent;
 		color: var(--fg-muted);
 		font-size: 0.85rem;
@@ -518,11 +566,13 @@
 		cursor: pointer;
 		transition:
 			color 0.15s,
-			border-color 0.15s;
+			border-color 0.15s,
+			background-color 0.15s;
 	}
 	.credits:hover {
 		color: var(--fg);
 		border-color: var(--fg-faint);
+		background: var(--bg-hover);
 	}
 
 	/* Narrower: the format and key move under the title, whole, and the volume slider goes
@@ -553,15 +603,20 @@
 		}
 	}
 
+	/* Phones: a card of smoked glass above the tabs. */
 	@media (max-width: 760px) {
 		.bar {
-			bottom: calc(var(--tabbar) + env(safe-area-inset-bottom));
+			bottom: calc(var(--tabbar) + var(--safe-bottom) + var(--float-gap));
 			grid-template-columns: minmax(0, 1fr) auto auto;
 			gap: 0.25rem;
-			padding: 0 0.25rem 0 0.75rem;
+			padding: 0 0.25rem 0 0.5rem;
+			border-radius: var(--r-lg);
 		}
 		.art {
 			width: 44px;
+		}
+		.art:hover {
+			transform: none;
 		}
 		.transport {
 			display: contents;
@@ -590,20 +645,26 @@
 		.text .link {
 			pointer-events: none;
 		}
-		/* Progress: a hairline along the top edge. Seeking happens in now playing. */
+		/* Progress: a hairline along the card's foot. Seeking happens in now playing. */
 		.hairline {
 			display: block;
 			position: absolute;
-			left: 0;
-			right: 0;
-			top: -1px;
+			left: 0.75rem;
+			right: 0.75rem;
+			bottom: 0;
 			height: 2px;
-			background: linear-gradient(to right, var(--accent) var(--pct), transparent var(--pct));
+			border-radius: 1px;
+			background: linear-gradient(to right, var(--accent) var(--pct), var(--edge) var(--pct));
 		}
 		.controls .icon-btn,
 		.controls .play {
 			width: 44px;
 			height: 44px;
+		}
+		.controls .play {
+			width: 42px;
+			height: 42px;
+			margin: 1px;
 		}
 	}
 </style>

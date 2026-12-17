@@ -11,6 +11,9 @@
 	import { picker } from '#lib/stores/playlists.svelte.js';
 	import Icon from './Icon.svelte';
 	import TrackMenu from './TrackMenu.svelte';
+	import { fly } from 'svelte/transition';
+	import { cubicIn, cubicOut } from 'svelte/easing';
+	import { ms } from '#lib/motion.js';
 
 	let {
 		selection,
@@ -58,7 +61,14 @@
 </script>
 
 {#if shown}
-	<div class="selbar" role="region" aria-label="Selected tracks" bind:this={bar}>
+	<div
+		class="selbar"
+		role="region"
+		aria-label="Selected tracks"
+		bind:this={bar}
+		in:fly={{ y: 16, duration: ms(280), easing: cubicOut }}
+		out:fly={{ y: 12, duration: ms(160), easing: cubicIn }}
+	>
 		<span class="count tabular">{what}</span>
 		<!-- Neutral: the spot violet is the page's own Play, once (DESIGN.md). -->
 		<button class="btn" onclick={() => player.play(tracks, 0, null)} disabled={!tracks.length}>
@@ -88,19 +98,22 @@
 <p class="sr-only" role="status">{selection.on ? what : ''}</p>
 
 <style>
-	/* The selection floats above the player: the only thing on the page with a shadow. */
+	/* The selection floats above the player, a pane of glass like the player itself. */
 	.selbar {
 		position: sticky;
-		bottom: calc(var(--chrome-bottom, 0px) + 0.75rem);
+		bottom: calc(var(--chrome-bottom, 0px) + 0.5rem);
 		z-index: 5;
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
 		margin-top: 1rem;
-		padding: 0.6rem 0.75rem;
-		background: var(--bg-lift);
-		border: 1px solid var(--border);
-		box-shadow: var(--shadow);
+		padding: 0.6rem 0.6rem 0.6rem 1rem;
+		border: 1px solid var(--edge);
+		border-radius: var(--r-lg);
+		background: var(--glass);
+		-webkit-backdrop-filter: var(--frost);
+		backdrop-filter: var(--frost);
+		box-shadow: var(--sheen), var(--shadow);
 	}
 	.count {
 		margin-right: auto;

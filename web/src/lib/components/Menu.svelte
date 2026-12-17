@@ -1,8 +1,8 @@
 <script lang="ts">
-	// The "⋯" button and its menu: next to the pointer on wide screens, a sheet from the
-	// bottom on phones. Built on the popover attribute, so it sits above everything, closes
-	// on Escape or a click outside, and returns focus to the button. Arrow keys move between
-	// items. `null` items are separators.
+	// The "⋯" button and its menu: a pane of glass that grows out of the button on wide
+	// screens, a sheet that rises from the bottom on phones. Built on the popover attribute,
+	// so it sits above everything, closes on Escape or a click outside, and returns focus to
+	// the button. Arrow keys move between items. `null` items are separators.
 	import { tick } from 'svelte';
 	import type { MenuItem } from '#lib/menu.js';
 	import Icon from './Icon.svelte';
@@ -33,10 +33,13 @@
 		const r = button.getBoundingClientRect();
 		const m = menu.getBoundingClientRect();
 		const below = window.innerHeight - r.bottom;
-		const top = below > m.height + 12 ? r.bottom + 4 : Math.max(8, r.top - m.height - 4);
+		const down = below > m.height + 12;
+		const top = down ? r.bottom + 4 : Math.max(8, r.top - m.height - 4);
 		const left = Math.min(Math.max(8, r.right - m.width), window.innerWidth - m.width - 8);
 		menu.style.top = `${top}px`;
 		menu.style.left = `${left}px`;
+		// It grows from the corner nearest the button.
+		menu.style.transformOrigin = `${r.right - left}px ${down ? '0' : '100%'}`;
 	}
 
 	function ontoggle(e: Event) {
@@ -120,6 +123,7 @@
 		width: 2rem;
 		height: 2rem;
 		border: 0;
+		border-radius: 50%;
 		background: transparent;
 		color: var(--fg-muted);
 		cursor: pointer;
@@ -135,18 +139,44 @@
 		margin: 0;
 		min-width: 13rem;
 		max-width: min(20rem, calc(100vw - 1rem));
-		padding: 0.3rem 0;
-		border: 1px solid var(--border);
-		background: var(--bg-lift);
+		padding: 0.3rem;
+		border: 1px solid var(--edge);
+		border-radius: var(--r-lg);
+		background: var(--glass);
+		-webkit-backdrop-filter: var(--frost);
+		backdrop-filter: var(--frost);
 		color: var(--fg);
-		box-shadow: var(--shadow);
+		box-shadow: var(--sheen), var(--shadow);
+		/* Out: a quick fade; in: from a touch smaller, on the house ease-out. */
+		opacity: 0;
+		transform: scale(0.96);
+		transition:
+			opacity var(--t-quick) ease-out,
+			transform var(--t-quick) var(--ease-in),
+			overlay var(--t-quick) allow-discrete,
+			display var(--t-quick) allow-discrete;
+	}
+	.menu:popover-open {
+		opacity: 1;
+		transform: none;
+		transition:
+			opacity var(--t-quick) ease-out,
+			transform 220ms var(--ease-out),
+			overlay var(--t-quick) allow-discrete,
+			display var(--t-quick) allow-discrete;
+	}
+	@starting-style {
+		.menu:popover-open {
+			opacity: 0;
+			transform: scale(0.96);
+		}
 	}
 	.menu::backdrop {
 		background: transparent;
 	}
 	.title {
 		margin: 0;
-		padding: 0.6rem 1rem 0.5rem;
+		padding: 0.6rem 0.75rem 0.5rem;
 		border-bottom: 1px solid var(--rule);
 		white-space: nowrap;
 		overflow: hidden;
@@ -158,8 +188,9 @@
 		gap: 0.75rem;
 		width: 100%;
 		min-height: 38px;
-		padding: 0 1rem 0 0.85rem;
+		padding: 0 1rem 0 0.6rem;
 		border: 0;
+		border-radius: var(--r-sm);
 		background: transparent;
 		color: inherit;
 		font-size: 0.9rem;
@@ -187,7 +218,7 @@
 	}
 	.sep {
 		height: 1px;
-		margin: 0.3rem 0;
+		margin: 0.3rem 0.4rem;
 		background: var(--rule);
 	}
 
@@ -199,20 +230,46 @@
 	}
 
 	@media (max-width: 760px) {
+		/* A sheet from the bottom, sliding up and back down. */
 		.menu {
 			inset: auto 0 0 0;
 			width: 100vw;
 			max-width: none;
-			padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+			max-height: calc(100dvh - var(--safe-top) - 0.75rem);
+			overflow-y: auto;
+			padding: 0.4rem 0.5rem calc(0.5rem + var(--safe-bottom));
 			border-width: 1px 0 0;
+			border-radius: var(--r-xl) var(--r-xl) 0 0;
+			background: var(--glass-sheet);
+			opacity: 1;
+			transform: translateY(100%);
+			transition:
+				transform var(--t-close) var(--ease-in),
+				overlay var(--t-close) allow-discrete,
+				display var(--t-close) allow-discrete;
+		}
+		.menu:popover-open {
+			transform: none;
+			transition:
+				transform 380ms var(--ease-sheet),
+				overlay var(--t-close) allow-discrete,
+				display var(--t-close) allow-discrete;
+		}
+		@starting-style {
+			.menu:popover-open {
+				transform: translateY(100%);
+			}
 		}
 		.menu::backdrop {
 			background: rgba(0, 0, 0, 0.5);
 		}
+		.title {
+			padding-left: 0.85rem;
+		}
 		[role='menuitem'] {
 			min-height: 52px;
 			font-size: 1rem;
-			padding-left: 1.1rem;
+			padding-left: 0.85rem;
 		}
 	}
 </style>

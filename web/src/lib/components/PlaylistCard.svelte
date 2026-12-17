@@ -71,8 +71,13 @@
 		text-underline-offset: 0.2em;
 		text-decoration-thickness: 1px;
 	}
+	/* The sleeve lifts a little toward the pointer. */
 	.sleeve {
 		position: relative;
+		transition: transform var(--t-open) var(--ease-out);
+	}
+	.playlist:hover .sleeve {
+		transform: translateY(-3px);
 	}
 	.sleeve > a {
 		display: block;
@@ -85,18 +90,19 @@
 		place-items: center;
 		width: 44px;
 		height: 44px;
-		border: 0;
-		background: var(--rail);
+		border: 1px solid var(--edge);
+		border-radius: 50%;
+		background: var(--glass-bar);
+		-webkit-backdrop-filter: var(--frost);
+		backdrop-filter: var(--frost);
 		color: var(--fg);
-		box-shadow:
-			var(--shadow),
-			inset 0 0 0 1px var(--border);
+		box-shadow: var(--sheen), var(--shadow);
 		cursor: pointer;
 		opacity: 0;
-		transform: translateY(4px);
+		transform: translateY(6px) scale(0.92);
 		transition:
 			opacity 0.15s,
-			transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+			transform var(--t-open) var(--ease-out),
 			background-color 0.15s;
 	}
 	.play:hover {
@@ -125,7 +131,10 @@
 		place-items: center;
 		width: 28px;
 		height: 28px;
-		background: var(--rail);
+		border-radius: 50%;
+		background: var(--glass-bar);
+		-webkit-backdrop-filter: var(--frost);
+		backdrop-filter: var(--frost);
 	}
 	@media (hover: none) {
 		.play {
@@ -136,7 +145,8 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.play {
+		.play,
+		.playlist:hover .sleeve {
 			transform: none;
 		}
 	}

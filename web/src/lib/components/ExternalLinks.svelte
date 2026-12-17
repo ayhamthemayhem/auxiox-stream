@@ -52,7 +52,7 @@
 		gap: 0.5rem;
 		padding: 0.45rem 0.8rem;
 		border: 1px solid var(--border);
-		border-radius: 0;
+		border-radius: var(--r-full);
 		background: var(--bg-elev);
 		font-weight: 600;
 		font-size: 0.9rem;

@@ -229,6 +229,7 @@
 		width: 100%;
 		min-height: 56px;
 		padding: 0.4rem 0.5rem;
+		border-radius: var(--r-sm);
 		text-align: left;
 		background: none;
 		border: 0;

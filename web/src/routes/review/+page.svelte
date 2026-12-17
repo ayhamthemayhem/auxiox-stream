@@ -270,7 +270,7 @@
 	}
 	.bar {
 		height: 6px;
-		border-radius: 0;
+		border-radius: 3px;
 		background: var(--bg-sunken);
 		overflow: hidden;
 	}

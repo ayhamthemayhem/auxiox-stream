@@ -63,7 +63,7 @@
 		display: inline-flex;
 		align-items: center;
 		padding: 0.2rem 0.7rem;
-		border-radius: 0;
+		border-radius: var(--r-full);
 		font-size: 0.85rem;
 		font-weight: 600;
 		background: color-mix(in srgb, var(--fg) calc(var(--w) * 14%), var(--bg-elev));

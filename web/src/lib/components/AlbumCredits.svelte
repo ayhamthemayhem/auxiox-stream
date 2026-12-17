@@ -180,23 +180,25 @@
 	.toggle {
 		display: inline-flex;
 		padding: 3px;
-		border-radius: 0;
+		border-radius: var(--r-md);
 		background: var(--bg-sunken);
 	}
 	.toggle button {
 		border: 0;
 		background: transparent;
 		padding: 0.35rem 0.9rem;
-		border-radius: 0;
+		border-radius: var(--r-sm);
 		font-weight: 600;
 		font-size: 0.85rem;
 		color: var(--fg-muted);
 		cursor: pointer;
 	}
 	.toggle button[aria-checked='true'] {
-		background: var(--bg-elev);
+		background: var(--bg-lift);
 		color: var(--fg);
-		box-shadow: var(--shadow);
+		box-shadow:
+			var(--sheen),
+			0 1px 3px rgb(0 0 0 / 0.3);
 	}
 	.toggle button:focus-visible {
 		outline: 2px solid var(--focus);
@@ -269,7 +271,7 @@
 		letter-spacing: 0.03em;
 		padding: 0 0.35rem;
 		margin-right: 0.2rem;
-		border-radius: 0;
+		border-radius: var(--r-xs);
 		background: var(--bg-sunken);
 		color: var(--fg-muted);
 		vertical-align: 0.1em;
@@ -293,6 +295,6 @@
 	}
 	.hide:focus-visible {
 		outline: 2px solid var(--focus);
-		border-radius: 0;
+		border-radius: var(--r-xs);
 	}
 </style>

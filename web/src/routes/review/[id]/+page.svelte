@@ -762,7 +762,7 @@
 		display: inline-block;
 		width: 48px;
 		height: 6px;
-		border-radius: 0;
+		border-radius: 3px;
 		background: var(--bg-sunken);
 		overflow: hidden;
 		vertical-align: middle;
@@ -811,9 +811,12 @@
 		flex-wrap: wrap;
 		margin-top: 1.5rem;
 		padding: 0.6rem 0.75rem;
-		background: var(--bg-lift);
-		border: 1px solid var(--border);
-		box-shadow: var(--shadow);
+		border: 1px solid var(--edge);
+		border-radius: var(--r-lg);
+		background: var(--glass);
+		-webkit-backdrop-filter: var(--frost);
+		backdrop-filter: var(--frost);
+		box-shadow: var(--sheen), var(--shadow);
 	}
 	.acceptbar .what {
 		display: grid;
@@ -872,7 +875,7 @@
 	mark {
 		background: color-mix(in srgb, var(--fg) 18%, transparent);
 		color: inherit;
-		border-radius: 0;
+		border-radius: var(--r-xs);
 		padding: 0 0.1rem;
 	}
 	.pick {

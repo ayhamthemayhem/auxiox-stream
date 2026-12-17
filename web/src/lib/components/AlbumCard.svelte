@@ -68,8 +68,13 @@
 		text-underline-offset: 0.2em;
 		text-decoration-thickness: 1px;
 	}
+	/* The sleeve lifts a little toward the pointer. */
 	.sleeve {
 		position: relative;
+		transition: transform var(--t-open) var(--ease-out);
+	}
+	.album:hover .sleeve {
+		transform: translateY(-3px);
 	}
 	.sleeve > a {
 		display: block;
@@ -84,18 +89,19 @@
 		place-items: center;
 		width: 44px;
 		height: 44px;
-		border: 0;
-		background: var(--rail);
+		border: 1px solid var(--edge);
+		border-radius: 50%;
+		background: var(--glass-bar);
+		-webkit-backdrop-filter: var(--frost);
+		backdrop-filter: var(--frost);
 		color: var(--fg);
-		box-shadow:
-			var(--shadow),
-			inset 0 0 0 1px var(--border);
+		box-shadow: var(--sheen), var(--shadow);
 		cursor: pointer;
 		opacity: 0;
-		transform: translateY(4px);
+		transform: translateY(6px) scale(0.92);
 		transition:
 			opacity 0.15s,
-			transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+			transform var(--t-open) var(--ease-out),
 			background-color 0.15s;
 	}
 	.play:hover {
@@ -127,7 +133,10 @@
 		place-items: center;
 		width: 28px;
 		height: 28px;
-		background: var(--rail);
+		border-radius: 50%;
+		background: var(--glass-bar);
+		-webkit-backdrop-filter: var(--frost);
+		backdrop-filter: var(--frost);
 	}
 	@media (hover: none) {
 		.play {
@@ -138,17 +147,21 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.play {
+		.play,
+		.album:hover .sleeve {
 			transform: none;
 		}
 	}
-	/* How many editions: printed on the sleeve's corner, so the artist line keeps its room. */
+	/* How many editions: a tag on the sleeve's corner, so the artist line keeps its room. */
 	.editions {
 		position: absolute;
-		left: 0;
-		top: 0;
-		padding: 0.15rem 0.45rem;
-		background: var(--rail);
+		left: 0.45rem;
+		top: 0.45rem;
+		padding: 0.1rem 0.5rem;
+		border-radius: var(--r-full);
+		background: var(--glass-bar);
+		-webkit-backdrop-filter: var(--frost);
+		backdrop-filter: var(--frost);
 		color: var(--fg);
 		font-size: 0.75rem;
 		font-weight: 600;

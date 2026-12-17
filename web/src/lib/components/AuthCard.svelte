@@ -41,7 +41,9 @@
 	.mark {
 		width: 14px;
 		height: 14px;
+		border-radius: 4px;
 		background: var(--accent);
+		box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
 	}
 	h1 {
 		font-size: 1.75rem;

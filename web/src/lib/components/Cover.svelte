@@ -1,9 +1,10 @@
 <script lang="ts">
-	// A square sleeve. Album art shows as it is; a person's photo is printed in the house
-	// duotone (ink and violet) through a halftone screen, the way a label prints every artist
-	// the same. Small, in lists, it prints in plain grey: a column of violet squares would
-	// shout over the names. Without art the label prints its own sleeve: the title in bold,
-	// or, too small for a title, its initials (works, labels and studios as well as people).
+	// A sleeve: a rounded square resting on the page. Album art shows as it is; a person is
+	// round, their photo printed in the house duotone (ink and violet) through a halftone
+	// screen, the way a label prints every artist the same. Small, in lists, it prints in
+	// plain grey: a column of violet discs would shout over the names. Without art the label
+	// prints its own sleeve: the title in bold, or, too small for a title, its initials
+	// (works, labels and studios); a person without a photo shows their initials.
 	import { imageUrl } from '#lib/api/client.js';
 
 	let {
@@ -58,13 +59,19 @@
 </div>
 
 <style>
+	/* The corner grows with the sleeve: 4px on a list thumb, 12px on a hero. */
 	.cover {
 		position: relative;
 		aspect-ratio: 1;
 		width: 100%;
 		overflow: hidden;
+		border-radius: var(--r-cover, clamp(4px, 4.5%, 12px));
 		background: var(--bg-lift);
+		box-shadow: var(--shadow-sleeve);
 		container-type: inline-size;
+	}
+	.cover.person {
+		border-radius: 50%;
 	}
 	img {
 		width: 100%;
@@ -80,6 +87,7 @@
 		content: '';
 		position: absolute;
 		inset: 0;
+		border-radius: inherit;
 		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 		pointer-events: none;
 	}
@@ -122,6 +130,19 @@
 	.i {
 		display: none;
 		font-size: 34cqw;
+	}
+	/* A person without a photo: their initials, centred in the disc. */
+	.person .sleeve {
+		align-items: center;
+		justify-content: center;
+		padding: 0;
+	}
+	.person .t {
+		display: none;
+	}
+	.person .i {
+		display: block;
+		font-size: 30cqw;
 	}
 	@container (max-width: 72px) {
 		.sleeve {

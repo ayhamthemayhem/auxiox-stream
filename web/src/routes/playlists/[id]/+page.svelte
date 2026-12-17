@@ -725,7 +725,7 @@
 	h1 {
 		font-size: clamp(2.25rem, 5vw, 5rem);
 		line-height: 1.02;
-		letter-spacing: -0.035em;
+		letter-spacing: -0.015em;
 		overflow-wrap: anywhere;
 	}
 	.desc {
@@ -992,6 +992,7 @@
 		align-items: start;
 		padding: 0.75rem 0.85rem;
 		border: 1px solid var(--border);
+		border-radius: var(--r-md);
 		cursor: pointer;
 	}
 	.choice:hover {

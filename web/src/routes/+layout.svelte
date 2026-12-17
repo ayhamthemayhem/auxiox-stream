@@ -1,6 +1,8 @@
 <script lang="ts">
 	import '../app.css';
 	import { onMount, untrack } from 'svelte';
+	import { slide } from 'svelte/transition';
+	import { ms } from '#lib/motion.js';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api, call, setUnauthorizedHandler } from '#lib/api/client.js';
@@ -282,6 +284,9 @@
 		<a class="skip" href="#player" onclick={(e) => skipTo(e, 'player')}>Skip to the player</a>
 	{/if}
 	<div class="shell" class:with-player={!!player.current}>
+		<!-- Under the phone's status bar: the page scrolls beneath frosted ink, never under
+		     the clock. No height where there is no notch. -->
+		<div class="notch" aria-hidden="true"></div>
 		<aside class="sidebar">
 			<a class="brand" href="/" aria-label="Auxiox home">
 				<span class="mark" aria-hidden="true"></span>
@@ -389,7 +394,7 @@
 
 		<main class="content" id="main" tabindex="-1">
 			{#if offline}
-				<p class="offline small" role="status">
+				<p class="offline small" role="status" transition:slide={{ duration: ms(220) }}>
 					Can’t reach the server. Trying again… What is playing keeps playing.
 				</p>
 			{/if}
@@ -421,7 +426,7 @@
 					class:active={n.on}
 					aria-current={n.on ? (page.url.pathname === n.href ? 'page' : 'true') : undefined}
 				>
-					<Icon name={n.icon} size={22} />
+					<span class="pill"><Icon name={n.icon} size={22} /></span>
 					<span>{n.label}</span>
 				</a>
 			{/each}
@@ -453,13 +458,24 @@
 		left: 0.5rem;
 		z-index: 50;
 		padding: 0.6rem 1rem;
+		border-radius: var(--r-md);
 		background: var(--primary-bg);
 		color: var(--primary-fg);
 		font-weight: 700;
 		transform: translateY(-200%);
 	}
 	.skip:focus {
-		transform: none;
+		transform: translateY(var(--safe-top));
+	}
+	.notch {
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: 25;
+		height: var(--safe-top);
+		background: var(--glass-bar);
+		-webkit-backdrop-filter: var(--frost);
+		backdrop-filter: var(--frost);
+		pointer-events: none;
 	}
 	.content:focus {
 		outline: none;
@@ -477,22 +493,24 @@
 		width: 8px;
 		height: 8px;
 		margin-right: 0.6rem;
+		border-radius: 50%;
 		background: var(--warn);
 	}
 	.sidebar {
 		position: fixed;
 		inset: 0 auto 0 0;
-		width: var(--sidebar);
+		width: calc(var(--sidebar) + var(--safe-left));
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
-		padding: 1.25rem 0.75rem 0.75rem;
+		padding: calc(1.25rem + var(--safe-top)) 0.75rem 0.75rem calc(0.75rem + var(--safe-left));
 		background: var(--rail);
 		border-right: 1px solid var(--rule);
 		z-index: 10;
 	}
+	/* The player floats over the rail's foot: the rail's own things end above it. */
 	.with-player .sidebar {
-		bottom: var(--player);
+		padding-bottom: calc(var(--player) + var(--float-gap) * 2 + 0.5rem);
 	}
 	.brand {
 		display: flex;
@@ -507,7 +525,9 @@
 	.mark {
 		width: 14px;
 		height: 14px;
+		border-radius: 4px;
 		background: var(--accent);
+		box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
 	}
 	.sidebar nav {
 		display: grid;
@@ -519,6 +539,7 @@
 		gap: 0.75rem;
 		min-height: 38px;
 		padding: 0 0.7rem;
+		border-radius: var(--r-sm);
 		font-weight: 500;
 		color: var(--fg-muted);
 		transition:
@@ -531,6 +552,7 @@
 	}
 	.sidebar nav a.active {
 		background: var(--bg-lift);
+		box-shadow: var(--sheen);
 		color: var(--fg);
 		font-weight: 700;
 	}
@@ -566,6 +588,7 @@
 		width: 30px;
 		height: 30px;
 		border: 0;
+		border-radius: var(--r-sm);
 		background: transparent;
 		color: var(--fg-muted);
 		cursor: pointer;
@@ -582,7 +605,8 @@
 	.count {
 		margin-left: auto;
 		min-width: 18px;
-		padding: 0 3px;
+		padding: 0 5px;
+		border-radius: var(--r-full);
 		background: var(--fg);
 		color: var(--bg);
 		font-size: 0.75rem;
@@ -608,6 +632,7 @@
 		gap: 0.5rem;
 		min-height: 32px;
 		padding: 0 0.7rem;
+		border-radius: var(--r-sm);
 		color: var(--fg-muted);
 		font-size: 0.9rem;
 	}
@@ -636,8 +661,9 @@
 	/* What is playing comes from here: the light that is on. */
 	.on {
 		flex: none;
-		width: 6px;
-		height: 6px;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
 		background: var(--accent);
 	}
 	.none {
@@ -659,6 +685,7 @@
 		gap: 0.6rem;
 		min-height: 34px;
 		padding: 0 0.5rem;
+		border-radius: var(--r-sm);
 		color: var(--fg-muted);
 		font-size: 0.9rem;
 	}
@@ -686,6 +713,7 @@
 		flex: none;
 		width: 8px;
 		height: 8px;
+		border-radius: 50%;
 		background: var(--warn);
 	}
 	.find {
@@ -702,23 +730,26 @@
 		min-height: 40px;
 		padding: 0 0.6rem;
 		border: 1px solid var(--bg-lift);
+		border-radius: var(--r-md);
 		background: var(--bg-lift);
 		color: var(--fg);
 		font-weight: 700;
 	}
 	.content {
-		margin-left: var(--sidebar);
+		margin-left: calc(var(--sidebar) + var(--safe-left));
 		min-height: 100vh;
+		padding-top: var(--safe-top);
+		padding-right: var(--safe-right);
 	}
 	.with-player .content {
-		padding-bottom: var(--player);
+		padding-bottom: calc(var(--player) + var(--float-gap) * 2);
 	}
 	/* What covers the bottom of the page (player, phone tab bar): sticky bars sit above it. */
 	.shell {
 		--chrome-bottom: 0px;
 	}
 	.shell.with-player {
-		--chrome-bottom: var(--player);
+		--chrome-bottom: calc(var(--player) + var(--float-gap) * 2);
 	}
 	.tabbar,
 	.libtabs {
@@ -731,26 +762,34 @@
 		}
 		.content {
 			margin-left: 0;
-			padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom));
+			padding-right: 0;
+			padding-bottom: calc(var(--tabbar) + var(--safe-bottom));
 		}
 		.with-player .content {
-			padding-bottom: calc(var(--tabbar) + var(--player) + env(safe-area-inset-bottom));
+			padding-bottom: calc(
+				var(--tabbar) + var(--player) + var(--float-gap) * 2 + var(--safe-bottom)
+			);
 		}
 		.shell {
-			--chrome-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom));
+			--chrome-bottom: calc(var(--tabbar) + var(--safe-bottom));
 		}
 		.shell.with-player {
-			--chrome-bottom: calc(var(--tabbar) + var(--player) + env(safe-area-inset-bottom));
+			--chrome-bottom: calc(
+				var(--tabbar) + var(--player) + var(--float-gap) * 2 + var(--safe-bottom)
+			);
 		}
+		/* The tabs: frosted ink along the bottom, the page scrolling on beneath them. */
 		.tabbar {
 			position: fixed;
 			inset: auto 0 0 0;
 			display: flex;
 			justify-content: space-around;
-			height: calc(var(--tabbar) + env(safe-area-inset-bottom));
-			padding-bottom: env(safe-area-inset-bottom);
-			background: var(--rail);
-			border-top: 1px solid var(--rule);
+			height: calc(var(--tabbar) + var(--safe-bottom));
+			padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+			background: var(--glass-bar);
+			-webkit-backdrop-filter: var(--frost);
+			backdrop-filter: var(--frost);
+			border-top: 1px solid var(--edge);
 			z-index: 20;
 		}
 		.tabbar a {
@@ -758,14 +797,32 @@
 			display: grid;
 			place-items: center;
 			align-content: center;
-			gap: 3px;
+			gap: 2px;
 			font-size: 0.75rem;
 			font-weight: 500;
 			color: var(--fg-muted);
 		}
+		/* The tab you are on: its icon sits in a soft lit pill. */
+		.pill {
+			display: grid;
+			place-items: center;
+			width: 52px;
+			height: 28px;
+			border-radius: var(--r-full);
+			transition:
+				background-color var(--t-quick),
+				transform var(--t-open) var(--ease-out);
+		}
 		.tabbar a.active {
 			color: var(--fg);
 			font-weight: 700;
+		}
+		.tabbar a.active .pill {
+			background: var(--bg-hover);
+			box-shadow: var(--sheen);
+		}
+		.tabbar a:active .pill {
+			transform: scale(0.92);
 		}
 		/* Library sections on phones: a row of tabs above the page. */
 		/* Tabs, as on the artist page: a 2px paper-white underline over the hairline. */

@@ -981,9 +981,13 @@
 		margin: 0;
 	}
 	/* The house duotone, printed through a fine halftone screen. */
+	/* People are round: the portrait is a disc, the halftone screen with it. */
 	.screen {
 		position: relative;
 		display: block;
+		overflow: hidden;
+		border-radius: 50%;
+		box-shadow: var(--shadow-sleeve);
 	}
 	.screen::after {
 		content: '';
@@ -999,7 +1003,7 @@
 		height: auto;
 		aspect-ratio: 1;
 		object-fit: cover;
-		border-radius: 0;
+		border-radius: 50%;
 		background: var(--bg-sunken);
 		filter: var(--duotone);
 	}
@@ -1012,7 +1016,7 @@
 	h1 {
 		font-size: clamp(2.25rem, 5vw, 4.75rem);
 		line-height: 1.02;
-		letter-spacing: -0.035em;
+		letter-spacing: -0.015em;
 	}
 	.info p {
 		margin: 0.4rem 0 0;

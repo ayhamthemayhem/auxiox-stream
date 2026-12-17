@@ -329,7 +329,7 @@
 	}
 	button.no:focus-visible {
 		outline: 2px solid var(--focus);
-		border-radius: 0;
+		border-radius: var(--r-xs);
 	}
 	.no > * {
 		grid-area: 1 / 1;
@@ -382,7 +382,7 @@
 		width: 2rem;
 		height: 2rem;
 		border: 0;
-		border-radius: 0;
+		border-radius: 50%;
 		background: none;
 		color: var(--fg-muted);
 		cursor: pointer;

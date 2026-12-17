@@ -575,7 +575,7 @@
 	code {
 		background: var(--bg-sunken);
 		padding: 0.1rem 0.35rem;
-		border-radius: 0;
+		border-radius: var(--r-xs);
 		overflow-wrap: anywhere;
 	}
 	.tight {
@@ -659,7 +659,7 @@
 		align-items: center;
 		gap: 0.2rem;
 		padding: 0.25rem 0.3rem 0.25rem 0.7rem;
-		border-radius: 0;
+		border-radius: var(--r-full);
 		background: var(--bg-sunken);
 		font-size: 0.85rem;
 	}
@@ -673,7 +673,7 @@
 		color: var(--fg-muted);
 		cursor: pointer;
 		padding: 0;
-		border-radius: 0;
+		border-radius: 50%;
 	}
 	@media (pointer: coarse) {
 		.chip button {

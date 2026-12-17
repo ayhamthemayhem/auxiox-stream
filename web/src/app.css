@@ -1,33 +1,44 @@
-/* Auxiox design tokens: a record label's house style. Black stock, one violet spot ink
-   (the Auxiox brand violet) that marks only what is playing and the control that starts
-   playback, IBM Plex Sans, square corners. Dark by default; "light" prints the same
-   sleeve on paper. */
+/* Auxiox design tokens: a record label's house style, second pressing. Ink stock, one
+   violet spot ink (the Auxiox brand violet) that marks only what is playing and the control
+   that starts playback, Bricolage Grotesque. Records are rounded squares, people and
+   playback are round, and what floats over the page is frosted glass. Dark by default;
+   "light" prints the same sleeve on paper. */
 @font-face {
-	font-family: 'IBM Plex Sans';
+	font-family: 'Bricolage Grotesque';
 	font-style: normal;
-	font-weight: 100 700;
+	font-weight: 300 800;
 	font-display: swap;
-	src: url('/fonts/ibm-plex-sans-latin-ext.woff2') format('woff2');
+	src: url('/fonts/bricolage-grotesque-latin-ext.woff2') format('woff2');
 	unicode-range:
 		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
 		U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
 		U+A720-A7FF;
 }
 @font-face {
-	font-family: 'IBM Plex Sans';
+	font-family: 'Bricolage Grotesque';
 	font-style: normal;
-	font-weight: 100 700;
+	font-weight: 300 800;
 	font-display: swap;
-	src: url('/fonts/ibm-plex-sans-latin.woff2') format('woff2');
+	src: url('/fonts/bricolage-grotesque-latin.woff2') format('woff2');
 	unicode-range:
 		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
 		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Arial sized to Bricolage's text cut, so nothing reflows when the font arrives. */
+@font-face {
+	font-family: 'Bricolage Fallback';
+	src: local('Arial'), local('Helvetica Neue'), local('Roboto');
+	size-adjust: 107%;
+	ascent-override: 86.9%;
+	descent-override: 25.2%;
+	line-gap-override: 0%;
 }
 
 :root {
 	color-scheme: dark;
 	--font:
-		'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+		'Bricolage Grotesque', 'Bricolage Fallback', ui-sans-serif, system-ui, -apple-system,
+		'Segoe UI', Roboto, Arial, sans-serif;
 	--mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
 	/* Ply: the only rank. Rail and player sit below the ground; sheets and lifted sheets above. */
@@ -62,15 +73,54 @@
 	--danger: #f87171;
 	--warn: #fbbf24;
 	--ok: #4ade80;
-	--shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 	--duotone: url('#duotone');
 
-	--radius: 0;
-	--radius-sm: 0;
+	/* Depth. Floating things cast --shadow; a sleeve rests on the page with --shadow-sleeve;
+	   every raised surface catches light along its top edge (--sheen). */
+	--shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 18px 44px -14px rgb(0 0 0 / 0.75);
+	--shadow-sleeve: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 26px -16px rgb(0 0 0 / 0.85);
+	--sheen: inset 0 1px 0 rgb(255 255 255 / 0.06);
+	--edge: rgb(255 255 255 / 0.08);
+
+	/* Glass: only for what floats over the moving page (the player, the tab bar, menus,
+	   the toast, the selection bar, sheets). Ink with the page frosted behind it. */
+	--glass: color-mix(in srgb, var(--bg-lift) 84%, transparent);
+	--glass-bar: color-mix(in srgb, var(--rail) 80%, transparent);
+	--glass-sheet: color-mix(in srgb, var(--bg-elev) 92%, transparent);
+	--frost: blur(24px) saturate(160%);
+	--scrim: rgb(8 7 9 / 0.55);
+
+	/* Shape. Controls are softly rounded; records are rounded squares; people, playback and
+	   lights are round; what floats is rounder than what rests. */
+	--r-xs: 4px;
+	--r-sm: 8px;
+	--r-md: 10px;
+	--r-lg: 14px;
+	--r-xl: 20px;
+	--r-full: 999px;
+	--radius: var(--r-lg);
+	--radius-sm: var(--r-sm);
+
+	/* Motion: things arrive on a long exponential ease-out and leave quicker than they came. */
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+	--ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+	--t-quick: 140ms;
+	--t-open: 320ms;
+	--t-close: 200ms;
+
+	/* The phone's notch, home indicator and rounded corners (viewport-fit=cover). */
+	--safe-top: env(safe-area-inset-top, 0px);
+	--safe-right: env(safe-area-inset-right, 0px);
+	--safe-bottom: env(safe-area-inset-bottom, 0px);
+	--safe-left: env(safe-area-inset-left, 0px);
+
 	--sidebar: 232px;
 	--tabbar: 58px;
-	--player: 80px;
-	/* One cover module: grids reflow by whole columns of it, the player's art is a third. */
+	/* The player floats: its height, and the gap it keeps from the edges. */
+	--player: 72px;
+	--float-gap: 8px;
+	/* One cover module: grids reflow by whole columns of it. */
 	--module: 168px;
 }
 
@@ -97,7 +147,13 @@
 	--danger: #b91c1c;
 	--warn: #a16207;
 	--ok: #166534;
-	--shadow: 0 8px 24px rgba(26, 26, 26, 0.14);
+	--shadow: 0 1px 2px rgb(26 26 26 / 0.08), 0 18px 44px -16px rgb(26 26 26 / 0.28);
+	--shadow-sleeve: 0 1px 2px rgb(26 26 26 / 0.12), 0 12px 24px -16px rgb(26 26 26 / 0.4);
+	--sheen: inset 0 1px 0 rgb(255 255 255 / 0.7);
+	--edge: rgb(26 26 26 / 0.08);
+	--glass: color-mix(in srgb, var(--bg-elev) 80%, transparent);
+	--glass-bar: color-mix(in srgb, var(--rail) 78%, transparent);
+	--scrim: rgb(26 24 28 / 0.32);
 	--duotone: url('#duotone-paper');
 }
 
@@ -125,7 +181,13 @@
 		--danger: #b91c1c;
 		--warn: #a16207;
 		--ok: #166534;
-		--shadow: 0 8px 24px rgba(26, 26, 26, 0.14);
+		--shadow: 0 1px 2px rgb(26 26 26 / 0.08), 0 18px 44px -16px rgb(26 26 26 / 0.28);
+		--shadow-sleeve: 0 1px 2px rgb(26 26 26 / 0.12), 0 12px 24px -16px rgb(26 26 26 / 0.4);
+		--sheen: inset 0 1px 0 rgb(255 255 255 / 0.7);
+		--edge: rgb(26 26 26 / 0.08);
+		--glass: color-mix(in srgb, var(--bg-elev) 80%, transparent);
+		--glass-bar: color-mix(in srgb, var(--rail) 78%, transparent);
+		--scrim: rgb(26 24 28 / 0.32);
 		--duotone: url('#duotone-paper');
 	}
 }
@@ -145,6 +207,7 @@ body {
 	font-size: 15px;
 	line-height: 1.45;
 	font-variant-numeric: tabular-nums;
+	font-optical-sizing: auto;
 	-webkit-font-smoothing: antialiased;
 	-webkit-tap-highlight-color: transparent;
 	caret-color: var(--fg);
@@ -189,14 +252,14 @@ h3 {
 
 h1 {
 	font-size: 2.25rem;
-	font-weight: 700;
-	letter-spacing: -0.03em;
+	font-weight: 750;
+	letter-spacing: -0.025em;
 }
 
 h2 {
 	font-size: 1.25rem;
 	font-weight: 700;
-	letter-spacing: -0.015em;
+	letter-spacing: -0.01em;
 }
 
 h3 {
@@ -254,7 +317,7 @@ textarea {
 	gap: 0.5rem;
 	min-height: 38px;
 	padding: 0 1rem;
-	border-radius: 0;
+	border-radius: var(--r-md);
 	border: 1px solid var(--control-border);
 	background: transparent;
 	cursor: pointer;
@@ -264,12 +327,18 @@ textarea {
 	transition:
 		background-color 0.15s,
 		border-color 0.15s,
-		color 0.15s;
+		color 0.15s,
+		transform var(--t-quick) var(--ease-out);
 }
 
 .btn:hover {
 	background: var(--bg-hover);
 	border-color: var(--fg-faint);
+}
+
+/* A press gives a little under the finger. */
+.btn:active:not(:disabled) {
+	transform: scale(0.97);
 }
 
 .btn:disabled {
@@ -287,6 +356,7 @@ textarea {
 	background: var(--primary-bg);
 	border-color: var(--primary-bg);
 	color: var(--primary-fg);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
 }
 
 .btn.primary:hover {
@@ -299,11 +369,17 @@ textarea {
 	border-color: var(--primary-bg);
 }
 
-/* Starts playback: the only button printed in the spot ink. */
+/* Starts playback: the only button printed in the spot ink, and round like every
+   control that plays. */
 .btn.play {
+	border-radius: var(--r-full);
+	padding: 0 1.25rem 0 1.1rem;
 	background: var(--accent);
 	border-color: var(--accent);
 	color: var(--accent-fg);
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.22),
+		0 8px 20px -10px rgb(0 0 0 / 0.7);
 }
 
 .btn.play:hover {
@@ -322,6 +398,7 @@ textarea {
 	background: var(--bg-lift);
 	border-color: var(--bg-lift);
 	color: var(--fg-muted);
+	box-shadow: none;
 }
 
 .btn.danger {
@@ -341,7 +418,7 @@ textarea {
 	width: 100%;
 	min-height: 40px;
 	padding: 0.55rem 0.75rem;
-	border-radius: 0;
+	border-radius: var(--r-md);
 	border: 1px solid var(--control-border);
 	background: var(--bg-elev);
 	outline: none;
@@ -371,15 +448,16 @@ label.field {
 .card {
 	background: var(--bg-elev);
 	border: 1px solid var(--rule);
-	border-radius: 0;
+	border-radius: var(--r-lg);
+	box-shadow: var(--sheen);
 	padding: 1.1rem 1.25rem;
 }
 
 .badge {
 	display: inline-flex;
 	align-items: center;
-	padding: 0.1rem 0.45rem;
-	border-radius: 0;
+	padding: 0.1rem 0.5rem;
+	border-radius: var(--r-xs);
 	font-size: 0.75rem;
 	font-weight: 600;
 	letter-spacing: 0.01em;
@@ -452,15 +530,16 @@ input[type='checkbox'] {
 	accent-color: var(--fg);
 }
 
-/* Radios are square like everything else: an ink frame, a paper square when chosen. */
+/* Radios: an ink ring, a paper dot when chosen. */
 input[type='radio'] {
 	appearance: none;
 	display: inline-grid;
 	place-content: center;
 	flex: none;
-	width: 1rem;
-	height: 1rem;
+	width: 1.05rem;
+	height: 1.05rem;
 	margin: 0;
+	border-radius: 50%;
 	border: 1.5px solid var(--fg-muted);
 	background: transparent;
 	vertical-align: -0.15em;
@@ -471,9 +550,10 @@ input[type='radio']::before {
 	content: '';
 	width: 0.5rem;
 	height: 0.5rem;
+	border-radius: 50%;
 	background: var(--fg);
 	transform: scale(0);
-	transition: transform 0.12s;
+	transition: transform var(--t-quick) var(--ease-out);
 }
 
 input[type='radio']:checked {
@@ -509,13 +589,29 @@ input[type='radio']:disabled {
 	white-space: nowrap;
 }
 
+/* No frosting where the browser cannot frost, or the visitor asked for less of it. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	:root {
+		--glass: var(--bg-lift);
+		--glass-bar: var(--rail);
+		--glass-sheet: var(--bg-elev);
+	}
+}
+@media (prefers-reduced-transparency: reduce) {
+	:root {
+		--glass: var(--bg-lift);
+		--glass-bar: var(--rail);
+		--glass-sheet: var(--bg-elev);
+	}
+}
+
 @media (max-width: 760px) {
 	:root {
-		--player: 68px;
+		--player: 60px;
 		--module: 140px;
 	}
 	.page {
-		padding: 1.25rem 1rem 2rem;
+		padding: 1.25rem max(1rem, var(--safe-right)) 2rem max(1rem, var(--safe-left));
 	}
 	h1 {
 		font-size: 1.75rem;

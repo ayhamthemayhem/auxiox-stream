@@ -27,11 +27,19 @@
 {/if}
 
 <style>
+	/* One sleeve of four: the corners round the whole, the inner covers stay square. */
 	.mosaic {
+		--r-cover: 0;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		aspect-ratio: 1;
 		width: 100%;
+		overflow: hidden;
+		border-radius: clamp(4px, 4.5%, 12px);
 		background: var(--bg-lift);
+		box-shadow: var(--shadow-sleeve);
+	}
+	.mosaic :global(.cover) {
+		box-shadow: none;
 	}
 </style>

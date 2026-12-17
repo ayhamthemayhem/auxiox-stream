@@ -47,6 +47,7 @@
 		font: inherit;
 		cursor: help;
 		text-align: left;
+		border-radius: var(--r-xs);
 	}
 	.k:hover {
 		background: var(--bg-hover);
@@ -56,10 +57,30 @@
 		inset: auto;
 		margin: 0;
 		max-width: 272px;
-		padding: 0.5rem 0.7rem;
-		background: var(--bg-lift);
+		padding: 0.5rem 0.75rem;
+		border: 1px solid var(--edge);
+		border-radius: var(--r-md);
+		background: var(--glass);
+		-webkit-backdrop-filter: var(--frost);
+		backdrop-filter: var(--frost);
 		color: var(--fg);
-		border: 1px solid var(--border);
-		box-shadow: var(--shadow);
+		box-shadow: var(--sheen), var(--shadow);
+		opacity: 0;
+		transform: translateY(-4px);
+		transition:
+			opacity var(--t-quick) ease-out,
+			transform var(--t-quick) var(--ease-out),
+			overlay var(--t-quick) allow-discrete,
+			display var(--t-quick) allow-discrete;
+	}
+	.tip:popover-open {
+		opacity: 1;
+		transform: none;
+	}
+	@starting-style {
+		.tip:popover-open {
+			opacity: 0;
+			transform: translateY(-4px);
+		}
 	}
 </style>

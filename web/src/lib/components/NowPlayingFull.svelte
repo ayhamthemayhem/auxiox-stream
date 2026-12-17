@@ -102,7 +102,7 @@
 
 {#if t}
 	<div class="np">
-		<div class="top">
+		<div class="top" data-grab>
 			<button class="icon-btn" onclick={onclose} aria-label="Close now playing">
 				<Icon name="chevron" size={22} />
 			</button>
@@ -271,7 +271,7 @@
 <style>
 	.np {
 		min-height: 100%;
-		padding: 0 1.25rem calc(2rem + env(safe-area-inset-bottom));
+		padding: 0 1.25rem calc(2rem + var(--safe-bottom));
 	}
 	.top {
 		position: sticky;
@@ -281,8 +281,14 @@
 		grid-template-columns: 44px minmax(0, 1fr) 44px;
 		align-items: center;
 		margin: 0 -1.25rem;
-		padding: env(safe-area-inset-top) 0.5rem 0;
+		padding: var(--safe-top) 0.5rem 0;
 		background: var(--bg);
+	}
+	/* Phones: the top bar is where a swipe down puts now playing away. */
+	@media (max-width: 760px) {
+		.top {
+			touch-action: none;
+		}
 	}
 	.from {
 		margin: 0;
@@ -421,16 +427,19 @@
 	.seek::-webkit-slider-runnable-track,
 	.level::-webkit-slider-runnable-track {
 		height: 4px;
+		border-radius: 2px;
 		background: linear-gradient(to right, var(--fill) var(--pct), var(--bg-lift) var(--pct));
 	}
 	.seek::-moz-range-track,
 	.level::-moz-range-track {
 		height: 4px;
+		border-radius: 2px;
 		background: var(--bg-lift);
 	}
 	.seek::-moz-range-progress,
 	.level::-moz-range-progress {
 		height: 4px;
+		border-radius: 2px;
 		background: var(--fill);
 	}
 	.seek::-webkit-slider-thumb,
@@ -440,8 +449,9 @@
 		height: 12px;
 		margin-top: -4px;
 		border: 0;
-		border-radius: 0;
+		border-radius: 50%;
 		background: var(--fg);
+		box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
 		opacity: 0;
 		transition: opacity 0.15s;
 	}
@@ -450,8 +460,9 @@
 		width: 12px;
 		height: 12px;
 		border: 0;
-		border-radius: 0;
+		border-radius: 50%;
 		background: var(--fg);
+		box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
 		opacity: 0;
 		transition: opacity 0.15s;
 	}
@@ -493,15 +504,21 @@
 		width: 44px;
 		height: 44px;
 		border: 0;
+		border-radius: 50%;
 		background: transparent;
 		color: var(--fg-muted);
 		cursor: pointer;
 		transition:
 			color 0.15s,
-			background-color 0.15s;
+			background-color 0.15s,
+			transform var(--t-quick) var(--ease-out);
 	}
 	.icon-btn:hover {
 		color: var(--fg);
+		background: var(--bg-hover);
+	}
+	.icon-btn:active:not(:disabled) {
+		transform: scale(0.9);
 	}
 	.icon-btn:disabled {
 		opacity: 0.35;
@@ -516,23 +533,33 @@
 	.icon-btn.mode.on {
 		color: var(--fg);
 		background: var(--bg-lift);
+		box-shadow: var(--sheen);
 	}
+	/* Play: the round violet light, the largest thing in the transport. */
 	.play {
 		display: grid;
 		place-items: center;
 		width: 64px;
 		height: 64px;
 		border: 0;
+		border-radius: 50%;
 		background: var(--accent);
 		color: var(--accent-fg);
 		cursor: pointer;
-		transition: background-color 0.15s;
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.22),
+			0 10px 24px -10px rgb(0 0 0 / 0.8);
+		transition:
+			background-color 0.15s,
+			transform var(--t-quick) var(--ease-out);
 	}
 	.play:hover {
 		background: var(--accent-hover);
+		transform: scale(1.04);
 	}
 	.play:active {
 		background: var(--accent-pressed);
+		transform: scale(0.94);
 	}
 
 	/* The liner note: what they did in the label style, who did it in the body. */
@@ -556,6 +583,7 @@
 	}
 	.loading span {
 		height: 0.8rem;
+		border-radius: var(--r-xs);
 		background: var(--bg-lift);
 	}
 
@@ -607,7 +635,7 @@
 		.title {
 			font-size: 2.25rem;
 			line-height: 1.15;
-			letter-spacing: -0.03em;
+			letter-spacing: -0.02em;
 		}
 		.artist {
 			font-size: 1.1rem;
@@ -617,6 +645,10 @@
 			grid-column: 2;
 			margin: 0;
 			border: 1px solid var(--rule);
+			border-radius: var(--r-lg);
+			background: var(--bg-elev);
+			box-shadow: var(--sheen);
+			overflow: hidden;
 		}
 	}
 	@media (min-width: 1280px) {

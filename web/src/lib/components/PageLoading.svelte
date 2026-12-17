@@ -30,8 +30,11 @@
 </div>
 
 <style>
+	/* Placeholders in the shapes they stand for: rounded bars, a sleeve, a disc for a person,
+	   a pill for the buttons. */
 	.loading span {
 		display: block;
+		border-radius: var(--r-xs);
 		background: var(--bg-lift);
 	}
 	.head {
@@ -43,8 +46,12 @@
 	.head.bare {
 		grid-template-columns: 1fr;
 	}
-	.sleeve {
+	.loading .sleeve {
 		aspect-ratio: 1;
+		border-radius: clamp(4px, 4.5%, 12px);
+	}
+	.loading .sleeve.person {
+		border-radius: 50%;
 	}
 	.lines {
 		display: grid;
@@ -62,10 +69,11 @@
 		height: 0.85rem;
 		width: 45%;
 	}
-	.btns {
+	.loading .btns {
 		height: 38px;
 		width: 14rem;
 		margin-top: 0.4rem;
+		border-radius: var(--r-full);
 	}
 	.rows {
 		display: grid;

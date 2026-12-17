@@ -5,35 +5,42 @@
 	import { toast } from '#lib/stores/toast.svelte.js';
 	import { withKey } from '#lib/shortcuts.js';
 	import Icon from './Icon.svelte';
+	import { fly } from 'svelte/transition';
+	import { cubicOut, cubicIn } from 'svelte/easing';
+	import { ms } from '#lib/motion.js';
 </script>
 
 <div class="host" class:above-player={!!player.current} role="status" aria-live="polite">
 	{#if toast.current}
-		{#key toast.current.id}
-			<div
-				class="toast"
-				role="group"
-				aria-label="Notification"
-				onpointerenter={() => toast.hold(true)}
-				onpointerleave={() => toast.hold(false)}
-				onfocusin={() => toast.hold(true)}
-				onfocusout={() => toast.hold(false)}
-			>
-				<span class="msg">{toast.current.message}</span>
-				{#if toast.current.action}
-					<button
-						class="act"
-						onclick={() => toast.run()}
-						title={withKey(toast.current.action.label, 'Z')}
-					>
-						{toast.current.action.label}
+		<!-- A message replacing another swaps at once; the last one drops away. -->
+		<div class="leave" out:fly={{ y: 8, duration: ms(160), easing: cubicIn }}>
+			{#key toast.current.id}
+				<div
+					class="toast"
+					in:fly|global={{ y: 14, duration: ms(280), easing: cubicOut }}
+					role="group"
+					aria-label="Notification"
+					onpointerenter={() => toast.hold(true)}
+					onpointerleave={() => toast.hold(false)}
+					onfocusin={() => toast.hold(true)}
+					onfocusout={() => toast.hold(false)}
+				>
+					<span class="msg">{toast.current.message}</span>
+					{#if toast.current.action}
+						<button
+							class="act"
+							onclick={() => toast.run()}
+							title={withKey(toast.current.action.label, 'Z')}
+						>
+							{toast.current.action.label}
+						</button>
+					{/if}
+					<button class="close" onclick={() => toast.dismiss()} aria-label="Dismiss">
+						<Icon name="x" size={16} />
 					</button>
-				{/if}
-				<button class="close" onclick={() => toast.dismiss()} aria-label="Dismiss">
-					<Icon name="x" size={16} />
-				</button>
-			</div>
-		{/key}
+				</div>
+			{/key}
+		</div>
 	{/if}
 </div>
 
@@ -49,8 +56,9 @@
 		--toast-bottom: 1.25rem;
 	}
 	.host.above-player {
-		--toast-bottom: calc(var(--player) + 1rem);
+		--toast-bottom: calc(var(--player) + var(--float-gap) * 2 + 0.5rem);
 	}
+	/* A pane of glass, like everything that floats. */
 	.toast {
 		pointer-events: auto;
 		display: flex;
@@ -58,10 +66,12 @@
 		gap: 0.75rem;
 		min-height: 48px;
 		padding: 0.4rem 0.4rem 0.4rem 1rem;
-		background: var(--bg-lift);
-		border: 1px solid var(--border);
-		box-shadow: var(--shadow);
-		animation: rise 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+		border: 1px solid var(--edge);
+		border-radius: var(--r-lg);
+		background: var(--glass);
+		-webkit-backdrop-filter: var(--frost);
+		backdrop-filter: var(--frost);
+		box-shadow: var(--sheen), var(--shadow);
 	}
 	.msg {
 		flex: 1;
@@ -74,6 +84,7 @@
 		min-height: 36px;
 		padding: 0 0.75rem;
 		border: 0;
+		border-radius: var(--r-sm);
 		background: transparent;
 		font-weight: 700;
 		text-decoration: underline;
@@ -91,6 +102,7 @@
 		width: 36px;
 		height: 36px;
 		border: 0;
+		border-radius: 50%;
 		background: transparent;
 		color: var(--fg-muted);
 		cursor: pointer;
@@ -98,26 +110,17 @@
 	.close:hover {
 		color: var(--fg);
 	}
-	@keyframes rise {
-		from {
-			opacity: 0;
-			transform: translateY(8px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.toast {
-			animation: none;
-		}
-	}
 	@media (max-width: 760px) {
 		.host {
 			left: 0.5rem;
 			right: 0.5rem;
 			max-width: none;
-			--toast-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 0.5rem);
+			--toast-bottom: calc(var(--tabbar) + var(--safe-bottom) + 0.5rem);
 		}
 		.host.above-player {
-			--toast-bottom: calc(var(--tabbar) + var(--player) + env(safe-area-inset-bottom) + 0.5rem);
+			--toast-bottom: calc(
+				var(--tabbar) + var(--player) + var(--float-gap) * 2 + var(--safe-bottom) + 0.25rem
+			);
 		}
 		.act,
 		.close {

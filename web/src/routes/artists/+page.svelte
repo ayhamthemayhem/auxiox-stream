@@ -182,6 +182,7 @@
 		min-width: 1.9rem;
 		height: 1.9rem;
 		padding: 0 0.35rem;
+		border-radius: var(--r-sm);
 		font-size: 0.78rem;
 		font-weight: 600;
 		color: var(--fg);
@@ -199,7 +200,9 @@
 	.letters a[aria-current='page'] {
 		color: var(--fg);
 		background: var(--bg-lift);
-		box-shadow: inset 0 -2px 0 var(--fg);
+		box-shadow:
+			var(--sheen),
+			inset 0 0 0 1px var(--fg-faint);
 	}
 	@media (max-width: 760px) {
 		/* One scrolling row; the right edge fades to say there is more. */

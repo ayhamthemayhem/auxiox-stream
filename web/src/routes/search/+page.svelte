@@ -243,7 +243,7 @@
 	.big {
 		font-size: 1.1rem;
 		padding: 0.75rem 1rem;
-		border-radius: 0;
+		border-radius: var(--r-lg);
 		max-width: 640px;
 	}
 	.hint {
@@ -259,7 +259,7 @@
 		color: var(--fg-muted);
 		background: var(--bg-sunken);
 		border: 1px solid transparent;
-		border-radius: 0;
+		border-radius: var(--r-full);
 		padding: 0.15rem 0.45rem;
 		cursor: pointer;
 	}
@@ -329,6 +329,7 @@
 		width: 36px;
 		height: 36px;
 		border: 0;
+		border-radius: 50%;
 		background: var(--bg-lift);
 		color: var(--fg);
 		cursor: pointer;

@@ -475,7 +475,7 @@
 		appearance: none;
 		width: 2.4rem;
 		height: 1.4rem;
-		border-radius: 0;
+		border-radius: var(--r-full);
 		background: var(--bg-sunken);
 		border: 1px solid var(--border);
 		position: relative;
@@ -490,7 +490,7 @@
 		left: 2px;
 		width: calc(1.4rem - 6px);
 		height: calc(1.4rem - 6px);
-		border-radius: 0;
+		border-radius: 50%;
 		background: var(--fg-muted);
 		transition:
 			transform 0.15s,
