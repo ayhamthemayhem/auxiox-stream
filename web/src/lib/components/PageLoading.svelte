@@ -75,17 +75,21 @@
 	.rows span {
 		height: 0.9rem;
 	}
+	/* Phones: the sleeve row of the album page, cover at about 40% beside the title. */
 	@media (max-width: 760px) {
 		.head {
-			grid-template-columns: 1fr;
-			gap: 1.25rem;
+			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+			gap: 1rem;
 		}
-		.sleeve {
-			width: min(64vw, 260px);
+		.head.bare {
+			grid-template-columns: 1fr;
 		}
 		.title {
-			height: 2.2rem;
-			width: 80%;
+			height: 1.75rem;
+			width: 90%;
+		}
+		.btns {
+			width: 100%;
 		}
 	}
 </style>

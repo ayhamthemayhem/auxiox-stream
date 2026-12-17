@@ -15,6 +15,7 @@
 	import LoadFailed from '#lib/components/LoadFailed.svelte';
 	import LoadMore from '#lib/components/LoadMore.svelte';
 	import Playing from '#lib/components/Playing.svelte';
+	import Menu from '#lib/components/Menu.svelte';
 	import TrackMenu from '#lib/components/TrackMenu.svelte';
 	import { count, duration, formatBpm, listBpm, longDuration } from '#lib/format.js';
 	import { WHEEL, wheelKey } from '#lib/keys.js';
@@ -146,6 +147,19 @@
 
 	let starting = $state(false);
 	/** Plays the list from a row (a second click on the playing row pauses), or from the top. */
+	async function shuffle() {
+		starting = true;
+		try {
+			const all = await everything();
+			player.shuffle(all.map(playable), {
+				label: filtered ? `Tracks: ${spec}` : 'Tracks',
+				href: `/tracks${page.url.search}`
+			});
+		} finally {
+			starting = false;
+		}
+	}
+
 	async function play(start?: number) {
 		const id = start != null ? list.items[start]?.id : undefined;
 		if (id && player.isCurrent(id)) return player.toggle();
@@ -268,8 +282,8 @@
 			{/if}
 			{#if !selecting}
 				<!-- Saves the whole filtered list; while selecting, the selection bar adds the chosen ones. -->
-				<button class="btn" onclick={saveAll} disabled={!list.items.length || saving}>
-					<Icon name="playlistAdd" size={18} /><span class="wide-only">Save as playlist</span>
+				<button class="btn wide" onclick={saveAll} disabled={!list.items.length || saving}>
+					<Icon name="playlistAdd" size={18} /> Save as playlist
 				</button>
 			{/if}
 			<button
@@ -280,6 +294,29 @@
 			>
 				{selecting ? 'Done' : 'Select'}
 			</button>
+			{#if !selecting}
+				<!-- Phones: Play and Select stay; the rest is one ⋯ away. -->
+				<span class="phone-only">
+					<Menu
+						label="More for these tracks"
+						title={filtered ? `Tracks: ${spec}` : 'Tracks'}
+						items={[
+							{
+								label: 'Shuffle',
+								icon: 'shuffle',
+								run: () => void shuffle(),
+								disabled: !list.items.length || starting
+							},
+							{
+								label: 'Save as playlist…',
+								icon: 'playlistAdd',
+								run: () => void saveAll(),
+								disabled: !list.items.length || saving
+							}
+						]}
+					/>
+				</span>
+			{/if}
 		</div>
 	</div>
 
@@ -465,15 +502,19 @@
 			<button class="btn play" onclick={() => player.play(chosen, 0, null)}>
 				<Icon name="playSolid" size={16} /> Play
 			</button>
-			<button class="btn" onclick={() => player.playNext(chosen)}>
-				<Icon name="playNext" size={18} /><span class="wide-only">Play next</span>
+			<button class="btn wide" onclick={() => player.playNext(chosen)}>
+				<Icon name="playNext" size={18} /> Play next
 			</button>
-			<button class="btn" onclick={() => player.addToQueue(chosen)}>
-				<Icon name="queue" size={18} /><span class="wide-only">Add to queue</span>
+			<button class="btn wide" onclick={() => player.addToQueue(chosen)}>
+				<Icon name="queue" size={18} /> Add to queue
 			</button>
-			<button class="btn" onclick={() => picker.open(chosen, count(chosen.length, 'track'))}>
-				<Icon name="playlistAdd" size={18} /><span class="wide-only">Add to playlist</span>
+			<button class="btn wide" onclick={() => picker.open(chosen, count(chosen.length, 'track'))}>
+				<Icon name="playlistAdd" size={18} /> Add to playlist
 			</button>
+			<!-- Phones: the three as one menu, named in words rather than three look-alike icons. -->
+			<span class="phone-only">
+				<TrackMenu tracks={chosen} label="{count(chosen.length, 'track')} selected" album={false} />
+			</span>
 			<button class="btn ghost" onclick={() => selected.clear()}>Clear</button>
 		</div>
 	{/if}
@@ -610,6 +651,9 @@
 	.selbar .count {
 		margin-right: auto;
 		font-weight: 650;
+	}
+	.phone-only {
+		display: none;
 	}
 	.cols {
 		padding: 0 0.5rem 0.45rem;
@@ -751,12 +795,11 @@
 		.filters:not(.open) {
 			display: none;
 		}
-		.wide-only {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip: rect(0 0 0 0);
+		.wide {
+			display: none;
+		}
+		.phone-only {
+			display: contents;
 		}
 		.actions .btn,
 		.selbar .btn {
@@ -765,9 +808,6 @@
 		.selbar {
 			bottom: calc(var(--chrome-bottom, 0px) + 0.5rem);
 			flex-wrap: wrap;
-		}
-		.selbar .count {
-			flex-basis: 100%;
 		}
 	}
 </style>

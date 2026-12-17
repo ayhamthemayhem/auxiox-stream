@@ -168,7 +168,8 @@
 		<div class="none">
 			<p class="small muted">
 				Type a name, a title or a credit: a producer finds what they produced, a studio what was
-				recorded there. <kbd>/</kbd> comes back here from anywhere.
+				recorded there.
+				<span class="keys"><kbd>/</kbd> comes back here from anywhere.</span>
 			</p>
 			<p class="small browse">
 				Or browse <a class="link" href="/albums">albums</a>,
@@ -229,6 +230,12 @@
 </div>
 
 <style>
+	/* Touch screens have no keys to press. */
+	@media (hover: none) {
+		.keys {
+			display: none;
+		}
+	}
 	/* Results from before a failed search: still there, plainly not current. */
 	.stale {
 		opacity: 0.55;

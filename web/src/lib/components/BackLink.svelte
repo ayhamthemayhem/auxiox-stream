@@ -39,4 +39,16 @@
 		margin-bottom: 1.25rem;
 		font-weight: 600;
 	}
+	/* Touch: the main way back in an installed app gets a whole fingertip, without moving
+	   the page down (the extra height comes out of the margin). */
+	@media (pointer: coarse) {
+		.back {
+			min-height: 44px;
+			min-width: 44px;
+			margin-top: -0.75rem;
+			margin-bottom: 0.5rem;
+			padding-right: 0.5rem;
+			font-size: 0.9rem;
+		}
+	}
 </style>

@@ -300,9 +300,11 @@
 				/>
 			</div>
 			<div class="info">
-				<h1>{album.title}</h1>
-				{#if disambiguation}<p class="dis muted">{disambiguation}</p>{/if}
-				<div class="artist"><Credits credit={album.artist_credit} /></div>
+				<div class="titles">
+					<h1>{album.title}</h1>
+					{#if disambiguation}<p class="dis muted">{disambiguation}</p>{/if}
+					<div class="artist"><Credits credit={album.artist_credit} /></div>
+				</div>
 				<div class="meta">
 					<span class="spec">
 						{[
@@ -935,14 +937,35 @@
 	}
 
 	@media (max-width: 760px) {
+		/* A sleeve row: the cover at about 40% beside the title, the spec line and the buttons
+		   under both, so Tracks starts on the first screen. */
 		.head {
-			grid-template-columns: 1fr;
-			gap: 1.25rem;
+			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+			gap: 0 1rem;
+			align-items: end;
 		}
-		/* The sleeve is the page on a phone: full width, up to a 358px print. */
+		.info {
+			display: contents;
+		}
 		.art {
 			width: 100%;
-			max-width: 358px;
+		}
+		.titles {
+			min-width: 0;
+		}
+		h1 {
+			font-size: 1.75rem;
+			line-height: 1.1;
+			letter-spacing: -0.02em;
+			overflow-wrap: anywhere;
+		}
+		.artist {
+			font-size: 1rem;
+		}
+		.meta,
+		.actions,
+		.cant {
+			grid-column: 1 / -1;
 		}
 	}
 </style>
