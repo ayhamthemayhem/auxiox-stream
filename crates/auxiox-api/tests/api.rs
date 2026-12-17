@@ -605,21 +605,34 @@ async fn review_accept_and_overrides_survive_refresh() {
 // Playlists (AUTH-007)
 // ---------------------------------------------------------------------------------------
 
-/// The track and file of a fixture file, by a pattern of its path.
-async fn fixture_track(api: &Api, path_like: &str) -> (String, String) {
-    sqlx::query_as(
-        "SELECT l.track_id, f.id FROM file_track_link l JOIN audio_file f ON f.id = l.audio_file_id
+/// The track and file of a fixture file: the one under a folder matching `folder_like` whose
+/// file name ends in " {title}" ("01 Tidewater.flac", "01 - Tidewater.flac"). Exactly one must
+/// match, whatever the path separator.
+async fn fixture_track(api: &Api, folder_like: &str, title: &str) -> (String, String) {
+    let rows: Vec<(String, String, String)> = sqlx::query_as(
+        "SELECT l.track_id, f.id, f.path FROM file_track_link l JOIN audio_file f ON f.id = l.audio_file_id
          WHERE f.path LIKE ?1 AND f.deleted_at IS NULL",
     )
-    .bind(path_like)
-    .fetch_one(&api.db.pool)
+    .bind(folder_like)
+    .fetch_all(&api.db.pool)
     .await
-    .unwrap_or_else(|e| panic!("{path_like}: {e}"))
+    .unwrap();
+    let name = |path: &str| path.rsplit(['/', '\\']).next().unwrap_or_default().to_owned();
+    let found: Vec<_> = rows
+        .into_iter()
+        .filter(|(_, _, path)| {
+            let file = name(path);
+            file.rsplit_once('.').is_some_and(|(stem, _)| stem.ends_with(&format!(" {title}")))
+        })
+        .collect();
+    assert_eq!(found.len(), 1, "{folder_like} {title}: {found:?}");
+    let (track, file, _) = found.into_iter().next().unwrap();
+    (track, file)
 }
 
 /// Tracks of Hollow Coast (fixture 1), by title.
 async fn hollow_coast(api: &Api, title: &str) -> String {
-    fixture_track(api, &format!("%01 Picard tagged%{title}%")).await.0
+    fixture_track(api, "%01 Picard tagged%", title).await.0
 }
 
 fn refs(track_ids: &[&str]) -> Value {
@@ -701,7 +714,7 @@ async fn playlists_are_created_listed_renamed_and_deleted() {
         assert_eq!(status, StatusCode::BAD_REQUEST, "{text}");
         assert!(text.contains(needle), "{needle}: {text}");
     }
-    let other_file = fixture_track(&api, "%01 Picard tagged%Cormorant%").await.1;
+    let other_file = fixture_track(&api, "%01 Picard tagged%", "Cormorant").await.1;
     let (status, text) = api
         .status(
             Method::POST,
@@ -921,7 +934,7 @@ async fn shared_owner_id(user: &Api) -> String {
 #[tokio::test]
 async fn playlist_entries_stay_when_their_file_goes() {
     let api = Api::new().await;
-    let (tide, tide_file) = fixture_track(&api, "%01 Picard tagged%Tidewater%").await;
+    let (tide, tide_file) = fixture_track(&api, "%01 Picard tagged%", "Tidewater").await;
     let salt = hollow_coast(&api, "Salt in the Lamps").await;
     let created =
         api.ok(Method::POST, "/api/v1/playlists", json!({ "name": "Shore", "items": refs(&[&tide, &salt]) })).await;
@@ -946,7 +959,7 @@ async fn playlist_entries_stay_when_their_file_goes() {
 
     // Another copy of the same track (the untagged Tidewater, accepted for this track):
     // the entry plays again, from that copy.
-    let copy = fixture_track(&api, "%02 Untagged%Tidewater%").await.1;
+    let copy = fixture_track(&api, "%02 Untagged%", "Tidewater").await.1;
     sqlx::query("UPDATE file_track_link SET track_id = ?1 WHERE audio_file_id = ?2")
         .bind(&tide)
         .bind(&copy)
