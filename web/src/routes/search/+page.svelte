@@ -12,7 +12,7 @@
 	import Cover from '#lib/components/Cover.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { canPlayHit, playHit } from '#lib/play.js';
-	import { groupLabel, hitHref, hitKind, inOrder, topHit } from '#lib/search.js';
+	import { groupLabel, hitHref, hitKind, hitWhy, inOrder, topHit } from '#lib/search.js';
 
 	const urlQuery = $derived(page.url.searchParams.get('q') ?? '');
 	let q = $state(untrack(() => urlQuery));
@@ -179,6 +179,7 @@
 					{#if kind || hit.subtitle}
 						<span class="small muted">{[kind, hit.subtitle].filter(Boolean).join(' · ')}</span>
 					{/if}
+					{#if hitWhy(type, hit)}<span class="why small faint">{hitWhy(type, hit)}</span>{/if}
 				</span>
 			</a>
 			{#if canPlayHit(type, hit)}

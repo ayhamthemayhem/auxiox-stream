@@ -667,8 +667,8 @@
 						<div class="sub">
 							<div class="strong">Edit fields</div>
 							<p class="small muted">
-								Edited fields are kept when the metadata is refreshed. To hide a credit, use the eye
-								button next to it in Credits.
+								Edited fields are kept when the metadata is refreshed. To hide a credit, tick
+								<strong>Edit which credits show</strong> under Credits, then use the eye beside it.
 							</p>
 							<EditFields {album} {release} onchange={reload} />
 						</div>

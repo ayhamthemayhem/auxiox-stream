@@ -26,6 +26,14 @@ const KIND: Record<string, string> = {
 };
 
 /** What a single hit is, for the top result. Artists and people say it in their subtitle. */
+/** Why a hit is there when its name doesn't show it: "Close spelling", "Under another name". */
+export function hitWhy(type: string, hit: Schemas['SearchHit']): string | null {
+	if (hit.matched === 'spelling') return 'Close spelling';
+	if (hit.matched === 'other_text')
+		return type === 'playlist' ? 'In the description' : 'Under another name';
+	return null;
+}
+
 export function hitKind(type: string): string | null {
 	return KIND[type] ?? null;
 }

@@ -413,9 +413,11 @@ pub async fn search(db: &Db, user_id: &str, q: &search::Query, limit: usize) -> 
             text.push(' ');
             text.push_str(&fold(d));
         }
-        let score = search::text_score(&q.text, &search::searchable(&text), &p.name);
+        let text = search::searchable(&text);
+        let score = search::text_score(&q.text, &text, &p.name);
         if score > 0.0 {
             let own = p.owner_id == user_id;
+            let matched = search::matched(&q.text, &text, &p.name);
             let hit = Hit {
                 entity_type: "playlist".into(),
                 entity_id: p.id,
@@ -423,6 +425,7 @@ pub async fn search(db: &Db, user_id: &str, q: &search::Query, limit: usize) -> 
                 name: p.name,
                 image_id: None,
                 score,
+                matched,
             };
             hits.push((hit, own));
         }

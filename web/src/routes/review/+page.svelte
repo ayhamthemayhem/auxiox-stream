@@ -43,6 +43,14 @@
 	let error = $state<LoadError | null>(null);
 	let forbidden = $state(false);
 	let busy = $state(false);
+	/** Offline mode: the albums queued for matching wait until it is off. */
+	let offline = $state(false);
+	$effect(() => {
+		void call(api.GET('/api/v1/admin/metadata')).then(
+			(m) => (offline = m.offline),
+			() => {}
+		);
+	});
 	let message = $state<string | null>(null);
 	$effect(() => {
 		if (page.state.flash) message = page.state.flash;
@@ -132,14 +140,16 @@
 				<strong>{p.text}</strong>
 				<span class="small muted">
 					{p.review} to review · {p.unmatched} unmatched · {p.not_on_musicbrainz} not on MusicBrainz
-					{#if p.pending}· {p.pending} waiting{/if}
+					{#if p.pending}
+						· {p.pending} queued for matching{offline ? ', on hold in offline mode' : ''}
+					{/if}
 					{#if p.enrich_pending}· {p.enrich_pending} being enriched{/if}
 				</span>
 			</div>
 			<div
 				class="bar"
 				role="progressbar"
-				aria-label="Albums matched"
+				aria-label="Editions matched"
 				aria-valuemin="0"
 				aria-valuemax={p.total}
 				aria-valuenow={p.matched}
@@ -215,7 +225,14 @@
 			{:else}
 				<li class="muted empty">
 					{#if status === 'review'}
-						Nothing waiting for a decision.
+						{#if data.progress.pending && offline}
+							Nothing to decide. The {data.progress.pending} queued for matching wait until offline mode
+							is off.
+						{:else if data.progress.pending}
+							Nothing to decide yet. {data.progress.pending} queued for matching may add some.
+						{:else}
+							Nothing waiting for a decision.
+						{/if}
 						{#if data.progress.unmatched}
 							{data.progress.unmatched}
 							{data.progress.unmatched === 1 ? 'album' : 'albums'} couldn’t be matched:

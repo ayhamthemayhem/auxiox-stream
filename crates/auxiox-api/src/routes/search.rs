@@ -41,6 +41,7 @@ pub async fn search(
             score: h.score,
             album_id,
             release_id,
+            matched: h.matched.map(str::to_owned),
         };
         match groups.iter_mut().find(|g| g.kind == h.entity_type) {
             Some(g) => g.hits.push(hit),

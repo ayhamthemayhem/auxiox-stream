@@ -5,7 +5,7 @@
 	import { searchLibrary, type Schemas } from '#lib/api/client.js';
 	import { loadError, plainError } from '#lib/load-error.js';
 	import { canPlayHit, playHit } from '#lib/play.js';
-	import { groupLabel, hitHref } from '#lib/search.js';
+	import { groupLabel, hitHref, hitWhy } from '#lib/search.js';
 	import Cover from './Cover.svelte';
 	import Icon from './Icon.svelte';
 
@@ -201,6 +201,9 @@
 						<span class="txt">
 							<span class="name">{hit.name}</span>
 							{#if hit.subtitle}<span class="sub small muted">{hit.subtitle}</span>{/if}
+							{#if hitWhy(g.type, hit)}
+								<span class="sub small faint">{hitWhy(g.type, hit)}</span>
+							{/if}
 						</span>
 						{#if canPlayHit(g.type, hit)}
 							<!-- For pointers; keyboards use Shift+Enter (the option stays one stop). -->

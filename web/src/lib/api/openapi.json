@@ -4977,7 +4977,7 @@
       },
       "MatchProgress": {
         "type": "object",
-        "description": "\"Matched 3,120 of 5,480 albums\" (SRC-002).",
+        "description": "\"Matched 3,120 of 5,480 editions\" (SRC-002).",
         "required": [
           "text",
           "total",
@@ -6465,6 +6465,13 @@
               "string",
               "null"
             ]
+          },
+          "matched": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why it matched when the name doesn't show it: `other_text` (an alias or a sort name; a\nplaylist's description) or `spelling` (a close spelling of the query)."
           },
           "name": {
             "type": "string"

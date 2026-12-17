@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Liner notes (§6.7 section 4): by role or by person, track ranges, studios with dates,
 	// sources when asked ("Show sources"). Admins can hide and show credits after turning on
-	// "Hide or show credits": switches, not hover, so no line moves under the pointer.
+	// "Edit which credits show": switches, not hover, so no line moves under the pointer.
 	import { api, call, type Schemas } from '#lib/api/client.js';
 	import {
 		creditDetails,
@@ -115,7 +115,7 @@
 	{#if admin}
 		<label class="check small">
 			<input type="checkbox" bind:checked={editing} />
-			<span>Hide or show credits</span>
+			<span>Edit which credits show</span>
 		</label>
 	{/if}
 	{#if admin && hiddenCount}

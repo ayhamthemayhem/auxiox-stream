@@ -314,7 +314,7 @@ pub struct Progress {
     pub pending: i64,
 }
 
-/// SRC-002: "Matched 3,120 of 5,480 albums".
+/// SRC-002: "Matched 3,120 of 5,480 editions" (one per album folder).
 pub async fn progress(db: &Db) -> Result<Progress> {
     let r = sqlx::query!(
         r#"SELECT COUNT(*) AS "total!: i64",

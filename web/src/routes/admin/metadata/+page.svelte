@@ -166,7 +166,7 @@
 					{/if}
 				</p>
 			</div>
-			<a class="btn ghost" href="/review"><Icon name="review" size={18} /> Review queue</a>
+			<a class="btn ghost" href="/review"><Icon name="review" size={18} /> Review matches</a>
 		</div>
 		{#if error}<p class="error" role="alert">{error}</p>{/if}
 		{#if message}<p class="note" role="status">{message}</p>{/if}
@@ -181,7 +181,7 @@
 							<div class="strong">{p.text}</div>
 							<div class="small muted">
 								{p.review} to review · {p.unmatched} unmatched · {p.not_on_musicbrainz} not on MusicBrainz
-								· {p.pending} waiting · {p.enrich_pending} waiting for enrichment
+								· {p.pending} queued for matching · {p.enrich_pending} being enriched
 							</div>
 							<div class="small muted">
 								Accepted automatically from {percent(data.auto_accept_threshold)}, sent to review

@@ -82,7 +82,7 @@
 						: 'With albums or tracks of their own'
 					: stats.value
 						? `${count(stats.value.artists, 'name')}, credited people included`
-						: ''}
+						: 'Credited people included'} · by surname
 			</p>
 		</div>
 		<label class="show small muted">

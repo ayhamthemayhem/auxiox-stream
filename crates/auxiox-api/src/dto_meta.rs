@@ -459,7 +459,7 @@ pub struct ReviewQuery {
     pub offset: Option<i64>,
 }
 
-/// "Matched 3,120 of 5,480 albums" (SRC-002).
+/// "Matched 3,120 of 5,480 editions" (SRC-002).
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct MatchProgress {
     pub text: String,
@@ -659,6 +659,9 @@ pub struct SearchHit {
     pub album_id: Option<String>,
     /// Tracks: the edition the track is on.
     pub release_id: Option<String>,
+    /// Why it matched when the name doesn't show it: `other_text` (an alias or a sort name; a
+    /// playlist's description) or `spelling` (a close spelling of the query).
+    pub matched: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]

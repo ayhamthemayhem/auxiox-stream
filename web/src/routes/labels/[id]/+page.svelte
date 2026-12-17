@@ -11,7 +11,7 @@
 	import ReleasesPlay from '#lib/components/ReleasesPlay.svelte';
 	import ExternalLinks from '#lib/components/ExternalLinks.svelte';
 	import ReleaseList from '#lib/components/ReleaseList.svelte';
-	import { count } from '#lib/format.js';
+	import { count, countryName, labelKind } from '#lib/format.js';
 	import { live } from '#lib/stores/live.svelte.js';
 
 	let label = $state<Schemas['LabelDetail'] | null>(null);
@@ -35,12 +35,13 @@
 		}
 	}
 
+	// "Record label · United Kingdom · label code LC 40411".
 	const facts = $derived(
 		label
 			? [
-					label.type,
-					label.country,
-					label.label_code ? `LC ${String(label.label_code).padStart(5, '0')}` : null
+					labelKind(label.type),
+					countryName(label.country),
+					label.label_code ? `label code LC ${String(label.label_code).padStart(5, '0')}` : null
 				].filter(Boolean)
 			: []
 	);
@@ -61,7 +62,7 @@
 		<header>
 			<h1>{label.name}</h1>
 			{#if label.disambiguation}<p class="muted">{label.disambiguation}</p>{/if}
-			<p class="spec">{['Label', ...facts].join(' · ')}</p>
+			<p class="spec">{facts.join(' · ')}</p>
 			<ReleasesPlay
 				releases={label.releases}
 				context={{ label: label.name, href: `/labels/${label.id}` }}

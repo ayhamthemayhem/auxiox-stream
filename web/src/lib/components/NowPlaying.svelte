@@ -56,13 +56,10 @@
 	{@const t = player.current}
 	<section class="bar" id="player" tabindex="-1" aria-label="Now playing">
 		<div class="meta">
-			<button
-				class="art"
-				onclick={() => (fullOpen = true)}
-				aria-label="Now playing: credits and queue"
-				title="Now playing"
-			>
+			<button class="art" onclick={() => (fullOpen = true)} aria-label="Credits and queue">
 				<Cover id={t.cover_image_id} title={t.release_title} size={128} />
+				<!-- Says what the cover opens, on hover and on focus. -->
+				<span class="cap" aria-hidden="true">Credits</span>
 			</button>
 			<div class="text">
 				<div class="title" title={t.title}>
@@ -170,14 +167,16 @@
 			>
 				<Icon name="playlistAdd" size={18} />
 			</button>
+			<!-- The liner note: named in words, so the way to who made it is never a guess. -->
 			<button
-				class="icon-btn"
+				class="credits"
 				onclick={() => (fullOpen = true)}
-				aria-label="Now playing: credits and queue"
+				aria-label="Credits and queue"
 				aria-haspopup="dialog"
-				title="Now playing"
+				title="Credits and queue"
 			>
-				<Icon name="expand" size={18} />
+				<Icon name="credits" size={18} />
+				<span class="word">Credits</span>
 			</button>
 			<button
 				class="icon-btn"
@@ -270,9 +269,23 @@
 		border: 0;
 		background: none;
 		cursor: pointer;
+		position: relative;
 	}
-	.art:hover {
-		opacity: 0.85;
+	.cap {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: #fff;
+		background: rgb(0 0 0 / 0.6);
+		opacity: 0;
+		transition: opacity 0.15s;
+	}
+	.art:hover .cap,
+	.art:focus-visible .cap {
+		opacity: 1;
 	}
 	.text {
 		min-width: 0;
@@ -484,6 +497,26 @@
 		display: flex;
 		align-items: center;
 	}
+	.credits {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		height: 36px;
+		padding: 0 0.7rem 0 0.55rem;
+		border: 1px solid var(--border);
+		background: transparent;
+		color: var(--fg-muted);
+		font-size: 0.85rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition:
+			color 0.15s,
+			border-color 0.15s;
+	}
+	.credits:hover {
+		color: var(--fg);
+		border-color: var(--fg-faint);
+	}
 
 	/* Narrower: the format and key move under the title, whole, and the volume slider goes
 	   (the mute button stays). */
@@ -499,6 +532,16 @@
 	}
 	@media (max-width: 1100px) {
 		.level {
+			display: none;
+		}
+		/* The word goes; the button keeps its place and its name. */
+		.credits {
+			width: 36px;
+			padding: 0;
+			justify-content: center;
+			border-color: transparent;
+		}
+		.credits .word {
 			display: none;
 		}
 	}

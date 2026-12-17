@@ -1711,7 +1711,7 @@ export interface components {
             token?: string | null;
             user: components["schemas"]["Me"];
         };
-        /** @description "Matched 3,120 of 5,480 albums" (SRC-002). */
+        /** @description "Matched 3,120 of 5,480 editions" (SRC-002). */
         MatchProgress: {
             /** Format: int64 */
             checked: number;
@@ -2160,6 +2160,11 @@ export interface components {
             album_id?: string | null;
             id: string;
             image_id?: string | null;
+            /**
+             * @description Why it matched when the name doesn't show it: `other_text` (an alias or a sort name; a
+             *     playlist's description) or `spelling` (a close spelling of the query).
+             */
+            matched?: string | null;
             name: string;
             /** @description Tracks: the edition the track is on. */
             release_id?: string | null;

@@ -505,7 +505,7 @@ async fn tracks_sort_and_filter_by_tempo_and_key() {
 async fn review_accept_and_overrides_survive_refresh() {
     let api = Api::new().await;
     let page = api.get("/api/v1/review").await;
-    assert_eq!(page["progress"]["text"], "Matched 13 of 23 albums");
+    assert_eq!(page["progress"]["text"], "Matched 13 of 23 editions");
     let items = page["items"].as_array().unwrap();
     assert_eq!(items.len(), 2, "{items:?}");
     let untagged = items.iter().find(|i| i["folder"].as_str().unwrap().contains("02 Untagged")).unwrap();

@@ -51,6 +51,8 @@
 		repeat: 'M4 11V7h14M15 4l3 3-3 3M20 13v4H6M9 20l-3-3 3-3',
 		repeatOne: 'M4 11V7h14M15 4l3 3-3 3M20 13v4H6M9 20l-3-3 3-3M11 10.5l1.5-1v5',
 		expand: 'M4 14v6h6M4 20l6.5-6.5M20 10V4h-6M20 4l-6.5 6.5',
+		/* A liner note: a sleeve with lines of credits. */
+		credits: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4',
 		users:
 			'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.4c2.1.8 3.5 2.8 3.5 5.6'
 	} as const;

@@ -428,6 +428,8 @@ pub struct Hit {
     pub subtitle: Option<String>,
     pub image_id: Option<String>,
     pub score: f64,
+    /// Why it matched when its name doesn't show it (see [`matched`]).
+    pub matched: Option<&'static str>,
 }
 
 struct Row {
@@ -499,6 +501,18 @@ pub(crate) fn text_score(q: &str, text: &str, name: &str) -> f64 {
         best = best.max(similarity(q, &w.join(" ")));
     }
     if best >= 0.3 { best * 0.6 } else { 0.0 }
+}
+
+/// Why a document matched free text, when its name alone doesn't show it: `other_text` (an
+/// alias or sort name; a playlist's description) or `spelling` (only a close spelling).
+pub(crate) fn matched(q: &str, text: &str, name: &str) -> Option<&'static str> {
+    if q.is_empty() || searchable(&fold(name)).contains(q) {
+        None
+    } else if text.contains(q) {
+        Some("other_text")
+    } else {
+        Some("spelling")
+    }
 }
 
 fn contains(field: &Option<String>, needle: &Option<String>) -> bool {
@@ -599,7 +613,8 @@ pub async fn search(db: &Db, q: &Query, limit_per_type: usize) -> Result<Vec<Hit
         .filter(|r| types.contains(&r.entity_type.as_str()) && passes(r, q))
         .filter_map(|r| {
             let s = text_score(&q.text, &r.text, &r.name);
-            (s > 0.0).then_some(Hit {
+            (s > 0.0).then(|| Hit {
+                matched: matched(&q.text, &r.text, &r.name),
                 score: s + r.boost * 0.02,
                 entity_type: r.entity_type,
                 entity_id: r.entity_id,
@@ -698,5 +713,16 @@ mod tests {
         assert_eq!(searchable("hollow coast"), "hollow coast");
         assert_eq!(searchable("- (live)"), "- (live) live");
         assert!(text_score("acdc", &searchable("ac/dc"), "AC/DC") >= 0.8);
+    }
+
+    #[test]
+    fn says_why_when_the_name_does_not() {
+        assert_eq!(matched("hollow", "hollow coast", "Hollow Coast"), None);
+        assert_eq!(matched("acdc", &searchable("ac/dc"), "AC/DC"), None);
+        assert_eq!(matched("", "anything", "Anything"), None);
+        // An alias or a sort name.
+        assert_eq!(matched("zimmerman", "bob dylan robert zimmerman", "Bob Dylan"), Some("other_text"));
+        // Typo tolerance: "harbour" finds "Golden Hour".
+        assert_eq!(matched("harbour", "golden hour", "Golden Hour"), Some("spelling"));
     }
 }

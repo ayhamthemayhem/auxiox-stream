@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupLabel, hitHref, inOrder, topHit } from './search';
+import { groupLabel, hitHref, hitWhy, inOrder, topHit } from './search';
 
 const hit = (id: string, extra: object = {}) => ({ id, name: 'x', score: 1, ...extra });
 
@@ -24,6 +24,13 @@ describe('search hits', () => {
 	it('have group headings', () => {
 		expect(groupLabel('release_group')).toBe('Albums');
 		expect(groupLabel('place')).toBe('Studios');
+	});
+
+	it('say why they matched when the name does not', () => {
+		expect(hitWhy('release_group', hit('g'))).toBeNull();
+		expect(hitWhy('release_group', hit('g', { matched: 'spelling' }))).toBe('Close spelling');
+		expect(hitWhy('artist', hit('a', { matched: 'other_text' }))).toBe('Under another name');
+		expect(hitWhy('playlist', hit('p', { matched: 'other_text' }))).toBe('In the description');
 	});
 });
 

@@ -104,8 +104,23 @@
 	}
 
 	function setBpm(which: 'bpm_min' | 'bpm_max', e: Event) {
+		clearTimeout(bpmTimer);
 		const v = number((e.currentTarget as HTMLInputElement).value);
 		update({ [which]: v != null ? String(v) : null });
+	}
+
+	// A tempo applies while it is typed (once it is a whole tempo), so the list and its spec
+	// line never disagree with what the field shows.
+	let bpmTimer: ReturnType<typeof setTimeout> | undefined;
+	function typeBpm(which: 'bpm_min' | 'bpm_max', e: Event) {
+		clearTimeout(bpmTimer);
+		const el = e.currentTarget as HTMLInputElement;
+		bpmTimer = setTimeout(() => {
+			const v = number(el.value);
+			if (v != null && v < 30) return;
+			if (v === (which === 'bpm_min' ? bpmMin : bpmMax)) return;
+			update({ [which]: v != null ? String(v) : null });
+		}, 450);
 	}
 
 	const current = $derived(player.current?.file);
@@ -299,6 +314,7 @@
 					placeholder="From"
 					aria-label="Slowest tempo"
 					value={bpmMin ?? ''}
+					oninput={(e) => typeBpm('bpm_min', e)}
 					onchange={(e) => setBpm('bpm_min', e)}
 				/>
 				<span class="faint" aria-hidden="true">–</span>
@@ -311,6 +327,7 @@
 					placeholder="To"
 					aria-label="Fastest tempo"
 					value={bpmMax ?? ''}
+					oninput={(e) => typeBpm('bpm_max', e)}
 					onchange={(e) => setBpm('bpm_max', e)}
 				/>
 			</div>

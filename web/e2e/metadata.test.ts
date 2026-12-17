@@ -93,7 +93,7 @@ test('album page shows every section of §6.7', async ({ page }) => {
 
 	// Admins can hide a credit and show it again.
 	const vocals = credits.locator('li', { hasText: 'Background vocals' });
-	await credits.getByLabel('Hide or show credits').check();
+	await credits.getByLabel('Edit which credits show').check();
 	await vocals.getByRole('button', { name: 'Hide credit: Background vocals, June Hale' }).click();
 	await expect(vocals.getByText('hidden', { exact: true })).toBeVisible();
 	await vocals.getByRole('button', { name: 'Show credit: Background vocals, June Hale' }).click();
@@ -285,7 +285,7 @@ test('review queue: fix a match by hand and accept it', async ({ page }) => {
 	await signIn(page);
 	await page.goto('/review');
 	await expect(page.getByRole('heading', { level: 1, name: 'Review matches' })).toBeVisible();
-	await expect(page.getByText(/^Matched \d+ of \d+ albums$/)).toBeVisible();
+	await expect(page.getByText(/^Matched \d+ of \d+ editions$/)).toBeVisible();
 
 	// Fixture 02 (untagged Hollow Coast) unless the other project accepted it already.
 	const items = page.locator('a.item');
@@ -357,7 +357,7 @@ test('admin metadata panel: sources, write-only keys and unmapped roles', async 
 	await page.goto('/admin');
 	await page.getByRole('link', { name: 'Metadata sources' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Metadata sources' })).toBeVisible();
-	await expect(page.getByText(/^Matched \d+ of \d+ albums$/)).toBeVisible();
+	await expect(page.getByText(/^Matched \d+ of \d+ editions$/)).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Match new albums now' })).toBeVisible();
 
 	// Sources with switches and status.
@@ -422,7 +422,7 @@ test('members get no admin tools', async ({ page }) => {
 	await expect(page.getByRole('region', { name: 'Credits' })).toBeVisible();
 	await expect(page.getByRole('region', { name: 'Admin' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: /^Hide credit/ })).toHaveCount(0);
-	await expect(page.getByLabel('Hide or show credits')).toHaveCount(0);
+	await expect(page.getByLabel('Edit which credits show')).toHaveCount(0);
 
 	// 403s from the review API are expected for members; nothing else should fail.
 	expect(errors.filter((e) => !e.includes('403'))).toEqual([]);

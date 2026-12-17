@@ -32,7 +32,7 @@ impl Report {
     }
 }
 
-/// Progress callback: (text, done, total), e.g. ("Matched 3,120 of 5,480 albums", 3120, 5480).
+/// Progress callback: (text, done, total), e.g. ("Matched 3,120 of 5,480 editions", 3120, 5480).
 pub type Progress<'a> = &'a (dyn Fn(&str, i64, i64) + Send + Sync);
 
 fn thousands(n: i64) -> String {
@@ -50,7 +50,7 @@ fn thousands(n: i64) -> String {
 pub async fn progress_text(e: &Enricher) -> Result<(String, i64, i64)> {
     let p = matching::progress(&e.db).await?;
     let done = p.total - p.pending;
-    Ok((format!("Matched {} of {} albums", thousands(p.matched), thousands(p.total)), done, p.total))
+    Ok((format!("Matched {} of {} editions", thousands(p.matched), thousands(p.total)), done, p.total))
 }
 
 /// Runs until nothing is pending, `stop()` turns true, or a source is unreachable.

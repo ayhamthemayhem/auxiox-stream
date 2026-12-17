@@ -103,6 +103,35 @@ export function typeLabel(t: string): string {
 	return TYPE_LABELS[t.toLowerCase()] ?? capitalize(t);
 }
 
+const LABEL_KINDS: Record<string, string> = {
+	'original production': 'Record label',
+	'bootleg production': 'Bootleg label',
+	'reissue production': 'Reissue label',
+	production: 'Record label',
+	distributor: 'Distributor',
+	holding: 'Holding company',
+	imprint: 'Imprint',
+	manufacturer: 'Manufacturer',
+	publisher: 'Music publisher',
+	'rights society': 'Rights society'
+};
+
+/** MusicBrainz label types in plain words: "Original Production" → "Record label". */
+export function labelKind(t: string | null | undefined): string {
+	return (t && LABEL_KINDS[t.toLowerCase()]) || 'Record label';
+}
+
+/** "GB" → "United Kingdom"; anything else as it came. */
+export function countryName(code: string | null | undefined): string | null {
+	if (!code) return null;
+	if (!/^[A-Z]{2}$/.test(code)) return code;
+	try {
+		return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? code;
+	} catch {
+		return code;
+	}
+}
+
 /** "2008–2015", "since 2008", "until 2015". */
 export function lifeSpan(begin?: string | null, end?: string | null, ended = false): string {
 	const b = begin?.slice(0, 4);
