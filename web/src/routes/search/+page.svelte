@@ -1,11 +1,14 @@
 <script lang="ts">
 	// Search page (§6.10): everything grouped by type, best group first. Field filters
 	// (`artist:`, `year:1970..1979`, `role:producer`, …) are parsed by the server.
-	import { untrack } from 'svelte';
+	import PageTitle from '#lib/components/PageTitle.svelte';
+	import { tick, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { ApiError, searchLibrary, type Schemas } from '#lib/api/client.js';
 	import Cover from '#lib/components/Cover.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { canPlayHit, playHit } from '#lib/play.js';
 	import { groupLabel, hitHref } from '#lib/search.js';
 
 	const urlQuery = $derived(page.url.searchParams.get('q') ?? '');
@@ -68,11 +71,35 @@
 	}
 
 	const total = $derived(groups.reduce((n, g) => n + g.hits.length, 0));
+
+	// Filter chips put their token at the end of the query. An open one (`artist:`) waits
+	// for its value; a complete one searches right away. The range in `year:` comes selected,
+	// ready to type over.
+	const FILTERS = [
+		'artist:',
+		'album:',
+		'year:1970..1979',
+		'label:',
+		'role:producer',
+		'genre:',
+		'format:dsd',
+		'quality:hires'
+	];
+
+	function addFilter(token: string) {
+		const base = q.trimEnd();
+		q = base ? `${base} ${token}` : token;
+		const el = input;
+		if (!el) return;
+		el.focus();
+		const end = q.length;
+		const range = token.startsWith('year:') ? end - '1970..1979'.length : end;
+		void tick().then(() => el.setSelectionRange(range, end));
+		if (!token.endsWith(':')) oninput();
+	}
 </script>
 
-<svelte:head>
-	<title>{urlQuery ? `${urlQuery} · Search` : 'Search'} · Auxiox</title>
-</svelte:head>
+<PageTitle value={urlQuery ? `“${urlQuery}” · Search` : 'Search'} />
 
 <div class="page">
 	<div class="page-head">
@@ -95,11 +122,12 @@
 			{oninput}
 		/>
 	</form>
-	<p class="small muted hint">
-		Filters: <code>artist:</code> <code>album:</code> <code>year:1970..1979</code>
-		<code>label:</code> <code>role:producer</code> <code>genre:</code> <code>format:dsd</code>
-		<code>quality:hires</code>
-	</p>
+	<div class="small muted hint" role="group" aria-label="Add a filter">
+		<span aria-hidden="true">Filters:</span>
+		{#each FILTERS as f (f)}
+			<button type="button" class="chip" onclick={() => addFilter(f)}>{f}</button>
+		{/each}
+	</div>
 
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
 	<p class="sr-only" role="status">
@@ -114,7 +142,7 @@
 			<h2 id="g-{g.type}">{groupLabel(g.type)}</h2>
 			<ul class="hits">
 				{#each g.hits as hit (hit.id)}
-					<li>
+					<li class:playable={canPlayHit(g.type, hit)}>
 						<a class="hit" href={hitHref(g.type, hit)}>
 							<span class="pic">
 								<Cover
@@ -129,6 +157,15 @@
 								{#if hit.subtitle}<span class="small muted">{hit.subtitle}</span>{/if}
 							</span>
 						</a>
+						{#if canPlayHit(g.type, hit)}
+							<button
+								class="play-sq"
+								onclick={() => void playHit(g.type, hit)}
+								aria-label="Play {hit.name}"
+							>
+								<Icon name="playSolid" size={14} />
+							</button>
+						{/if}
 					</li>
 				{/each}
 			</ul>
@@ -150,12 +187,25 @@
 		gap: 0.35rem;
 		align-items: center;
 	}
-	code {
+	.chip {
 		font-family: var(--mono);
-		font-size: 0.85em;
+		font-size: 0.8125rem;
+		color: var(--fg-muted);
 		background: var(--bg-sunken);
-		padding: 0.05rem 0.35rem;
+		border: 1px solid transparent;
 		border-radius: 0;
+		padding: 0.15rem 0.45rem;
+		cursor: pointer;
+	}
+	.chip:hover {
+		color: var(--fg);
+		border-color: var(--control-border);
+	}
+	@media (pointer: coarse) {
+		.chip {
+			min-height: 2.75rem;
+			padding-inline: 0.7rem;
+		}
 	}
 	.hits {
 		list-style: none;
@@ -164,6 +214,42 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 		gap: 0.4rem 1rem;
+	}
+	.hits li {
+		display: flex;
+		align-items: center;
+		min-width: 0;
+	}
+	.hits li .hit {
+		flex: 1;
+	}
+	/* Starts playback: the spot violet, beside albums and tracks. */
+	.play-sq {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border: 0;
+		background: var(--accent);
+		color: var(--accent-fg);
+		cursor: pointer;
+		opacity: 0;
+		transition: opacity 0.15s;
+	}
+	.hits li:hover .play-sq,
+	.play-sq:focus-visible {
+		opacity: 1;
+	}
+	.play-sq:hover {
+		background: var(--accent-hover);
+	}
+	@media (hover: none) {
+		.play-sq {
+			opacity: 1;
+			width: 44px;
+			height: 44px;
+		}
 	}
 	.hit {
 		display: flex;

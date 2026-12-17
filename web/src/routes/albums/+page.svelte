@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -45,6 +46,8 @@
 		void goto(`/albums?sort=${value}`, { replace: true, reset: false });
 	}
 </script>
+
+<PageTitle value="Albums" />
 
 <div class="page">
 	<div class="page-head">

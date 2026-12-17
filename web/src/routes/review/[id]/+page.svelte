@@ -3,6 +3,7 @@
 	// releases on the right with the score explained, the track alignment of the selected
 	// candidate (drag a track onto a file, or pick it from the list), manual search and
 	// the other decisions.
+	import PageTitle from '#lib/components/PageTitle.svelte';
 	import type { Action } from 'svelte/action';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -236,7 +237,7 @@
 	};
 </script>
 
-<svelte:head><title>Review {title} · Auxiox</title></svelte:head>
+<PageTitle value={title ? `Review: ${title}` : 'Review matches'} />
 
 <div class="page">
 	<a class="back small muted" href="/review"><Icon name="back" size={16} /> Review</a>
@@ -677,7 +678,7 @@
 		vertical-align: middle;
 	}
 	.parts th {
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
 		color: var(--fg-muted);

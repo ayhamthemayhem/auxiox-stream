@@ -71,7 +71,7 @@
 		background: color-mix(in srgb, var(--fg) calc(var(--w) * 14%), var(--bg-elev));
 	}
 	.w {
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		color: var(--fg-muted);
 		background: var(--bg-elev);
 		border-radius: 0;

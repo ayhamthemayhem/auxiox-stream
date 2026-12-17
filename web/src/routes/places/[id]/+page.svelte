@@ -1,5 +1,6 @@
 <script lang="ts">
 	// Studio page (PER-005): releases recorded, mixed or mastered there.
+	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { page } from '$app/state';
 	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
 	import About from '#lib/components/About.svelte';
@@ -36,9 +37,7 @@
 	);
 </script>
 
-<svelte:head>
-	{#if place}<title>{place.name} · Auxiox</title>{/if}
-</svelte:head>
+<PageTitle value={place?.name} />
 
 <div class="page">
 	{#if error}

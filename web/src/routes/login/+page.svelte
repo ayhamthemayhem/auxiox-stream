@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { ApiError } from '#lib/api/client.js';
 	import AuthCard from '#lib/components/AuthCard.svelte';
 	import { session } from '#lib/stores/session.svelte.js';
@@ -26,6 +27,8 @@
 		}
 	}
 </script>
+
+<PageTitle value="Sign in" />
 
 <AuthCard title="Sign in" subtitle="Your music, from your own server.">
 	<form onsubmit={submit} class="form">

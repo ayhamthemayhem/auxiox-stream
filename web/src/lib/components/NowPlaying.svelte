@@ -1,16 +1,33 @@
 <script lang="ts">
 	// The player bar along the bottom of every page: what is playing, the transport, and
 	// the file's real format, key and tempo. The spot ink marks only the play button and
-	// the progress.
+	// the progress. Wide screens open the queue in a drawer; on a phone the mini player
+	// opens the whole now-playing screen.
 	import { duration, formatLine, keyTitle, mixLine } from '#lib/format.js';
 	import { player } from '#lib/stores/player.svelte.js';
+	import { picker } from '#lib/stores/playlists.svelte.js';
+	import { session } from '#lib/stores/session.svelte.js';
 	import Cover from './Cover.svelte';
 	import Icon from './Icon.svelte';
+	import NowPlayingFull from './NowPlayingFull.svelte';
+	import QueuePanel from './QueuePanel.svelte';
+	import Sheet from './Sheet.svelte';
 
 	let el: HTMLAudioElement | undefined = $state();
+	let queueOpen = $state(false);
+	let fullOpen = $state(false);
 
 	$effect(() => {
-		if (el) return player.attach(el);
+		const user = session.me?.id;
+		if (el && user) return player.attach(el, user);
+	});
+
+	// Nothing left to show: close the sheets with the player.
+	$effect(() => {
+		if (!player.current) {
+			queueOpen = false;
+			fullOpen = false;
+		}
 	});
 
 	const total = $derived(Math.max(player.duration, player.position));
@@ -18,29 +35,34 @@
 	const fmt = $derived(formatLine(player.current?.file));
 	const mix = $derived(mixLine(player.current?.file));
 	const loud = $derived(player.muted ? 0 : player.volume);
+	const trackHref = $derived(
+		player.current?.album_id
+			? `/albums/${player.current.album_id}?edition=${player.current.release_id}#track-${player.current.track_id}`
+			: null
+	);
 </script>
 
 <audio bind:this={el} preload="auto"></audio>
 
 {#if player.current}
 	{@const t = player.current}
-	<section class="bar" aria-label="Now playing">
+	<section class="bar" id="player" tabindex="-1" aria-label="Now playing">
 		<div class="meta">
-			{#if t.album_id}
-				<a
-					class="art"
-					href="/albums/{t.album_id}?edition={t.release_id}#track-{t.track_id}"
-					aria-label="Open {t.release_title || 'the album'}"
-				>
+			{#if trackHref}
+				<a class="art" href={trackHref} aria-label="Open {t.release_title || 'the album'}">
 					<Cover id={t.cover_image_id} title={t.release_title} size={128} />
 				</a>
 			{:else}
 				<span class="art"><Cover id={t.cover_image_id} title={t.release_title} size={128} /></span>
 			{/if}
 			<div class="text">
-				<div class="title" title={t.title}>{t.title}</div>
+				<div class="title" title={t.title}>
+					{#if trackHref}<a class="link" href={trackHref}>{t.title}</a>{:else}{t.title}{/if}
+				</div>
 				<div class="artist">
-					{t.artist_credit ?? ''}
+					{#if t.artist_id && t.artist_credit}<a class="link" href="/artists/{t.artist_id}">
+							{t.artist_credit}
+						</a>{:else}{t.artist_credit ?? ''}{/if}
 					{#if player.queue.length > 1}
 						<span class="count">· {player.index + 1} of {player.queue.length}</span>
 					{/if}
@@ -48,9 +70,17 @@
 				{#if player.error}
 					<div class="small error" role="status">{player.error}</div>
 				{:else if fmt}
-					<div class="fmt-line" title="The file being played">{fmt}</div>
+					<div class="fmt-line">
+						<span class="fmt-name">{fmt}</span>{#if mix}<span class="mix-line">· {mix}</span>{/if}
+					</div>
 				{/if}
 			</div>
+			<!-- Phones: the whole mini player opens now playing. -->
+			<button
+				class="open-full"
+				onclick={() => (fullOpen = true)}
+				aria-label="Open now playing: {t.title}"
+			></button>
 		</div>
 
 		<div class="transport">
@@ -90,11 +120,31 @@
 				/>
 				<span class="time">{duration(total * 1000)}</span>
 			</div>
+			<!-- Phones: a hairline along the top edge; seeking happens in now playing. -->
+			<div class="hairline" style:--pct="{pct}%" aria-hidden="true"></div>
 		</div>
 
 		<div class="side">
 			{#if mix}<span class="mix" title={keyTitle(player.current?.file)}>{mix}</span>{/if}
-			{#if fmt}<span class="fmt" title="The file being played">{fmt}</span>{/if}
+			{#if fmt}<span class="fmt">{fmt}</span>{/if}
+			<button
+				class="icon-btn"
+				onclick={() => picker.open([t], t.title)}
+				aria-label="Add {t.title} to a playlist"
+				title="Add to playlist"
+			>
+				<Icon name="playlistAdd" size={18} />
+			</button>
+			<button
+				class="icon-btn"
+				class:on={queueOpen}
+				onclick={() => (queueOpen = true)}
+				aria-label="Queue"
+				aria-haspopup="dialog"
+				title="Queue"
+			>
+				<Icon name="queue" size={18} />
+			</button>
 			<div class="volume">
 				<button
 					class="icon-btn"
@@ -116,15 +166,19 @@
 					aria-valuetext="{Math.round(loud * 100)}%"
 				/>
 			</div>
-			<button
-				class="icon-btn close"
-				onclick={() => player.stop()}
-				aria-label="Stop and close player"
-			>
+			<button class="icon-btn close" onclick={() => player.close()} aria-label="Close the player">
 				<Icon name="x" size={18} />
 			</button>
 		</div>
 	</section>
+
+	<Sheet bind:open={queueOpen} label="Queue" variant="drawer">
+		<QueuePanel onnavigate={() => (queueOpen = false)} />
+	</Sheet>
+	<Sheet bind:open={fullOpen} label="Now playing" variant="full">
+		{#snippet head()}{/snippet}
+		<NowPlayingFull onclose={() => (fullOpen = false)} />
+	</Sheet>
 {/if}
 
 <style>
@@ -138,7 +192,8 @@
 		bottom: 0;
 		z-index: 15;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 620px) minmax(0, 1fr);
+		/* The side column takes what the format, key and controls need: the format is never cut. */
+		grid-template-columns: minmax(200px, 1fr) minmax(240px, 560px) auto;
 		align-items: center;
 		gap: 1.5rem;
 		height: var(--player);
@@ -147,12 +202,21 @@
 		border-top: 1px solid var(--border);
 	}
 
+	.bar:focus-visible {
+		outline-offset: -2px;
+	}
+
 	/* What is playing. */
 	.meta {
+		position: relative;
 		min-width: 0;
 		display: flex;
 		align-items: center;
 		gap: 0.85rem;
+	}
+	.open-full,
+	.hairline {
+		display: none;
 	}
 	.art {
 		flex: none;
@@ -185,6 +249,15 @@
 		font-size: 0.75rem;
 		color: var(--accent-ink);
 		font-weight: 500;
+	}
+	.mix-line {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		color: var(--fg-muted);
+	}
+	.fmt-name {
+		flex: none;
 	}
 
 	/* Transport. */
@@ -219,6 +292,10 @@
 	}
 	.icon-btn:disabled:hover {
 		color: var(--fg-muted);
+	}
+	.icon-btn.on {
+		color: var(--fg);
+		background: var(--bg-hover);
 	}
 	.play {
 		display: grid;
@@ -269,7 +346,7 @@
 	.level {
 		--fill: var(--fg-muted);
 		flex: none;
-		width: 96px;
+		width: 80px;
 	}
 	.seek::-webkit-slider-runnable-track,
 	.level::-webkit-slider-runnable-track {
@@ -329,8 +406,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: flex-end;
-		gap: 0.75rem;
-		min-width: 0;
+		gap: 0.5rem;
 	}
 	.mix {
 		font-size: 0.75rem;
@@ -339,6 +415,7 @@
 		white-space: nowrap;
 	}
 	.fmt {
+		flex: none;
 		padding: 0.2rem 0.5rem;
 		font-size: 0.75rem;
 		font-weight: 600;
@@ -346,25 +423,27 @@
 		color: var(--accent-ink);
 		box-shadow: inset 0 0 0 1px var(--accent-soft);
 		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		min-width: 0;
 	}
 	.volume {
 		display: flex;
 		align-items: center;
 	}
 
-	@media (max-width: 1100px) {
+	/* Narrower: the format and key move under the title, whole, and the volume slider goes
+	   (the mute button stays). */
+	@media (max-width: 1280px) {
 		.fmt,
 		.mix {
 			display: none;
 		}
 		.fmt-line {
-			display: block;
+			display: flex;
+			gap: 0.3em;
 		}
+	}
+	@media (max-width: 1100px) {
 		.level {
-			width: 72px;
+			display: none;
 		}
 	}
 
@@ -385,29 +464,39 @@
 			gap: 0.1rem;
 		}
 		.prev,
-		.time,
-		.volume {
+		.pos,
+		.side {
 			display: none;
 		}
-		/* Progress runs along the top edge of the mini player and stays seekable. */
-		.pos {
+		.fmt-line .mix-line {
+			display: none;
+		}
+		/* The whole mini player (but its buttons) opens now playing. */
+		.open-full {
+			display: block;
+			position: absolute;
+			inset: 0;
+			border: 0;
+			background: transparent;
+			cursor: pointer;
+		}
+		.text .link {
+			pointer-events: none;
+		}
+		/* Progress: a hairline along the top edge. Seeking happens in now playing. */
+		.hairline {
+			display: block;
 			position: absolute;
 			left: 0;
 			right: 0;
-			top: -8px;
-		}
-		.seek::-webkit-slider-runnable-track {
+			top: -1px;
 			height: 2px;
+			background: linear-gradient(to right, var(--accent) var(--pct), transparent var(--pct));
 		}
-		.seek::-moz-range-track,
-		.seek::-moz-range-progress {
-			height: 2px;
-		}
-		.seek::-webkit-slider-thumb {
-			margin-top: -5px;
-		}
-		.side {
-			display: contents;
+		.controls .icon-btn,
+		.controls .play {
+			width: 44px;
+			height: 44px;
 		}
 	}
 </style>

@@ -36,6 +36,8 @@ export function hitHref(type: string, hit: Schemas['SearchHit']): string {
 			return `/labels/${id}`;
 		case 'place':
 			return `/places/${id}`;
+		case 'playlist':
+			return `/playlists/${id}`;
 		default:
 			return `/search?q=${encodeURIComponent(hit.name)}`;
 	}

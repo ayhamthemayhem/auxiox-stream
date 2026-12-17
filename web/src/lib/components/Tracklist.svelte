@@ -1,38 +1,56 @@
 <script lang="ts">
 	// Tracklist by medium (§6.7 section 1): disc format and title, per-track artist when it
 	// differs from the album's, key and tempo (SCAN-009), local quality, missing tracks
-	// greyed; a track expands to show its credits.
+	// greyed; a track expands to show its credits. A row plays on a tap (touch) or a double
+	// click; the number is the play button for keyboards; "⋯" holds Play next, Add to queue
+	// and Add to playlist.
 	import type { Schemas } from '#lib/api/client.js';
 	import { creditDetails, creditHref, fullTrackCredits, groupByRole } from '#lib/credits.js';
-	import { duration, formatBpm, formatLine, keyTitle } from '#lib/format.js';
+	import { duration, formatBpm, formatLine } from '#lib/format.js';
+	import { canPlay } from '#lib/playable.js';
 	import { player } from '#lib/stores/player.svelte.js';
 	import Credits from './Credits.svelte';
 	import Icon from './Icon.svelte';
+	import KeyCell from './KeyCell.svelte';
 	import Playing from './Playing.svelte';
+	import TrackMenu from './TrackMenu.svelte';
 
 	let {
 		release,
 		credits,
+		playables,
 		onplay
 	}: {
 		release: Schemas['ReleaseDetail'];
 		credits: Schemas['CreditEntry'][];
-		/** Plays the release from this track. */
+		/** The release's tracks as the player takes them, for the row menus. */
+		playables: Schemas['PlayableTrack'][];
+		/** Plays the release from this track (or pauses it when it is the one playing). */
 		onplay: (trackId: string) => void;
 	} = $props();
 
 	let open = $state<Record<string, boolean>>({});
 	const multiDisc = $derived(release.media.length > 1);
+	const byId = $derived(new Map(playables.map((p) => [p.track_id, p])));
+	/** Key and tempo columns only when some track has them. */
+	const hasMix = $derived(
+		release.media.some((m) => m.tracks.some((t) => t.files[0]?.key || t.files[0]?.tempo))
+	);
 
-	function fileSummary(t: Schemas['Track']) {
-		return t.files[0] ? formatLine(t.files[0]) : 'Not in library';
+	/** A tap on a touch screen or a double click plays; clicks on links and buttons are theirs. */
+	function rowPlay(e: MouseEvent, trackId: string) {
+		if ((e.target as Element).closest('a, button, input, select, [popover]')) return;
+		if (e.type === 'dblclick' || matchMedia('(pointer: coarse)').matches) onplay(trackId);
 	}
 </script>
 
-<div class="cols small" aria-hidden="true">
-	<span class="c-no">#</span><span>Title</span><span class="mix">Key</span><span class="mix bpm">
-		BPM
-	</span><span class="fmt">Format</span><span class="len">Time</span><span></span>
+<div class="cols small" class:nomix={!hasMix} aria-hidden="true">
+	<span class="c-no">#</span><span>Title</span>{#if hasMix}<span class="mix">Key</span><span
+			class="mix bpm"
+		>
+			BPM
+		</span>{/if}<span class="fmt">Format</span><span class="len">Time</span><span class="more-space"
+	></span><span></span>
 </div>
 {#each release.media as medium (medium.id)}
 	{#if multiDisc || medium.title}
@@ -44,31 +62,49 @@
 	{/if}
 	<ol class="tracklist">
 		{#each medium.tracks as t (t.id)}
-			{@const playing = player.current?.track_id === t.id}
+			{@const playing = player.isCurrent(t.id)}
+			{@const playable = canPlay(t.files[0])}
 			{@const tc = fullTrackCredits(credits, t.id)}
+			{@const p = byId.get(t.id)}
 			<li id="track-{t.id}" class:missing={!t.files.length} class:playing>
-				<div class="row">
-					{#if t.files.length}
-						<button class="no tabular" onclick={() => onplay(t.id)} aria-label="Play {t.title}">
+				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+				<div
+					class="row"
+					class:nomix={!hasMix}
+					class:can-play={playable}
+					onclick={(e) => playable && rowPlay(e, t.id)}
+					ondblclick={(e) => playable && rowPlay(e, t.id)}
+				>
+					{#if playable}
+						<button
+							class="no tabular"
+							onclick={() => onplay(t.id)}
+							aria-label={playing && player.playing ? `Pause ${t.title}` : `Play ${t.title}`}
+						>
 							<span class="num">
 								{#if playing}<Playing />{:else}{t.number}{/if}
 							</span>
 							<span class="icon"><Icon name="playSolid" size={14} /></span>
 						</button>
 					{:else}
-						<span class="no tabular muted"><span class="num">{t.number}</span></span>
+						<span class="no tabular"><span class="num">{t.number}</span></span>
 					{/if}
 					<span class="title">
 						<span class="name">{t.title}</span>
 						{#if t.artist_credit.length}
 							<span class="small muted"><Credits credit={t.artist_credit} /></span>
 						{/if}
+						{#if !t.files.length}
+							<span class="small faint">Not in library</span>
+						{:else if !playable}
+							<span class="small faint">{formatLine(t.files[0])} · can't play in this browser</span>
+						{/if}
 					</span>
-					<span class="mix key tabular muted" title={keyTitle(t.files[0])}>
-						{t.files[0]?.key?.camelot ?? ''}
-					</span>
-					<span class="mix bpm tabular muted">{formatBpm(t.files[0]?.tempo?.bpm)}</span>
-					<span class="fmt small faint">{fileSummary(t)}</span>
+					{#if hasMix}
+						<span class="mix key muted"><KeyCell file={t.files[0]} /></span>
+						<span class="mix bpm tabular muted">{formatBpm(t.files[0]?.tempo?.bpm)}</span>
+					{/if}
+					<span class="fmt small faint">{t.files[0] ? formatLine(t.files[0]) : ''}</span>
 					<span class="len tabular muted">{duration(t.length_ms)}</span>
 					{#if tc.length}
 						<button
@@ -80,6 +116,24 @@
 						>
 							<Icon name="chevron" size={16} />
 						</button>
+					{:else}
+						<span class="more-space"></span>
+					{/if}
+					{#if p && t.files.length}
+						<TrackMenu
+							tracks={[p]}
+							label={t.title}
+							album={false}
+							extra={tc.length
+								? [
+										{
+											label: open[t.id] ? 'Hide credits' : 'Show credits',
+											icon: 'chevron',
+											run: () => (open[t.id] = !open[t.id])
+										}
+									]
+								: []}
+						/>
 					{:else}
 						<span></span>
 					{/if}
@@ -137,9 +191,13 @@
 	.cols,
 	.row {
 		display: grid;
-		grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem 3rem 11.5rem 3.5rem 2rem;
+		grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem 3rem 11.5rem 3.5rem 2rem auto;
 		gap: 0.75rem;
 		align-items: center;
+	}
+	.cols.nomix,
+	.row.nomix {
+		grid-template-columns: 2.5rem minmax(0, 1fr) 11.5rem 3.5rem 2rem auto;
 	}
 	.bpm {
 		text-align: right;
@@ -154,12 +212,34 @@
 	.c-no {
 		text-align: right;
 	}
-	.tracklist li:hover,
-	.tracklist li:target {
+	.tracklist li:hover {
 		background: var(--bg-hover);
 	}
-	.tracklist li.missing {
-		opacity: 0.45;
+	/* Arriving from search or the player: the row is marked, then the mark fades. */
+	.tracklist li:target {
+		animation: found 2.4s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+	@keyframes found {
+		from,
+		40% {
+			background: var(--bg-lift);
+			box-shadow: inset 0 0 0 1px var(--fg-faint);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.tracklist li:target {
+			animation: none;
+			background: var(--bg-lift);
+		}
+	}
+	/* Missing from the library: faint text, said in words, never faded below contrast. */
+	.tracklist li.missing .name,
+	.tracklist li.missing .no,
+	.tracklist li.missing .len {
+		color: var(--fg-faint);
+	}
+	.row.can-play {
+		cursor: default;
 	}
 	.tracklist li.playing {
 		background: var(--bg-elev);
@@ -238,6 +318,9 @@
 	.more:focus-visible {
 		outline: 2px solid var(--focus);
 	}
+	.more-space {
+		width: 2rem;
+	}
 	.extra {
 		margin-left: 0.25em;
 	}
@@ -253,23 +336,51 @@
 	@media (max-width: 1100px) {
 		.cols,
 		.row {
-			grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem 3rem 3.5rem 2rem;
+			grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem 3rem 3.5rem 2rem auto;
+		}
+		.cols.nomix,
+		.row.nomix {
+			grid-template-columns: 2.5rem minmax(0, 1fr) 3.5rem 2rem auto;
 		}
 		.fmt {
 			display: none;
 		}
 	}
+	@media (pointer: coarse) {
+		.row {
+			min-height: 52px;
+			padding-block: 0.25rem;
+		}
+		.row.can-play {
+			cursor: pointer;
+		}
+	}
+	/* Phones: number, title, time, menu. Credits open from the menu. */
 	@media (max-width: 760px) {
 		.cols,
-		.row {
-			grid-template-columns: 2rem minmax(0, 1fr) 3rem 2rem;
+		.row,
+		.cols.nomix,
+		.row.nomix {
+			grid-template-columns: 2rem minmax(0, 1fr) 3rem auto;
 			gap: 0.5rem;
 		}
-		.mix {
+		.mix,
+		.more,
+		.more-space {
 			display: none;
 		}
 		.tc {
 			padding-left: 2.5rem;
+		}
+	}
+
+	/* The header's last cell stands in for the ⋯ button, so the columns line up. */
+	.cols > :last-child {
+		width: 2rem;
+	}
+	@media (pointer: coarse) {
+		.cols > :last-child {
+			width: 44px;
 		}
 	}
 </style>

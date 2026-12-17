@@ -1,17 +1,22 @@
 <script lang="ts">
 	import '../app.css';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { setUnauthorizedHandler } from '#lib/api/client.js';
+	import { api, call, setUnauthorizedHandler } from '#lib/api/client.js';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import JobProgress from '#lib/components/JobProgress.svelte';
+	import NewPlaylist from '#lib/components/NewPlaylist.svelte';
 	import NowPlaying from '#lib/components/NowPlaying.svelte';
+	import PlaylistPicker from '#lib/components/PlaylistPicker.svelte';
 	import SearchBox from '#lib/components/SearchBox.svelte';
+	import Toast from '#lib/components/Toast.svelte';
 	import UpdateBanner from '#lib/components/UpdateBanner.svelte';
 	import { live } from '#lib/stores/live.svelte.js';
 	import { player } from '#lib/stores/player.svelte.js';
+	import { playlists } from '#lib/stores/playlists.svelte.js';
 	import { session } from '#lib/stores/session.svelte.js';
+	import { title } from '#lib/stores/title.svelte.js';
 	import { theme } from '#lib/stores/theme.svelte.js';
 	import type { LayoutProps } from './$types';
 
@@ -21,29 +26,78 @@
 	const PUBLIC = ['/login', '/setup'];
 	const isPublic = $derived(PUBLIC.includes(page.url.pathname));
 
-	// `mobile`: only in the bottom tab bar (the sidebar has the search box instead).
-	const nav: { href: string; label: string; icon: IconName; admin?: boolean; mobile?: boolean }[] =
-		[
-			{ href: '/', label: 'Home', icon: 'home' },
-			{ href: '/search', label: 'Search', icon: 'search', mobile: true },
-			{ href: '/albums', label: 'Albums', icon: 'album' },
-			{ href: '/artists', label: 'Artists', icon: 'artist' },
-			{ href: '/tracks', label: 'Tracks', icon: 'tracks' },
-			{ href: '/settings', label: 'Settings', icon: 'settings' },
-			{ href: '/review', label: 'Review', icon: 'review', admin: true },
-			{ href: '/admin', label: 'Admin', icon: 'admin', admin: true }
-		];
-	const visibleNav = $derived(nav.filter((n) => (!n.admin || session.isAdmin) && !n.mobile));
+	type NavItem = { href: string; label: string; icon: IconName };
+
+	/** Listening, in the sidebar. Settings and the admin pages live in the listener's block. */
+	const LIBRARY: NavItem[] = [
+		{ href: '/albums', label: 'Albums', icon: 'album' },
+		{ href: '/artists', label: 'Artists', icon: 'artist' },
+		{ href: '/tracks', label: 'Tracks', icon: 'tracks' },
+		{ href: '/playlists', label: 'Playlists', icon: 'playlist' }
+	];
+	const nav: NavItem[] = [{ href: '/', label: 'Home', icon: 'home' }, ...LIBRARY];
+
+	let makingPlaylist = $state(false);
 
 	function active(href: string) {
 		const p = page.url.pathname;
 		return href === '/' ? p === '/' : p === href || p.startsWith(href + '/');
 	}
 
+	// The phone's Library tab returns to the section last open there.
+	let lastLibrary = $state('/albums');
+	const inLibrary = $derived(LIBRARY.some((n) => active(n.href)));
+	$effect(() => {
+		const hit = LIBRARY.find((n) => active(n.href));
+		if (hit) lastLibrary = hit.href;
+	});
+	/** Library index pages carry the section tabs on phones; detail pages have their back link. */
+	const libraryIndex = $derived(LIBRARY.some((n) => page.url.pathname === n.href));
+	const inYou = $derived(active('/settings') || active('/admin') || active('/review'));
+
+	/** The bottom tabs on phones: four thumb-sized destinations. */
+	const tabs = $derived<(NavItem & { on: boolean })[]>([
+		{ href: '/', label: 'Home', icon: 'home', on: active('/') },
+		{ href: '/search', label: 'Search', icon: 'search', on: active('/search') },
+		{ href: lastLibrary, label: 'Library', icon: 'album', on: inLibrary },
+		{ href: '/settings', label: 'You', icon: 'settings', on: inYou }
+	]);
+
+	const playingFrom = $derived(player.context?.href ?? null);
+
+	// Admins see how many albums wait for review on the Review button.
+	let toReview = $state(0);
+	$effect(() => {
+		void live.libraryVersion;
+		if (!session.isAdmin) return;
+		call(api.GET('/api/v1/review/progress'))
+			.then((p) => (toReview = p.review))
+			.catch(() => {});
+	});
+
+	// Lost the server: say so in words after a few seconds (a reload's reconnect is quicker).
+	let offline = $state(false);
+	$effect(() => {
+		if (live.connected || !session.me) {
+			offline = false;
+			return;
+		}
+		const t = setTimeout(() => (offline = true), 4000);
+		return () => clearTimeout(t);
+	});
+
+	/** The tab names what plays while it plays, else the page. */
+	const docTitle = $derived.by(() => {
+		const t = player.current;
+		if (t && player.playing) return `▶ ${t.title}${t.artist_credit ? ` · ${t.artist_credit}` : ''}`;
+		return title.page ? `${title.page} · Auxiox` : 'Auxiox';
+	});
+
 	onMount(() => {
 		theme.init();
 		setUnauthorizedHandler(() => {
 			player.stop();
+			playlists.clear();
 			session.setMe(null);
 			live.stop();
 			void goto('/login');
@@ -52,26 +106,84 @@
 		return () => live.stop();
 	});
 
-	// Route guard: setup first, then sign-in, then the app.
+	/** Moves focus to a landmark (skip links); SvelteKit's hash navigation only scrolls. */
+	function skipTo(e: MouseEvent, id: string) {
+		const target = document.getElementById(id);
+		if (!target) return;
+		e.preventDefault();
+		target.focus();
+	}
+
+	/** Focuses search: the sidebar box on wide screens, the search page on phones. */
+	async function focusSearch() {
+		const box = document.querySelector<HTMLInputElement>('.sidebar input[type="search"]');
+		if (box && box.offsetParent !== null && page.url.pathname !== '/search') return box.focus();
+		if (page.url.pathname !== '/search') await goto('/search');
+		document.getElementById('search-page-input')?.focus();
+	}
+
+	/**
+	 * Keyboard control everywhere except while typing: Space plays and pauses, ← and → seek
+	 * ten seconds, Shift+← and Shift+→ change track, M mutes, / searches. Listed in Settings.
+	 */
+	function onKey(e: KeyboardEvent) {
+		if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || !session.me) return;
+		const el = e.target instanceof HTMLElement ? e.target : null;
+		if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+		// Controls that use these keys themselves keep them.
+		const own = el?.closest(
+			'button, a, [role="tablist"], [role="radiogroup"], [role="menu"], dialog'
+		);
+		if (e.key === '/') {
+			e.preventDefault();
+			void focusSearch();
+			return;
+		}
+		if (!player.current) return;
+		if (e.key === ' ' && !own) {
+			e.preventDefault();
+			player.toggle();
+		} else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !el?.closest('[role]')) {
+			e.preventDefault();
+			const forward = e.key === 'ArrowRight';
+			if (e.shiftKey) {
+				if (forward) player.next();
+				else player.prev();
+			} else player.seek(player.position + (forward ? 10 : -10));
+		} else if (e.key === 'm' || e.key === 'M') {
+			player.toggleMute();
+		}
+	}
+
+	// Route guard: setup first, then sign-in, then the app. The stores it starts and stops
+	// read their own state, so they run untracked: only the session and the path re-run it.
 	$effect(() => {
 		if (!session.loaded) return;
 		const path = page.url.pathname;
 		if (session.status?.setup_required) {
 			if (path !== '/setup') void goto('/setup', { replace: true });
 		} else if (!session.me) {
-			live.stop();
-			player.stop();
+			untrack(() => {
+				live.stop();
+				player.stop();
+				playlists.clear();
+			});
 			if (path !== '/login') void goto('/login', { replace: true });
 		} else {
-			live.start();
+			untrack(() => {
+				live.start();
+				void playlists.ensure();
+			});
 			if (isPublic) void goto('/', { replace: true });
 		}
 	});
 </script>
 
 <svelte:head>
-	<title>Auxiox</title>
+	<title>{docTitle}</title>
 </svelte:head>
+
+<svelte:window onkeydown={onKey} />
 
 {#if loadError}
 	<main class="center">
@@ -116,28 +228,103 @@
 			</feComponentTransfer>
 		</filter>
 	</svg>
+	<a class="skip" href="#main" onclick={(e) => skipTo(e, 'main')}>Skip to content</a>
+	{#if player.current}
+		<a class="skip" href="#player" onclick={(e) => skipTo(e, 'player')}>Skip to the player</a>
+	{/if}
 	<div class="shell" class:with-player={!!player.current}>
 		<aside class="sidebar">
 			<a class="brand" href="/" aria-label="Auxiox home">
 				<span class="mark" aria-hidden="true"></span>
 				<span>Auxiox</span>
 			</a>
-			<div class="find"><SearchBox /></div>
-			<nav>
-				{#each visibleNav as n (n.href)}
+			<!-- The search page has its own box. -->
+			{#if page.url.pathname !== '/search'}<div class="find"><SearchBox /></div>{/if}
+			<nav aria-label="Library">
+				{#each nav as n (n.href)}
 					<a
 						href={n.href}
 						class:active={active(n.href)}
-						aria-current={active(n.href) ? 'page' : undefined}
+						aria-current={page.url.pathname === n.href ? 'page' : undefined}
 					>
 						<Icon name={n.icon} />
 						<span>{n.label}</span>
 					</a>
 				{/each}
 			</nav>
+			<section class="lists" aria-labelledby="lists-head">
+				<div class="lists-head">
+					<h2 id="lists-head" class="small">Your playlists</h2>
+					<button
+						class="add"
+						onclick={() => (makingPlaylist = true)}
+						aria-label="New playlist"
+						title="New playlist"
+					>
+						<Icon name="plus" size={16} />
+					</button>
+				</div>
+				{#if playlists.list.length}
+					<ul>
+						{#each playlists.list as pl (pl.id)}
+							{@const href = `/playlists/${pl.id}`}
+							<li>
+								<a
+									{href}
+									class:active={page.url.pathname === href}
+									aria-current={page.url.pathname === href ? 'page' : undefined}
+									class:playing={playingFrom === href}
+								>
+									<span class="pl-name">{pl.name}</span>
+									{#if playingFrom === href}
+										<span class="sr-only">(playing)</span>
+										<span class="on" aria-hidden="true"></span>
+									{:else if !pl.is_owner}
+										<span class="by faint" title="Shared by {pl.owner.display_name}">
+											<Icon name="users" size={13} />
+										</span>
+									{/if}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				{:else if playlists.loaded}
+					<p class="small faint none">Make one with + or from any track’s ⋯ menu.</p>
+				{/if}
+			</section>
 			<div class="jobs"><JobProgress /></div>
 			<div class="who">
-				<span class="small muted" title={session.me.username}>{session.me.display_name}</span>
+				<a
+					class="me"
+					href="/settings"
+					class:active={active('/settings')}
+					aria-current={active('/settings') ? 'page' : undefined}
+					title="Settings for {session.me.username}"
+				>
+					<Icon name="settings" size={18} />
+					<span class="me-name">{session.me.display_name}</span>
+				</a>
+				{#if session.isAdmin}
+					<a
+						class="tool"
+						href="/review"
+						class:active={active('/review')}
+						aria-label={toReview ? `Review matches: ${toReview} waiting` : 'Review matches'}
+						title={toReview ? `Review matches: ${toReview} waiting` : 'Review matches'}
+					>
+						<Icon name="review" size={18} />
+						{#if toReview}<span class="count tabular" aria-hidden="true">{toReview}</span>{/if}
+					</a>
+					<a
+						class="tool"
+						href="/admin"
+						class:active={active('/admin')}
+						aria-label="Admin"
+						title="Admin"
+					>
+						<Icon name="admin" size={18} />
+					</a>
+				{/if}
 				<span
 					class="dot"
 					class:off={!live.connected}
@@ -151,19 +338,35 @@
 			</div>
 		</aside>
 
-		<main class="content">
+		<main class="content" id="main" tabindex="-1">
+			{#if offline}
+				<p class="offline small" role="status">
+					Can’t reach the server. Trying again… What is playing keeps playing.
+				</p>
+			{/if}
+			{#if libraryIndex}
+				<nav class="libtabs" aria-label="Library sections">
+					{#each LIBRARY as n (n.href)}
+						<a
+							href={n.href}
+							class:active={active(n.href)}
+							aria-current={active(n.href) ? 'page' : undefined}
+						>
+							{n.label}
+						</a>
+					{/each}
+				</nav>
+			{/if}
 			{@render children()}
 		</main>
 		<NowPlaying />
+		<Toast />
+		<PlaylistPicker />
+		<NewPlaylist bind:open={makingPlaylist} />
 
-		<nav class="tabbar">
-			{#each nav.filter((n) => !n.admin) as n (n.href)}
-				<a
-					href={n.href}
-					class:active={active(n.href) ||
-						(n.href === '/settings' && (active('/admin') || active('/review')))}
-					aria-current={active(n.href) ? 'page' : undefined}
-				>
+		<nav class="tabbar" aria-label="Sections">
+			{#each tabs as n (n.label)}
+				<a href={n.href} class:active={n.on} aria-current={n.on ? 'page' : undefined}>
 					<Icon name={n.icon} size={22} />
 					<span>{n.label}</span>
 				</a>
@@ -188,6 +391,39 @@
 	}
 	.shell {
 		min-height: 100vh;
+	}
+	/* Skip links: hidden until a keyboard reaches them, then printed in paper stock. */
+	.skip {
+		position: fixed;
+		top: 0.5rem;
+		left: 0.5rem;
+		z-index: 50;
+		padding: 0.6rem 1rem;
+		background: var(--primary-bg);
+		color: var(--primary-fg);
+		font-weight: 700;
+		transform: translateY(-200%);
+	}
+	.skip:focus {
+		transform: none;
+	}
+	.content:focus {
+		outline: none;
+	}
+	.offline {
+		margin: 0;
+		padding: 0.5rem 2.5rem;
+		background: var(--bg-lift);
+		border-bottom: 1px solid var(--border);
+		color: var(--fg);
+	}
+	.offline::before {
+		content: '';
+		display: inline-block;
+		width: 8px;
+		height: 8px;
+		margin-right: 0.6rem;
+		background: var(--warn);
 	}
 	.sidebar {
 		position: fixed;
@@ -248,20 +484,142 @@
 		margin-top: auto;
 		padding: 0 0.6rem;
 	}
-	.who {
+	/* The listener's playlists: a quiet list that scrolls on its own. */
+	.lists {
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
+		flex: 0 1 auto;
+		margin-top: 0.9rem;
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--rule);
+	}
+	.lists-head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		padding: 0 0.2rem 0.35rem 0.7rem;
+	}
+	.lists-head h2 {
+		font-size: 0.78rem;
+		font-weight: 600;
+		letter-spacing: 0.01em;
+		color: var(--fg-muted);
+	}
+	.add,
+	.tool {
+		display: grid;
+		place-items: center;
+		width: 30px;
+		height: 30px;
+		border: 0;
+		background: transparent;
+		color: var(--fg-muted);
+		cursor: pointer;
+	}
+	.tool {
+		position: relative;
+	}
+	/* Albums waiting for review: a neutral count, not an alarm. */
+	.count {
+		position: absolute;
+		top: -2px;
+		right: -4px;
+		min-width: 16px;
+		padding: 0 3px;
+		background: var(--fg);
+		color: var(--bg);
+		font-size: 0.75rem;
+		font-weight: 700;
+		line-height: 16px;
+		text-align: center;
+	}
+	.add:hover,
+	.tool:hover {
+		background: var(--bg-hover);
+		color: var(--fg);
+	}
+	.lists ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		overflow-y: auto;
+		min-height: 0;
+		scrollbar-width: thin;
+	}
+	.lists li a {
+		display: flex;
+		align-items: center;
 		gap: 0.5rem;
-		padding: 0.75rem 0.6rem 0.25rem;
+		min-height: 32px;
+		padding: 0 0.7rem;
+		color: var(--fg-muted);
+		font-size: 0.9rem;
+	}
+	.lists li a:hover {
+		background: var(--bg-hover);
+		color: var(--fg);
+	}
+	.lists li a.active {
+		background: var(--bg-lift);
+		color: var(--fg);
+		font-weight: 600;
+	}
+	.lists li a.playing {
+		color: var(--accent-ink);
+	}
+	.pl-name {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.by {
+		display: grid;
+	}
+	/* What is playing comes from here: the light that is on. */
+	.on {
+		flex: none;
+		width: 6px;
+		height: 6px;
+		background: var(--accent);
+	}
+	.none {
+		margin: 0;
+		padding: 0 0.7rem;
+	}
+	.who {
+		display: flex;
+		align-items: center;
+		gap: 0.15rem;
+		padding: 0.6rem 0.2rem 0.1rem;
 		border-top: 1px solid var(--rule);
 	}
-	.who span:first-child {
+	.me {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-height: 34px;
+		padding: 0 0.5rem;
+		color: var(--fg-muted);
+		font-size: 0.9rem;
+	}
+	.me:hover,
+	.me.active,
+	.tool.active {
+		background: var(--bg-hover);
+		color: var(--fg);
+	}
+	.me-name {
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 	.dot {
+		margin: 0 0.4rem;
 		flex: none;
 		width: 8px;
 		height: 8px;
@@ -280,7 +638,8 @@
 	.with-player .content {
 		padding-bottom: var(--player);
 	}
-	.tabbar {
+	.tabbar,
+	.libtabs {
 		display: none;
 	}
 
@@ -312,13 +671,36 @@
 			place-items: center;
 			align-content: center;
 			gap: 3px;
-			font-size: 0.68rem;
+			font-size: 0.75rem;
 			font-weight: 500;
-			color: var(--fg-faint);
+			color: var(--fg-muted);
 		}
 		.tabbar a.active {
 			color: var(--fg);
 			font-weight: 700;
+		}
+		/* Library sections on phones: a row of tabs above the page. */
+		.libtabs {
+			display: flex;
+			gap: 0.25rem;
+			overflow-x: auto;
+			padding: 0.75rem 1rem 0;
+			scrollbar-width: none;
+		}
+		.libtabs a {
+			flex: none;
+			display: grid;
+			place-items: center;
+			min-height: 40px;
+			padding: 0 0.9rem;
+			font-weight: 600;
+			color: var(--fg-muted);
+			border: 1px solid var(--border);
+		}
+		.libtabs a.active {
+			background: var(--primary-bg);
+			color: var(--primary-fg);
+			border-color: var(--primary-bg);
 		}
 	}
 </style>

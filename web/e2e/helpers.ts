@@ -80,3 +80,15 @@ export function collectErrors(page: Page): string[] {
 }
 
 export const isMobile = () => test.info().project.name === 'mobile';
+
+/** Closes the player: its X on wide screens, the full-screen player's button on phones. */
+export async function closePlayer(page: Page) {
+	const bar = page.getByRole('region', { name: 'Now playing' });
+	if (isMobile()) {
+		await bar.getByRole('button', { name: /^Open now playing/ }).click();
+		await page.getByRole('button', { name: 'Close player' }).click();
+	} else {
+		await bar.getByRole('button', { name: 'Close the player' }).click();
+	}
+	await expect(bar).toBeHidden();
+}

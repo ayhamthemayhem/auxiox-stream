@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Person page (§6.8): header, members, then Discography, Credits and Writing tabs,
 	// and collaborators.
+	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { ApiError, api, call, imageUrl, type Schemas } from '#lib/api/client.js';
@@ -24,8 +25,11 @@
 		plural,
 		sourceName
 	} from '#lib/format.js';
+	import { artistQueue } from '#lib/play.js';
 	import { live } from '#lib/stores/live.svelte.js';
 	import { player } from '#lib/stores/player.svelte.js';
+	import { picker } from '#lib/stores/playlists.svelte.js';
+	import { toast } from '#lib/stores/toast.svelte.js';
 
 	type Tab = 'discography' | 'credits' | 'writing';
 	const TABS: { id: Tab; label: string }[] = [
@@ -48,8 +52,13 @@
 	let brokenPhoto = $state<string | null>(null);
 
 	const id = $derived(page.params.id ?? '');
+	// Someone only credited on tracks (a session player, an engineer) has no discography of
+	// their own: their page opens on Credits.
+	const defaultTab = $derived<Tab>(
+		artist && !artist.albums.length && !artist.appears_on.length ? 'credits' : 'discography'
+	);
 	const tab = $derived<Tab>(
-		(TABS.find((t) => t.id === page.url.searchParams.get('tab'))?.id as Tab) ?? 'discography'
+		(TABS.find((t) => t.id === page.url.searchParams.get('tab'))?.id as Tab) ?? defaultTab
 	);
 
 	$effect(() => {
@@ -110,7 +119,7 @@
 
 	function setTab(t: Tab) {
 		const url = new URL(page.url.href);
-		if (t === 'discography') url.searchParams.delete('tab');
+		if (t === defaultTab) url.searchParams.delete('tab');
 		else url.searchParams.set('tab', t);
 		void goto(url, { replace: true, reset: false });
 	}
@@ -239,8 +248,31 @@
 		return `${c.credited_tracks} of ${count(c.track_count, 'track')}`;
 	}
 
-	/** Plays every track behind the credits of `key` (or all roles), within the decade filter. */
-	async function playCredits(key: string, label: string) {
+	// Play, Shuffle and Add to playlist for the artist's own albums (oldest first, each on
+	// its preferred edition). Fetched once per visit.
+	let own = $state<{ id: string; tracks: Schemas['PlayableTrack'][] } | null>(null);
+	let ownBusy = $state(false);
+
+	async function withOwn(run: (tracks: Schemas['PlayableTrack'][]) => void) {
+		if (!artist) return;
+		const a = artist;
+		ownBusy = true;
+		try {
+			if (own?.id !== a.id) own = { id: a.id, tracks: (await artistQueue(a.id, a.name)).tracks };
+			run(own.tracks);
+		} catch (e) {
+			toast.show(`Couldn't load ${a.name}'s tracks: ${(e as Error).message ?? e}`);
+		} finally {
+			ownBusy = false;
+		}
+	}
+	const ownContext = $derived(
+		artist ? { label: artist.name, href: `/artists/${artist.id}` } : null
+	);
+
+	/** Plays every track behind the credits of `key` (or all roles), within the decade filter;
+	 *  with `save`, offers them to a playlist instead ("Mae Lund: bass, 1990s"). */
+	async function playCredits(key: string, label: string, save = false) {
 		if (!artist) return;
 		const [role, instrument] = key ? key.split('|') : ['', ''];
 		const decade = decadeFilter ? Number(decadeFilter) : null;
@@ -259,8 +291,22 @@
 					}
 				})
 			);
-			if (tracks.some((t) => t.file_id)) player.play(tracks);
-			else tabError = 'None of these tracks has a file in the library.';
+			if (!tracks.some((t) => t.file_id))
+				tabError = 'None of these tracks has a file in the library.';
+			else if (save) {
+				const what = [
+					roleOptions.find((o) => o.key === key)?.label.toLowerCase(),
+					decade != null ? decadeLabel(decade) : ''
+				]
+					.filter(Boolean)
+					.join(', ');
+				const name = what ? `${artist.name}: ${what}` : `${artist.name}: credits`;
+				picker.open(
+					tracks.filter((t) => t.file_id),
+					name,
+					name
+				);
+			} else player.play(tracks, 0, { label: artist.name, href: `/artists/${artist.id}` });
 		} catch (e) {
 			tabError = String((e as Error).message ?? e);
 		} finally {
@@ -286,9 +332,7 @@
 	}
 </script>
 
-<svelte:head>
-	{#if artist}<title>{artist.name} · Auxiox</title>{/if}
-</svelte:head>
+<PageTitle value={artist?.name} />
 
 <div class="page">
 	<a class="back small muted" href="/artists"><Icon name="back" size={16} /> Artists</a>
@@ -342,6 +386,37 @@
 				{/if}
 				{#if roles.length}
 					<p class="small muted">Credited for {roles.join(' · ')}</p>
+				{/if}
+				{#if artist.album_count}
+					<div class="actions">
+						<button
+							class="btn play"
+							disabled={ownBusy}
+							onclick={() => withOwn((t) => player.play(t, 0, ownContext))}
+						>
+							<Icon name="playSolid" size={16} /> Play
+						</button>
+						<button
+							class="btn"
+							disabled={ownBusy}
+							onclick={() => withOwn((t) => player.shuffle(t, ownContext))}
+						>
+							<Icon name="shuffle" size={18} /> Shuffle
+						</button>
+						<button
+							class="btn"
+							disabled={ownBusy}
+							onclick={() =>
+								withOwn((t) =>
+									picker.open(
+										t.filter((x) => x.file_id),
+										artist?.name ?? ''
+									)
+								)}
+						>
+							<Icon name="playlistAdd" size={18} /><span class="wide-only">Add to playlist</span>
+						</button>
+					</div>
 				{/if}
 			</div>
 		</header>
@@ -479,6 +554,14 @@
 							<Icon name="playSolid" size={16} />
 							{playing === 'all' ? 'Loading…' : 'Play all'}
 						</button>
+						<button
+							class="btn"
+							disabled={!!playing || !filtered.length}
+							onclick={() => playCredits(roleFilter, 'save', true)}
+						>
+							<Icon name="playlistAdd" size={18} />
+							{playing === 'save' ? 'Loading…' : 'Save as playlist'}
+						</button>
 					</div>
 					{#each creditGroups as g, gi (g.key)}
 						<section class="role-group" aria-labelledby="role-{gi}">
@@ -561,7 +644,11 @@
 												<button
 													class="btn ghost small"
 													disabled={!t.file_id}
-													onclick={() => player.play(detail.tracks, i)}
+													onclick={() =>
+														player.playOrToggle(detail.tracks, i, {
+															label: w.title,
+															href: `/works/${w.work_id}`
+														})}
 													aria-label="Play {t.title}"
 												>
 													<Icon name="playSolid" size={13} />
@@ -667,7 +754,7 @@
 	}
 	.attr {
 		margin-top: 0.4rem;
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		line-height: 1.35;
 		overflow-wrap: anywhere;
 	}
@@ -678,6 +765,24 @@
 	}
 	.info p {
 		margin: 0.4rem 0 0;
+	}
+	.actions {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-top: 1rem;
+	}
+	@media (max-width: 760px) {
+		.actions .wide-only {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0 0 0 0);
+		}
+		.actions .btn {
+			min-height: 44px;
+		}
 	}
 	.bio {
 		margin-top: 1.5rem;

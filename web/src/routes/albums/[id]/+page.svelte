@@ -1,6 +1,8 @@
 <script lang="ts">
 	// Album page (§6.7): header, then tracklist, about, release facts, credits, genres and
 	// tags, listener data, other editions, links and the admin actions.
+	import PageTitle from '#lib/components/PageTitle.svelte';
+	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
@@ -13,12 +15,14 @@
 	import Gallery from '#lib/components/Gallery.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import ListenerStats from '#lib/components/ListenerStats.svelte';
+	import TrackMenu from '#lib/components/TrackMenu.svelte';
 	import Tracklist from '#lib/components/Tracklist.svelte';
 	import WeightedTags from '#lib/components/WeightedTags.svelte';
 	import {
 		capitalize,
 		count,
 		creditText,
+		formatLine,
 		longDuration,
 		partialDate,
 		percent,
@@ -28,7 +32,10 @@
 		yearLine
 	} from '#lib/format.js';
 	import { live } from '#lib/stores/live.svelte.js';
-	import { player } from '#lib/stores/player.svelte.js';
+	import { releaseQueue } from '#lib/albums.js';
+	import { canPlayTrack, notPlayableReason } from '#lib/playable.js';
+	import { player, type PlayContext } from '#lib/stores/player.svelte.js';
+	import { picker } from '#lib/stores/playlists.svelte.js';
 	import { session } from '#lib/stores/session.svelte.js';
 
 	let album = $state<Schemas['AlbumDetail'] | null>(null);
@@ -53,6 +60,21 @@
 	$effect(() => {
 		void live.libraryVersion;
 		if (editionId) void loadRelease(editionId);
+	});
+
+	// Arriving from a search hit or the player title (#track-…): bring the row into view
+	// and put the focus on its play button, once per arrival.
+	let landed = '';
+	$effect(() => {
+		const hash = page.url.hash;
+		if (!release || !hash.startsWith('#track-') || landed === hash + release.id) return;
+		landed = hash + release.id;
+		void tick().then(() => {
+			const row = document.getElementById(decodeURIComponent(hash.slice(1)));
+			if (!row) return;
+			row.scrollIntoView({ block: 'center' });
+			row.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+		});
 	});
 
 	async function loadAlbum(albumId: string) {
@@ -118,6 +140,13 @@
 		return e.disambiguation || (e.title !== album?.title ? e.title : null) || 'Standard edition';
 	}
 
+	/** An edition in a picker: its name, then what tells it apart. */
+	function editionOption(id: string) {
+		const e = album?.editions.find((x) => x.id === id);
+		if (!e) return 'another edition';
+		return [editionName(e), e.date?.slice(0, 4), e.country, e.format].filter(Boolean).join(' · ');
+	}
+
 	function editionFacts(e: Schemas['Edition']) {
 		const labels = e.labels
 			.map((l) => [l.name, l.catalog_number].filter(Boolean).join(' '))
@@ -126,17 +155,8 @@
 		return [partialDate(e.date), e.country, labels, e.format].filter(Boolean).join(' · ');
 	}
 
-	// ED-003: "play the album" plays the preferred edition.
-	const preferredHow = $derived(
-		!album
-			? ''
-			: album.preferred_edition_choice === album.preferred_edition_id
-				? 'your choice'
-				: album.preferred_edition_global === album.preferred_edition_id
-					? 'chosen for everyone'
-					: 'best quality in the library'
-	);
-
+	// ED-003: "play the album" plays the preferred edition: the listener's, else the one an
+	// admin chose for everyone, else the best copy in the library.
 	const setPreferred = (global: boolean, releaseId: string | null) =>
 		run('preferred', async () => {
 			if (!album) return;
@@ -149,6 +169,18 @@
 			await loadAlbum(album.id);
 		});
 
+	/** The edition's files as the player names them ("FLAC · 16 bit · 44.1 kHz"), when they
+	 *  all agree; otherwise the server's summary ("Mixed"). */
+	const formatSummary = $derived.by(() => {
+		const lines = new Set(
+			(release?.media ?? []).flatMap((m) =>
+				m.tracks.flatMap((t) => (t.files[0] ? [formatLine(t.files[0])] : []))
+			)
+		);
+		if (lines.size === 1) return [...lines][0];
+		return release?.quality ?? album?.quality ?? '';
+	});
+
 	// Header
 	const albumCredit = $derived(creditText(album?.artist_credit));
 	const types = $derived(
@@ -159,32 +191,27 @@
 	const years = $derived(yearLine(album?.year, release?.date));
 	const disambiguation = $derived(release?.disambiguation || album?.disambiguation);
 
-	const queue = $derived<Schemas['PlayableTrack'][]>(
-		release
-			? release.media.flatMap((m) =>
-					m.tracks.map((t) => ({
-						track_id: t.id,
-						release_id: release!.id,
-						album_id: release!.album.id,
-						release_title: release!.title,
-						cover_image_id: release!.cover_image_id ?? album?.cover_image_id,
-						title: t.title,
-						artist_credit: creditText(t.artist_credit) || albumCredit,
-						disc: m.position,
-						position: t.position,
-						length_ms: t.length_ms,
-						file_id: t.files[0]?.id ?? null,
-						file: t.files[0] ?? null
-					}))
+	const queue = $derived<Schemas['PlayableTrack'][]>(release ? releaseQueue(release, album) : []);
+	const canPlay = $derived(queue.some((t) => canPlayTrack(t)));
+	/** Files are here, but none in a format this browser plays (DSD, WavPack, APE…). */
+	const cantPlay = $derived(
+		!canPlay && queue.some((t) => t.file_id)
+			? notPlayableReason(
+					queue.filter((t) => t.file).map((t) => formatLine(t.file).split(' · ')[0])
 				)
-			: []
+			: ''
 	);
-	const canPlay = $derived(queue.some((t) => t.file_id));
+	const context = $derived<PlayContext | null>(
+		release && album
+			? { label: release.title, href: `/albums/${album.id}?edition=${release.id}` }
+			: null
+	);
 
 	function playFrom(trackId: string) {
-		player.play(
+		player.playOrToggle(
 			queue,
-			queue.findIndex((t) => t.track_id === trackId)
+			queue.findIndex((t) => t.track_id === trackId),
+			context
 		);
 	}
 
@@ -244,9 +271,7 @@
 	const folderName = (p: string) => p.split(/[/\\]/).filter(Boolean).pop() ?? p;
 </script>
 
-<svelte:head>
-	{#if album}<title>{album.title} · Auxiox</title>{/if}
-</svelte:head>
+<PageTitle value={album?.title} />
 
 <div class="page">
 	<a class="back small muted" href="/albums"><Icon name="back" size={16} /> Albums</a>
@@ -277,18 +302,39 @@
 							.filter(Boolean)
 							.join(' · ')}
 					</span>
-					{#if release?.quality ?? album.quality}<span class="badge accent">
-							{release?.quality ?? album.quality}
-						</span>{/if}
+					{#if formatSummary}<span class="badge accent">{formatSummary}</span>{/if}
 				</div>
 				<div class="actions">
-					<button class="btn play" onclick={() => player.play(queue)} disabled={!canPlay}>
+					<button
+						class="btn play"
+						onclick={() => player.play(queue, 0, context)}
+						disabled={!canPlay}
+					>
 						<Icon name="playSolid" size={16} /> Play
 					</button>
-					<button class="btn" onclick={() => player.shuffle(queue)} disabled={!canPlay}>
+					<button class="btn" onclick={() => player.shuffle(queue, context)} disabled={!canPlay}>
 						<Icon name="shuffle" size={18} /> Shuffle
 					</button>
+					<button
+						class="btn"
+						onclick={() =>
+							picker.open(
+								queue.filter((t) => t.file_id),
+								release?.title ?? album?.title ?? ''
+							)}
+						disabled={!queue.some((t) => t.file_id)}
+					>
+						<Icon name="playlistAdd" size={18} /><span class="wide-only">Add to playlist</span>
+					</button>
+					{#if queue.some((t) => t.file_id)}
+						<TrackMenu
+							tracks={queue.filter((t) => t.file_id)}
+							label={release?.title ?? album?.title ?? ''}
+							album={false}
+						/>
+					{/if}
 				</div>
+				{#if cantPlay}<p class="small muted cant">{cantPlay}</p>{/if}
 			</div>
 		</header>
 
@@ -319,43 +365,38 @@
 					</button>
 				{/each}
 			</div>
-			<div class="pref small muted">
-				<span>Plays by default: {preferredHow}.</span>
-				{#if editionId && album.preferred_edition_choice !== editionId}
-					<button
-						class="btn ghost small"
+			<div class="pref small">
+				<label>
+					<span class="muted">Plays by default for you</span>
+					<select
+						class="input"
+						value={album.preferred_edition_choice ?? ''}
 						disabled={!!busy}
-						onclick={() => setPreferred(false, editionId)}
+						onchange={(e) => setPreferred(false, e.currentTarget.value || null)}
 					>
-						Prefer this edition
-					</button>
-				{/if}
-				{#if album.preferred_edition_choice}
-					<button
-						class="btn ghost small"
-						disabled={!!busy}
-						onclick={() => setPreferred(false, null)}
-					>
-						Clear my choice
-					</button>
-				{/if}
-				{#if admin && editionId && album.preferred_edition_global !== editionId}
-					<button
-						class="btn ghost small"
-						disabled={!!busy}
-						onclick={() => setPreferred(true, editionId)}
-					>
-						Make this the default for everyone
-					</button>
-				{/if}
-				{#if admin && album.preferred_edition_global}
-					<button
-						class="btn ghost small"
-						disabled={!!busy}
-						onclick={() => setPreferred(true, null)}
-					>
-						Clear the default for everyone
-					</button>
+						<option value="">
+							{album.preferred_edition_global
+								? `Everyone’s default (${editionOption(album.preferred_edition_global)})`
+								: 'The best copy in the library'}
+						</option>
+						{#each inLibrary as e (e.id)}<option value={e.id}>{editionOption(e.id)}</option>{/each}
+					</select>
+				</label>
+				{#if admin}
+					<label>
+						<span class="muted">For everyone</span>
+						<select
+							class="input"
+							value={album.preferred_edition_global ?? ''}
+							disabled={!!busy}
+							onchange={(e) => setPreferred(true, e.currentTarget.value || null)}
+						>
+							<option value="">The best copy in the library</option>
+							{#each inLibrary as e (e.id)}<option value={e.id}>
+									{editionOption(e.id)}
+								</option>{/each}
+						</select>
+					</label>
 				{/if}
 			</div>
 		{/if}
@@ -380,7 +421,7 @@
 				role={inLibrary.length > 1 ? 'tabpanel' : undefined}
 			>
 				<h2 id="h-tracks">Tracks</h2>
-				<Tracklist {release} credits={visibleCredits} onplay={playFrom} />
+				<Tracklist {release} credits={visibleCredits} playables={queue} onplay={playFrom} />
 				{#if release.local_track_count < release.track_count}
 					<p class="small muted">
 						{release.local_track_count} of {release.track_count} tracks are in your library.
@@ -648,9 +689,30 @@
 	}
 	.actions {
 		display: flex;
+		align-items: center;
 		gap: 0.5rem;
 		flex-wrap: wrap;
 		margin-top: 1rem;
+	}
+	.cant {
+		margin: 0.6rem 0 0;
+		max-width: 36rem;
+	}
+	/* Phones: Play, Shuffle, Add to playlist (icon) and ⋯ on one row. */
+	@media (max-width: 760px) {
+		.actions {
+			flex-wrap: nowrap;
+		}
+		.actions .wide-only {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0 0 0 0);
+		}
+		.actions .btn {
+			min-height: 44px;
+		}
 	}
 	.editions {
 		display: flex;
@@ -686,10 +748,21 @@
 	}
 	.pref {
 		display: flex;
-		align-items: center;
 		flex-wrap: wrap;
-		gap: 0.25rem 0.5rem;
-		margin-top: 0.4rem;
+		gap: 0.5rem 1.25rem;
+		margin-top: 0.6rem;
+	}
+	.pref label {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-width: 0;
+	}
+	.pref select {
+		width: auto;
+		max-width: min(26rem, 100%);
+		min-height: 34px;
+		padding-block: 0.3rem;
 	}
 	.note {
 		margin: 1rem 0 0;
@@ -786,8 +859,10 @@
 			grid-template-columns: 1fr;
 			gap: 1.25rem;
 		}
+		/* The sleeve is the page on a phone: full width, up to a 358px print. */
 		.art {
-			max-width: 280px;
+			width: 100%;
+			max-width: 358px;
 		}
 	}
 </style>

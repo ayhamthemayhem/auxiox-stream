@@ -3,6 +3,7 @@
 	// grouped by type, as an ARIA combobox (arrow keys, Enter, Escape).
 	import { goto } from '$app/navigation';
 	import { ApiError, searchLibrary, type Schemas } from '#lib/api/client.js';
+	import { canPlayHit, playHit } from '#lib/play.js';
 	import { groupLabel, hitHref } from '#lib/search.js';
 	import Cover from './Cover.svelte';
 	import Icon from './Icon.svelte';
@@ -76,13 +77,25 @@
 		active = -1;
 	}
 
-	function choose(o: Option | undefined) {
-		const href = o?.href ?? allHref;
+	function reset() {
 		close();
 		q = '';
 		groups = [];
 		searched = '';
+	}
+
+	function choose(o: Option | undefined) {
+		const href = o?.href ?? allHref;
+		reset();
 		void goto(href);
+	}
+
+	/** Shift+Enter, or the play square: plays an album or a track without opening it. */
+	function play(o: Option | undefined) {
+		if (!o?.hit || !o.type || !canPlayHit(o.type, o.hit)) return false;
+		void playHit(o.type, o.hit);
+		reset();
+		return true;
 	}
 
 	function onkeydown(e: KeyboardEvent) {
@@ -99,6 +112,7 @@
 		} else if (e.key === 'Enter') {
 			if (!q.trim()) return;
 			e.preventDefault();
+			if (e.shiftKey && play(options[active])) return;
 			choose(active >= 0 ? options[active] : undefined);
 		} else if (e.key === 'Escape') {
 			if (expanded) {
@@ -113,6 +127,7 @@
 
 <div class="search" role="search">
 	<label for={id} class="sr-only">Search the library</label>
+	<span id="{id}-hint" class="sr-only">Shift and Enter plays an album or a track.</span>
 	<span class="icon" aria-hidden="true"><Icon name="search" size={16} /></span>
 	<input
 		{id}
@@ -126,6 +141,7 @@
 		aria-expanded={expanded}
 		aria-controls="{id}-results"
 		aria-activedescendant={expanded && active >= 0 ? `${id}-opt-${active}` : undefined}
+		aria-describedby="{id}-hint"
 		bind:value={q}
 		{oninput}
 		{onkeydown}
@@ -179,6 +195,20 @@
 							<span class="name">{hit.name}</span>
 							{#if hit.subtitle}<span class="sub small muted">{hit.subtitle}</span>{/if}
 						</span>
+						{#if canPlayHit(g.type, hit)}
+							<!-- For pointers; keyboards use Shift+Enter (the option stays one stop). -->
+							<span
+								class="play-sq"
+								aria-hidden="true"
+								onclick={(e) => {
+									e.preventDefault();
+									e.stopPropagation();
+									play(options[i]);
+								}}
+							>
+								<Icon name="playSolid" size={12} />
+							</span>
+						{/if}
 					</a>
 				{/each}
 			</div>
@@ -263,6 +293,29 @@
 	}
 	.opt.active {
 		box-shadow: inset 0 0 0 1px var(--fg-faint);
+	}
+	.play-sq {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		margin-left: auto;
+		background: var(--accent);
+		color: var(--accent-fg);
+		opacity: 0;
+		cursor: pointer;
+	}
+	.opt:hover .play-sq,
+	.opt.active .play-sq {
+		opacity: 1;
+	}
+	@media (hover: none) {
+		.play-sq {
+			opacity: 1;
+			width: 40px;
+			height: 40px;
+		}
 	}
 	.pic {
 		width: 32px;

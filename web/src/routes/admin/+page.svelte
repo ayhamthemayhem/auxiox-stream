@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { jobName, jobStatus } from '#lib/jobs.js';
+	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { goto } from '$app/navigation';
 	import { api, call, type Schemas } from '#lib/api/client.js';
 	import Icon from '#lib/components/Icon.svelte';
@@ -159,12 +161,27 @@
 	};
 </script>
 
+<PageTitle value="Administration" />
+
 <div class="page narrow">
 	<div class="page-head">
-		<h1>Administration</h1>
+		<div>
+			<h1>Administration</h1>
+			<p class="spec">
+				{[
+					update ? `Version ${update.current_version}` : '',
+					users.length ? `${users.length} ${users.length === 1 ? 'user' : 'users'}` : '',
+					library
+						? `${library.paths.length} library ${library.paths.length === 1 ? 'folder' : 'folders'}`
+						: ''
+				]
+					.filter(Boolean)
+					.join(' · ')}
+			</p>
+		</div>
 		<nav class="subnav" aria-label="Administration pages">
 			<a class="btn" href="/admin/metadata"><Icon name="sources" size={18} /> Metadata sources</a>
-			<a class="btn" href="/review"><Icon name="review" size={18} /> Review queue</a>
+			<a class="btn" href="/review"><Icon name="review" size={18} /> Review matches</a>
 		</nav>
 	</div>
 	{#if message}<p class="error" role="alert">{message}</p>{/if}
@@ -310,7 +327,7 @@
 					{#each jobs as j (j.id)}
 						<tr>
 							<td>
-								<div>{j.kind}</div>
+								<div>{jobName(j.kind)}</div>
 								{#if j.error}<div class="small error">{j.error}</div>{/if}
 								{#if j.progress_message && j.status === 'running'}
 									<div class="small muted">
@@ -319,7 +336,9 @@
 									</div>
 								{/if}
 							</td>
-							<td><span class="badge {STATUS_CLASS[j.status] ?? ''}">{j.status}</span></td>
+							<td>
+								<span class="badge {STATUS_CLASS[j.status] ?? ''}">{jobStatus(j.status)}</span>
+							</td>
 							<td class="small muted">
 								{relativeTime(j.finished_at ?? j.started_at ?? j.created_at)}
 							</td>
@@ -353,6 +372,7 @@
 							<td>
 								<select
 									class="input role"
+									aria-label="Role for {u.display_name}"
 									value={u.role}
 									onchange={(e) => setRole(u, e.currentTarget.value)}
 									disabled={u.id === session.me?.id}
@@ -380,21 +400,28 @@
 				<input
 					class="input"
 					placeholder="Username"
+					aria-label="Username"
 					bind:value={newUser.username}
 					required
 					autocapitalize="none"
 				/>
-				<input class="input" placeholder="Display name" bind:value={newUser.display_name} />
+				<input
+					class="input"
+					placeholder="Display name"
+					aria-label="Display name"
+					bind:value={newUser.display_name}
+				/>
 				<input
 					class="input"
 					placeholder="Password (8+)"
+					aria-label="Password, at least 8 characters"
 					type="password"
 					bind:value={newUser.password}
 					minlength="8"
 					required
 					autocomplete="new-password"
 				/>
-				<select class="input" bind:value={newUser.role}>
+				<select class="input" aria-label="Role for the new user" bind:value={newUser.role}>
 					<option value="member">Member</option>
 					<option value="admin">Admin</option>
 				</select>
@@ -423,7 +450,12 @@
 				{/each}
 			</div>
 			<form class="inline two" onsubmit={addName}>
-				<input class="input" placeholder="Artist name" bind:value={newName} />
+				<input
+					class="input"
+					placeholder="Artist name"
+					aria-label="Artist name to keep whole"
+					bind:value={newName}
+				/>
 				<button class="btn" type="submit" disabled={!!busy}>
 					<Icon name="plus" size={18} /> Add
 				</button>
@@ -537,12 +569,20 @@
 	.chip button {
 		display: grid;
 		place-items: center;
+		width: 28px;
+		height: 28px;
 		border: 0;
 		background: transparent;
 		color: var(--fg-muted);
 		cursor: pointer;
-		padding: 2px;
+		padding: 0;
 		border-radius: 0;
+	}
+	@media (pointer: coarse) {
+		.chip button {
+			width: 44px;
+			height: 44px;
+		}
 	}
 	.chip button:hover {
 		background: var(--bg-hover);

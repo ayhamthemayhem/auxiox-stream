@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Review queue (REV-001): albums the matcher was unsure about, with the matching
 	// progress (SRC-002), sorting and "accept all above 0.85".
+	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
@@ -22,6 +23,18 @@
 		{ value: 'matched', label: 'Matched' }
 	];
 	const BULK = 0.85;
+	/** The matcher accepts on its own from this score (auxiox-enrich `auto_accept`). */
+	const AUTO = 0.9;
+
+	/** Why an album waits for a person, in words. */
+	function reviewReason(it: Schemas['ReviewItem']) {
+		if (it.score != null && it.score >= AUTO)
+			return it.candidate_count > 1
+				? 'Another edition fits as well: pick the one you have.'
+				: 'The tags point at more than one release: check it.';
+		if (it.score != null) return 'The best guess isn’t sure enough to accept on its own.';
+		return 'No candidate found yet: search for it by hand.';
+	}
 
 	let data = $state<Schemas['ReviewPage'] | null>(null);
 	let error = $state<string | null>(null);
@@ -63,7 +76,9 @@
 	);
 
 	async function bulkAccept() {
-		if (!confirm(`Accept the best candidate of ${above} albums with a score of ${BULK} or more?`))
+		if (
+			!confirm(`Accept the best candidate of ${above} albums that score ${percent(BULK)} or more?`)
+		)
 			return;
 		busy = true;
 		message = null;
@@ -84,11 +99,14 @@
 	);
 </script>
 
-<svelte:head><title>Review · Auxiox</title></svelte:head>
+<PageTitle value="Review matches" />
 
 <div class="page narrow">
 	<div class="page-head">
-		<h1>Review matches</h1>
+		<div>
+			<h1>Review matches</h1>
+			<p class="spec">Albums the matcher wasn’t sure about, and those it couldn’t match</p>
+		</div>
 		{#if session.isAdmin}
 			<a class="btn ghost" href="/admin/metadata"><Icon name="sources" size={18} /> Sources</a>
 		{/if}
@@ -147,7 +165,7 @@
 			</label>
 			{#if status === 'review'}
 				<button class="btn primary" disabled={busy || !above} onclick={bulkAccept}>
-					<Icon name="check" size={16} /> Accept all above {BULK}
+					<Icon name="check" size={16} /> Accept all scoring {percent(BULK)} or more
 					{#if above}<span class="badge">{above}</span>{/if}
 				</button>
 			{/if}
@@ -168,7 +186,10 @@
 								files · added {relativeTime(it.added_at)}
 							</span>
 							<span class="small faint folder">{it.folder}</span>
-							{#if it.error}<span class="small error">{it.error}</span>{/if}
+							{#if it.error}<span class="small error">{it.error}</span>
+							{:else if it.status === 'review'}<span class="small muted">
+									{reviewReason(it)}
+								</span>{/if}
 						</span>
 						<span class="score">
 							{#if it.score != null}<span class="badge accent">{percent(it.score)}</span>{/if}

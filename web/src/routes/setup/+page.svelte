@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageTitle from '#lib/components/PageTitle.svelte';
 	import AuthCard from '#lib/components/AuthCard.svelte';
 	import { session } from '#lib/stores/session.svelte.js';
 
@@ -24,6 +25,8 @@
 		}
 	}
 </script>
+
+<PageTitle value="Set up" />
 
 <AuthCard title="Welcome to Auxiox" subtitle="Create the administrator account to get started.">
 	<form onsubmit={submit} class="form">

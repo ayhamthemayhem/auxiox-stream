@@ -1,5 +1,6 @@
 <script lang="ts">
 	// Label page (PER-005): releases on the label with their catalogue numbers.
+	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { page } from '$app/state';
 	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
 	import About from '#lib/components/About.svelte';
@@ -40,9 +41,7 @@
 	);
 </script>
 
-<svelte:head>
-	{#if label}<title>{label.name} · Auxiox</title>{/if}
-</svelte:head>
+<PageTitle value={label?.name} />
 
 <div class="page">
 	{#if error}

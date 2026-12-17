@@ -1,10 +1,7 @@
 <script lang="ts">
+	import { runningName } from '#lib/jobs.js';
 	import { live } from '#lib/stores/live.svelte.js';
 
-	const NAMES: Record<string, string> = {
-		'library.scan': 'Scanning library',
-		'library.analyze': 'Analysing audio'
-	};
 	const PHASES: Record<string, string> = {
 		discovering: 'looking for files',
 		analyzing: 'loudness and fingerprints'
@@ -15,7 +12,7 @@
 	{@const pct = job.total ? Math.min(100, Math.round(((job.done ?? 0) / job.total) * 100)) : null}
 	<div class="job" role="status">
 		<div class="row small">
-			<span class="name">{NAMES[job.kind] ?? job.kind}</span>
+			<span class="name">{runningName(job.kind)}</span>
 			<span class="muted">
 				{#if job.phase}{PHASES[job.phase] ?? job.phase}{/if}
 				{#if job.total}· {(job.done ?? 0).toLocaleString()} / {job.total.toLocaleString()}{/if}

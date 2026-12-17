@@ -242,7 +242,7 @@
 	}
 	.srcb {
 		display: inline-block;
-		font-size: 0.65rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 		letter-spacing: 0.03em;
 		padding: 0 0.35rem;

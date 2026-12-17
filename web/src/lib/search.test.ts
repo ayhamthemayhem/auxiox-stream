@@ -9,6 +9,7 @@ describe('search hits', () => {
 		expect(hitHref('person', hit('p1'))).toBe('/artists/p1');
 		expect(hitHref('release_group', hit('rg'))).toBe('/albums/rg');
 		expect(hitHref('work', hit('w'))).toBe('/works/w');
+		expect(hitHref('playlist', hit('pl'))).toBe('/playlists/pl');
 		expect(hitHref('label', hit('l'))).toBe('/labels/l');
 		expect(hitHref('place', hit('s'))).toBe('/places/s');
 	});

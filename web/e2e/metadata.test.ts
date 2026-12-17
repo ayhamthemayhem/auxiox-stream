@@ -2,7 +2,16 @@
 // MusicBrainz or Discogs requests). Both projects (desktop, mobile) share one server,
 // so tests that change data either undo the change or cope with the other project's run.
 import { expect, test, type Page } from '@playwright/test';
-import { MEMBER, collectErrors, ensureMember, isMobile, shot, signIn, signInAs } from './helpers';
+import {
+	MEMBER,
+	closePlayer,
+	collectErrors,
+	ensureMember,
+	isMobile,
+	shot,
+	signIn,
+	signInAs
+} from './helpers';
 
 async function openAlbum(page: Page, title: string) {
 	await page.goto('/albums');
@@ -27,7 +36,7 @@ test('album page shows every section of §6.7', async ({ page }) => {
 	await expect(head.getByRole('link', { name: 'The Lanterns' })).toBeVisible();
 	// Type, years, counts and length share one spec line under the title.
 	await expect(head).toContainText(/Album · 2011 · 8 tracks · \d+ min/);
-	await expect(head).toContainText('Lossless 16/44.1');
+	await expect(head).toContainText('FLAC · 16 bit · 44.1 kHz');
 	await expect(head.getByRole('button', { name: 'Play', exact: true })).toBeEnabled();
 	await expect(head.getByRole('button', { name: 'Shuffle' })).toBeEnabled();
 	await head.getByRole('button', { name: /^Show all \d+ images of Hollow Coast$/ }).click();
@@ -39,8 +48,13 @@ test('album page shows every section of §6.7', async ({ page }) => {
 	// 1. Tracklist with expandable track credits.
 	const tracks = page.getByRole('region', { name: 'Tracks' });
 	await expect(tracks.locator('li[id^="track-"]')).toHaveCount(8);
-	const more = tracks.getByRole('button', { name: 'Credits for Tidewater' });
-	await more.click();
+	// Phones hide the chevron but it still carries the expanded state.
+	const more = tracks.getByRole('button', { name: 'Credits for Tidewater', includeHidden: true });
+	// Phones open credits from the row's ⋯ menu.
+	if (isMobile()) {
+		await tracks.getByRole('button', { name: 'More for Tidewater' }).click();
+		await page.getByRole('menuitem', { name: 'Show credits' }).click();
+	} else await more.click();
 	await expect(more).toHaveAttribute('aria-expanded', 'true');
 	const trackCredits = page.locator(`#${await more.getAttribute('aria-controls')}`);
 	await expect(trackCredits).toContainText('Bass guitar');
@@ -146,16 +160,32 @@ test('album page shows every section of §6.7', async ({ page }) => {
 test('person page: credits by role, play all and the other tabs', async ({ page }) => {
 	const errors = collectErrors(page);
 	await signIn(page);
+	// People only in the credits are listed once the list shows everyone credited.
 	await page.goto('/artists');
+	await expect(page.getByRole('link', { name: /^The Lanterns/ })).toBeVisible();
+	await expect(page.getByRole('link', { name: /^Mae Lund/ })).toBeHidden();
+	await page.getByRole('combobox', { name: 'Show' }).selectOption('Everyone credited');
+	await expect(page).toHaveURL(/who=all/);
+	await page
+		.getByRole('navigation', { name: 'Names starting with' })
+		.getByRole('link', { name: 'L', exact: true })
+		.click();
+	await expect(page.getByRole('link', { name: /^AC\/DC/ })).toBeHidden();
 	await page.getByRole('link', { name: /^Mae Lund/ }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Mae Lund' })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'The Lanterns' }).first()).toBeVisible();
 
+	// With no albums of her own, her page opens on Credits.
+	await expect(page.getByRole('tab', { name: 'Credits' })).toHaveAttribute('aria-selected', 'true');
+	await expect(page.getByRole('region', { name: /^Bass guitar/ })).toBeVisible();
+
 	// Discography: library only by default.
+	await page.getByRole('tab', { name: 'Discography' }).click();
+	await expect(page).toHaveURL(/tab=discography/);
 	await expect(page.getByLabel('In my library only')).toBeChecked();
 
 	await page.getByRole('tab', { name: 'Credits' }).click();
-	await expect(page).toHaveURL(/tab=credits/);
+	await expect(page).not.toHaveURL(/tab=/);
 	const bass = page.getByRole('region', { name: /^Bass guitar/ });
 	await expect(bass).toContainText(/\d+ releases? · \d+ tracks/);
 	await expect(bass.getByRole('link', { name: /Hollow Coast/ })).toBeVisible();
@@ -173,13 +203,12 @@ test('person page: credits by role, play all and the other tabs', async ({ page 
 	await shot(page, 'm2-person-credits');
 	await bar.getByRole('button', { name: 'Next track' }).click();
 	await expect(bar).toContainText('Salt in the Lamps');
-	await bar.getByRole('button', { name: 'Stop and close player' }).click();
-	await expect(bar).toBeHidden();
+	await closePlayer(page);
 
 	// Per-role play button.
 	await page.getByRole('button', { name: 'Play all Bass guitar credits' }).click();
 	await expect(bar).toContainText('Tidewater');
-	await bar.getByRole('button', { name: 'Stop and close player' }).click();
+	await closePlayer(page);
 
 	// Writing: works with recordings in the library.
 	await page.getByRole('tab', { name: 'Writing' }).click();

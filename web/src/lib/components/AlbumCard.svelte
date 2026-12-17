@@ -1,24 +1,51 @@
 <script lang="ts">
+	// An album in a grid: its sleeve, title, artist and year. The cover carries a play
+	// square (on hover or focus with a pointer, always on touch) that plays the preferred
+	// edition without opening the album.
 	import type { Schemas } from '#lib/api/client.js';
+	import { albumQueue } from '#lib/albums.js';
+	import { player } from '#lib/stores/player.svelte.js';
+	import { toast } from '#lib/stores/toast.svelte.js';
 	import Cover from './Cover.svelte';
+	import Icon from './Icon.svelte';
 
 	let { album }: { album: Schemas['AlbumCard'] | Schemas['AlbumSummary'] } = $props();
 	const credit = $derived('artist_credit' in album ? (album.artist_credit ?? '') : '');
 	const cover = $derived('cover_image_id' in album ? album.cover_image_id : null);
 	const editions = $derived('edition_count' in album ? album.edition_count : 1);
+	let loading = $state(false);
+
+	async function play() {
+		loading = true;
+		try {
+			const q = await albumQueue(album.id);
+			player.play(q.tracks, 0, { label: q.label, href: q.href });
+		} catch (e) {
+			toast.show(`Couldn't play ${album.title}: ${(e as Error).message ?? e}`);
+		} finally {
+			loading = false;
+		}
+	}
 </script>
 
-<a class="album" href="/albums/{album.id}">
-	<Cover id={cover} title={album.title} />
-	<div class="meta">
-		<div class="title" title={album.title}>{album.title}</div>
-		<div class="sub muted small">
+<div class="album">
+	<div class="sleeve">
+		<a href="/albums/{album.id}" tabindex="-1" aria-hidden="true">
+			<Cover id={cover} title={album.title} />
+		</a>
+		<button class="play" onclick={play} disabled={loading} aria-label="Play {album.title}">
+			<Icon name="playSolid" size={18} />
+		</button>
+		{#if editions > 1}<span class="editions small">{editions} editions</span>{/if}
+	</div>
+	<a class="meta" href="/albums/{album.id}">
+		<span class="title" title={album.title}>{album.title}</span>
+		<span class="sub muted small">
 			{#if credit}<span class="artist">{credit}</span>{/if}
 			{#if album.year}<span class="year">{album.year}</span>{/if}
-			{#if editions > 1}<span class="badge">{editions} editions</span>{/if}
-		</div>
-	</div>
-</a>
+		</span>
+	</a>
+</div>
 
 <style>
 	.album {
@@ -26,12 +53,75 @@
 		gap: 0.6rem;
 		min-width: 0;
 	}
-	.album:hover .title {
+	.meta:hover .title {
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 		text-decoration-thickness: 1px;
 	}
+	.sleeve {
+		position: relative;
+	}
+	.sleeve > a {
+		display: block;
+	}
+	/* The play square: spot violet, bottom right of the sleeve. */
+	.play {
+		position: absolute;
+		right: 0.5rem;
+		bottom: 0.5rem;
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border: 0;
+		background: var(--accent);
+		color: var(--accent-fg);
+		box-shadow: var(--shadow);
+		cursor: pointer;
+		opacity: 0;
+		transform: translateY(4px);
+		transition:
+			opacity 0.15s,
+			transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+			background-color 0.15s;
+	}
+	.play:hover {
+		background: var(--accent-hover);
+	}
+	.play:active {
+		background: var(--accent-pressed);
+	}
+	.album:hover .play,
+	.play:focus-visible {
+		opacity: 1;
+		transform: none;
+	}
+	@media (hover: none) {
+		.play {
+			opacity: 1;
+			transform: none;
+			width: 40px;
+			height: 40px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.play {
+			transform: none;
+		}
+	}
+	/* How many editions: printed on the sleeve's corner, so the artist line keeps its room. */
+	.editions {
+		position: absolute;
+		left: 0;
+		top: 0;
+		padding: 0.15rem 0.45rem;
+		background: var(--rail);
+		color: var(--fg);
+		font-size: 0.75rem;
+		font-weight: 600;
+	}
 	.meta {
+		display: grid;
 		min-width: 0;
 	}
 	.title {

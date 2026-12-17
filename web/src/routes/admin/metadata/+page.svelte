@@ -2,6 +2,7 @@
 	// Metadata sources (§6.1, SRC-001): switches and status per source, API keys (write
 	// only: the page shows where a value comes from, never the value), unmapped roles
 	// (CR-003) and the matching runs.
+	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { goto } from '$app/navigation';
 	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
 	import Icon from '#lib/components/Icon.svelte';
@@ -14,7 +15,6 @@
 	let message = $state<string | null>(null);
 	let busy = $state<string | null>(null);
 	let secrets = $state<Record<string, string>>({});
-	let onlyUnmatched = $state(true);
 
 	$effect(() => {
 		if (session.loaded && !session.isAdmin) void goto('/', { replace: true });
@@ -91,7 +91,7 @@
 			return 'Matching and enrichment started.';
 		});
 
-	const rematchAll = () =>
+	const rematch = (onlyUnmatched: boolean) =>
 		run('rematch', async () => {
 			const what = onlyUnmatched ? 'every album that is not matched yet' : 'every album';
 			if (!confirm(`Match ${what} again? Decisions made by users are kept.`)) return;
@@ -123,12 +123,21 @@
 	};
 </script>
 
-<svelte:head><title>Metadata sources · Auxiox</title></svelte:head>
+<PageTitle value="Metadata sources" />
 
 <div class="page narrow">
 	<a class="back small muted" href="/admin"><Icon name="back" size={16} /> Administration</a>
 	<div class="page-head">
-		<h1>Metadata sources</h1>
+		<div>
+			<h1>Metadata sources</h1>
+			<p class="spec">
+				{#if data}
+					{data.sources.filter((s) => s.enabled).length} of {data.sources.length} sources active{data.offline
+						? ' · offline mode'
+						: ''}
+				{/if}
+			</p>
+		</div>
 		<a class="btn ghost" href="/review"><Icon name="review" size={18} /> Review queue</a>
 	</div>
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -158,12 +167,12 @@
 					<button class="btn primary" onclick={runNow} disabled={!!busy}>
 						<Icon name="play" size={16} /> Run now
 					</button>
-					<button class="btn" onclick={rematchAll} disabled={!!busy}>
-						<Icon name="review" size={16} /> Rematch all
+					<button class="btn" onclick={() => rematch(true)} disabled={!!busy}>
+						<Icon name="review" size={16} /> Rematch unmatched
 					</button>
-					<label class="check small">
-						<input type="checkbox" bind:checked={onlyUnmatched} /> only albums not matched yet
-					</label>
+					<button class="btn" onclick={() => rematch(false)} disabled={!!busy}>
+						Rematch all
+					</button>
 					<button class="btn" onclick={refreshAll} disabled={!!busy}>
 						<Icon name="refresh" size={16} /> Refresh all
 					</button>
@@ -193,10 +202,16 @@
 										<span class="badge">switched off here</span>
 									{:else if s.off_in_config}
 										<span class="badge">off in the config file</span>
+									{:else if s.needs_key}
+										<span class="badge">needs a key</span>
 									{:else}
 										<span class="badge">not available</span>
 									{/if}
-									{#if s.reason}<div class="small muted">{s.reason}</div>{/if}
+									{#if s.needs_key && !s.switched_off && !s.off_in_config}
+										<div class="small muted">
+											<a class="link" href="#h-keys">Add it under API keys</a>
+										</div>
+									{:else if s.reason}<div class="small muted">{s.reason}</div>{/if}
 									{#if s.last_error}
 										<div class="small error">
 											{s.last_error}{#if s.last_error_at}
@@ -211,10 +226,14 @@
 										type="checkbox"
 										role="switch"
 										class="switch"
-										checked={!s.switched_off && !s.off_in_config}
-										disabled={s.off_in_config || !!busy}
+										checked={!s.switched_off && !s.off_in_config && !s.needs_key}
+										disabled={s.off_in_config || s.needs_key || !!busy}
 										aria-label="Use {sourceName(s.source)}"
-										title={s.off_in_config ? 'Switched off in the config file' : undefined}
+										title={s.off_in_config
+											? 'Switched off in the config file'
+											: s.needs_key
+												? 'Add its key under API keys first'
+												: undefined}
 										onchange={(e) => toggle(s, e.currentTarget.checked)}
 									/>
 								</td>
@@ -338,11 +357,6 @@
 		gap: 0.5rem 0.75rem;
 		align-items: center;
 		margin-top: 1rem;
-	}
-	.check {
-		display: inline-flex;
-		gap: 0.35rem;
-		align-items: center;
 	}
 	.tight {
 		padding: 0.25rem 0.75rem 0.5rem;

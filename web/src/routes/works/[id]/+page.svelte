@@ -1,5 +1,6 @@
 <script lang="ts">
 	// Work page: its writers and every recording of it in the library (covers included).
+	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { page } from '$app/state';
 	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
 	import Icon from '#lib/components/Icon.svelte';
@@ -45,9 +46,7 @@
 	const playable = $derived(work?.tracks.some((t) => t.file_id) ?? false);
 </script>
 
-<svelte:head>
-	{#if work}<title>{work.title} · Auxiox</title>{/if}
-</svelte:head>
+<PageTitle value={work?.title} />
 
 <div class="page">
 	{#if error}
@@ -83,7 +82,12 @@
 						{count(work.tracks.length, 'track')}
 					</span>
 				</h2>
-				<button class="btn play" disabled={!playable} onclick={() => player.play(work!.tracks)}>
+				<button
+					class="btn play"
+					disabled={!playable}
+					onclick={() =>
+						player.play(work!.tracks, 0, { label: work!.title, href: `/works/${work!.id}` })}
+				>
 					<Icon name="playSolid" size={16} /> Play all
 				</button>
 			</div>
@@ -93,7 +97,11 @@
 						<button
 							class="btn ghost small"
 							disabled={!t.file_id}
-							onclick={() => player.play(work!.tracks, i)}
+							onclick={() =>
+								player.playOrToggle(work!.tracks, i, {
+									label: work!.title,
+									href: `/works/${work!.id}`
+								})}
 							aria-label="Play {t.title}"
 						>
 							<Icon name="playSolid" size={13} />

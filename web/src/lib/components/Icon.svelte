@@ -38,7 +38,17 @@
 		grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
 		review: 'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11',
 		sources: 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4',
-		image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01'
+		image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
+		moreSolid: 'M4 10.75h2.5v2.5H4zM10.75 10.75h2.5v2.5h-2.5zM17.5 10.75H20v2.5h-2.5z',
+		queue: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+		playlist: 'M4 6h14M4 11h14M4 16h8M16 14.5v6l5-3z',
+		playlistAdd: 'M4 6h14M4 11h14M4 16h8M18 14v7M14.5 17.5h7',
+		playNext: 'M4 6h10M4 11h10M4 16h6M15 13.5v7l6-3.5z',
+		arrowUp: 'M12 19V5M5.5 11.5 12 5l6.5 6.5',
+		arrowDown: 'M12 5v14M5.5 12.5 12 19l6.5-6.5',
+		lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+		users:
+			'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.4c2.1.8 3.5 2.8 3.5 5.6'
 	} as const;
 	export type IconName = keyof typeof PATHS;
 	export { PATHS };

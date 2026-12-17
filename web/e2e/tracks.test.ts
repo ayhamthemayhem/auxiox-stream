@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectErrors, shot, signIn } from './helpers';
+import { collectErrors, isMobile, shot, signIn } from './helpers';
 
 // The tracks page as a crate (SCAN-009): sort and filter by tempo and key, play from a row.
 test('tracks sort and filter by key and tempo, and play from a row', async ({ page }) => {
@@ -8,6 +8,8 @@ test('tracks sort and filter by key and tempo, and play from a row', async ({ pa
 
 	await page.goto('/tracks');
 	await expect(page.getByText('Tidewater').first()).toBeVisible();
+	// On phones the filters fold behind a button.
+	if (isMobile()) await page.getByRole('button', { name: /^Sort and filter/ }).click();
 
 	await page.getByRole('combobox', { name: 'Sort by' }).selectOption('key');
 	await expect(page).toHaveURL(/sort=key/);
