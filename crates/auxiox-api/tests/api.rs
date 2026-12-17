@@ -139,6 +139,27 @@ impl Api {
         if r.body.is_empty() { Value::Null } else { r.json() }
     }
 
+    /// A member account created by the admin, signed in, on the same server.
+    async fn member(&self, username: &str) -> Api {
+        let user = json!({ "username": username, "password": "another long password", "role": "member" });
+        self.ok(Method::POST, "/api/v1/users", user).await;
+        let login = json!({ "username": username, "password": "another long password", "issue_token": true });
+        let token = self.ok(Method::POST, "/api/v1/auth/login", login).await["token"].as_str().unwrap().to_owned();
+        Api {
+            token,
+            _tmp: tempfile::tempdir().unwrap(),
+            root: self.root.clone(),
+            app: self.app.clone(),
+            db: self.db.clone(),
+        }
+    }
+
+    /// The status of a request, with the body for failed assertions.
+    async fn status(&self, method: Method, uri: &str, body: Option<Value>) -> (StatusCode, String) {
+        let r = self.send(method, uri, body, &[]).await;
+        (r.status, String::from_utf8_lossy(&r.body).into_owned())
+    }
+
     /// The first search hit of a type.
     async fn find(&self, kind: &str, q: &str) -> Value {
         let res = self.get(&format!("/api/v1/search?q={}", q.replace(' ', "%20"))).await;
@@ -574,4 +595,487 @@ async fn review_accept_and_overrides_survive_refresh() {
     let r = api.send(Method::DELETE, &key, None, &[]).await;
     assert!(r.status.is_success(), "{}", String::from_utf8_lossy(&r.body));
     assert_eq!(api.get(&uri).await["title"], "Hollow Coast");
+}
+
+// ---------------------------------------------------------------------------------------
+// Playlists (AUTH-007)
+// ---------------------------------------------------------------------------------------
+
+/// The track and file of a fixture file, by a pattern of its path.
+async fn fixture_track(api: &Api, path_like: &str) -> (String, String) {
+    sqlx::query_as(
+        "SELECT l.track_id, f.id FROM file_track_link l JOIN audio_file f ON f.id = l.audio_file_id
+         WHERE f.path LIKE ?1 AND f.deleted_at IS NULL",
+    )
+    .bind(path_like)
+    .fetch_one(&api.db.pool)
+    .await
+    .unwrap_or_else(|e| panic!("{path_like}: {e}"))
+}
+
+/// Tracks of Hollow Coast (fixture 1), by title.
+async fn hollow_coast(api: &Api, title: &str) -> String {
+    fixture_track(api, &format!("%01 Picard tagged%{title}%")).await.0
+}
+
+fn refs(track_ids: &[&str]) -> Value {
+    Value::Array(track_ids.iter().map(|t| json!({ "track_id": t })).collect())
+}
+
+fn titles(playlist: &Value) -> Vec<String> {
+    names(&playlist["items"], "title")
+}
+
+fn item_ids(playlist: &Value) -> Vec<String> {
+    names(&playlist["items"], "item_id")
+}
+
+#[tokio::test]
+async fn playlists_are_created_listed_renamed_and_deleted() {
+    let api = Api::new().await;
+    let (tide, salt, hymn) = (
+        hollow_coast(&api, "Tidewater").await,
+        hollow_coast(&api, "Salt in the Lamps").await,
+        hollow_coast(&api, "Breakwater Hymn").await,
+    );
+    // "Save these tracks as a playlist".
+    let body = json!({ "name": "  Coastal  ", "description": "Sunday morning", "items": refs(&[&tide, &salt, &hymn]) });
+    let r = api.send(Method::POST, "/api/v1/playlists", Some(body), &[]).await;
+    assert_eq!(r.status, StatusCode::CREATED, "{}", String::from_utf8_lossy(&r.body));
+    let created = r.json();
+    let id = created["id"].as_str().unwrap().to_owned();
+    assert_eq!(created["name"], "Coastal", "names are trimmed");
+    assert_eq!((created["sharing"].as_str(), created["is_owner"].as_bool()), (Some("private"), Some(true)));
+    assert_eq!((created["can_edit"].as_bool(), created["track_count"].as_i64()), (Some(true), Some(3)));
+    assert_eq!(created["missing_count"], 0);
+    assert_eq!(created["owner"]["display_name"], "Admin");
+    assert_eq!(created["duration_ms"].as_i64(), Some(214_000 + 187_000 + 263_000), "{created}");
+    let covers = created["cover_image_ids"].as_array().unwrap();
+    assert_eq!(covers.len(), 1, "three tracks of one album make one cover: {created}");
+
+    let uri = format!("/api/v1/playlists/{id}");
+    let detail = api.get(&uri).await;
+    assert_eq!(titles(&detail), ["Tidewater", "Salt in the Lamps", "Breakwater Hymn"]);
+    assert_eq!(detail["cover_image_ids"], created["cover_image_ids"]);
+    let first = &detail["items"][0];
+    assert_eq!((first["position"].as_i64(), first["missing"].as_bool()), (Some(0), Some(false)));
+    assert_eq!(first["added_by_name"], "Admin");
+    assert_eq!(first["artist_credit"], "The Lanterns");
+    // The same playable track as everywhere else, with its file's format, tempo and key.
+    let track = &first["track"];
+    assert_eq!(track["track_id"], json!(tide));
+    assert_eq!(track["release_title"], "Hollow Coast");
+    assert!(track["album_id"].as_str().is_some_and(|a| !a.is_empty()), "{track}");
+    assert_eq!(track["file"]["id"], track["file_id"]);
+    assert_eq!(
+        (track["file"]["key"]["camelot"].as_str(), track["file"]["tempo"]["bpm"].as_f64()),
+        (Some("8A"), Some(124.0))
+    );
+
+    // Listed, then renamed; every change moves `updated_at` on.
+    let list = api.get("/api/v1/playlists").await;
+    assert_eq!(names(&list, "id"), std::slice::from_ref(&id));
+    let renamed = api.ok(Method::PATCH, &uri, json!({ "name": "Coast", "sharing": "read", "description": "" })).await;
+    assert_eq!((renamed["name"].as_str(), renamed["sharing"].as_str()), (Some("Coast"), Some("read")));
+    assert!(renamed["description"].is_null(), "an empty description removes it");
+    assert!(renamed["updated_at"].as_str() > created["updated_at"].as_str(), "{renamed}");
+    let kept = api.ok(Method::PATCH, &uri, json!({ "description": "Waves" })).await;
+    assert_eq!((kept["name"].as_str(), kept["description"].as_str()), (Some("Coast"), Some("Waves")));
+
+    // Bad input names what is wrong.
+    for (body, needle) in [
+        (json!({ "name": "   " }), "name"),
+        (json!({ "name": "x".repeat(201) }), "200"),
+        (json!({ "name": "x", "items": [{ "track_id": "01JNOSUCHTRACK000000000000" }] }), "01JNOSUCHTRACK000000000000"),
+        (
+            json!({ "name": "x", "items": [{ "track_id": tide, "file_id": "01JNOSUCHFILE0000000000000" }] }),
+            "01JNOSUCHFILE0000000000000",
+        ),
+        (json!({ "name": "x", "items": [{ "track_id": tide, "item_id": "../x" }] }), "item ID"),
+    ] {
+        let (status, text) = api.status(Method::POST, "/api/v1/playlists", Some(body)).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{text}");
+        assert!(text.contains(needle), "{needle}: {text}");
+    }
+    let other_file = fixture_track(&api, "%01 Picard tagged%Cormorant%").await.1;
+    let (status, text) = api
+        .status(
+            Method::POST,
+            "/api/v1/playlists",
+            Some(json!({ "name": "x", "items": [{ "track_id": tide, "file_id": other_file }] })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "a file of another track: {text}");
+    assert_eq!(api.status(Method::PATCH, &uri, Some(json!({ "name": "" }))).await.0, StatusCode::BAD_REQUEST);
+
+    assert_eq!(api.status(Method::DELETE, &uri, None).await.0, StatusCode::NO_CONTENT);
+    assert_eq!(api.status(Method::GET, &uri, None).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(api.get("/api/v1/playlists").await, json!([]));
+}
+
+#[tokio::test]
+async fn playlist_items_are_added_removed_and_reordered() {
+    let api = Api::new().await;
+    let mut t = Vec::new();
+    for title in ["Tidewater", "Salt in the Lamps", "Breakwater Hymn", "Low Tide Radio", "Cormorant"] {
+        t.push(hollow_coast(&api, title).await);
+    }
+    let created =
+        api.ok(Method::POST, "/api/v1/playlists", json!({ "name": "Mix", "items": refs(&[&t[0], &t[1]]) })).await;
+    let uri = format!("/api/v1/playlists/{}", created["id"].as_str().unwrap());
+    let items = format!("{uri}/items");
+
+    // At the end, then at a position.
+    let r = api.ok(Method::POST, &items, json!({ "items": refs(&[&t[2]]) })).await;
+    assert_eq!((r["added"].as_i64(), r["skipped_duplicates"].as_i64()), (Some(1), Some(0)));
+    assert_eq!(r["playlist"]["track_count"], 3);
+    let r = api.ok(Method::POST, &items, json!({ "items": refs(&[&t[3], &t[4]]), "position": 1 })).await;
+    assert_eq!(r["added"], 2);
+    let p = api.get(&uri).await;
+    assert_eq!(titles(&p), ["Tidewater", "Low Tide Radio", "Cormorant", "Salt in the Lamps", "Breakwater Hymn"]);
+    let positions: Vec<i64> = p["items"].as_array().unwrap().iter().map(|i| i["position"].as_i64().unwrap()).collect();
+    assert_eq!(positions, [0, 1, 2, 3, 4]);
+    // Past the end appends; a negative position is refused.
+    let r = api.ok(Method::POST, &items, json!({ "items": refs(&[&t[0]]), "position": 99 })).await;
+    assert_eq!(r["added"], 1, "duplicates are allowed by default");
+    assert_eq!(
+        api.status(Method::POST, &items, Some(json!({ "items": refs(&[&t[0]]), "position": -1 }))).await.0,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(api.status(Method::POST, &items, Some(json!({ "items": [] }))).await.0, StatusCode::BAD_REQUEST);
+
+    // Duplicates left out when asked, also within one request.
+    let r =
+        api.ok(Method::POST, &items, json!({ "items": refs(&[&t[1], &t[2], &t[3]]), "allow_duplicates": false })).await;
+    assert_eq!((r["added"].as_i64(), r["skipped_duplicates"].as_i64()), (Some(0), Some(3)));
+    let hc = hollow_coast(&api, "Hollow Coast").await;
+    let r = api.ok(Method::POST, &items, json!({ "items": refs(&[&hc, &hc]), "allow_duplicates": false })).await;
+    assert_eq!((r["added"].as_i64(), r["skipped_duplicates"].as_i64()), (Some(1), Some(1)));
+    assert_eq!(r["playlist"]["track_count"], 7);
+
+    // Client-chosen entry IDs (OFF-004): a retried request adds nothing twice.
+    let pier = hollow_coast(&api, "The Long Pier").await;
+    let body = json!({ "items": [{ "track_id": pier, "item_id": "01JCLIENTCHOSEN00000000000" }] });
+    assert_eq!(api.ok(Method::POST, &items, body.clone()).await["added"], 1);
+    let again = api.ok(Method::POST, &items, body).await;
+    assert_eq!((again["added"].as_i64(), again["already_present"].as_i64()), (Some(0), Some(1)));
+    let p = api.get(&uri).await;
+    assert_eq!(item_ids(&p).last().map(String::as_str), Some("01JCLIENTCHOSEN00000000000"));
+    let twice = json!({ "items": [{ "track_id": pier, "item_id": "a" }, { "track_id": pier, "item_id": "a" }] });
+    assert_eq!(api.status(Method::POST, &items, Some(twice)).await.0, StatusCode::BAD_REQUEST);
+    // An ID another playlist uses is a conflict.
+    let other = json!({ "name": "Other", "items": [{ "track_id": pier, "item_id": "01JCLIENTCHOSEN00000000000" }] });
+    assert_eq!(api.status(Method::POST, "/api/v1/playlists", Some(other)).await.0, StatusCode::CONFLICT);
+
+    // Remove: positions close up; unknown IDs are ignored.
+    let ids = item_ids(&p);
+    let before = titles(&p);
+    let removed =
+        api.ok(Method::POST, &format!("{items}/remove"), json!({ "item_ids": [ids[1], ids[3], "nope"] })).await;
+    assert_eq!(removed["track_count"], 6);
+    let p = api.get(&uri).await;
+    let expected: Vec<String> =
+        before.iter().enumerate().filter(|(i, _)| *i != 1 && *i != 3).map(|(_, t)| t.clone()).collect();
+    assert_eq!(titles(&p), expected);
+    let positions: Vec<i64> = p["items"].as_array().unwrap().iter().map(|i| i["position"].as_i64().unwrap()).collect();
+    assert_eq!(positions, [0, 1, 2, 3, 4, 5]);
+
+    // Reorder: exactly the current entries, else 409 and nothing changes.
+    let mut order = item_ids(&p);
+    order.reverse();
+    let summary = api.ok(Method::PUT, &format!("{uri}/order"), json!({ "item_ids": order })).await;
+    assert!(summary["updated_at"].as_str() > p["updated_at"].as_str());
+    let reversed = api.get(&uri).await;
+    assert_eq!(item_ids(&reversed), order);
+    let mut wrong = order.clone();
+    wrong.pop();
+    let (status, text) = api.status(Method::PUT, &format!("{uri}/order"), Some(json!({ "item_ids": wrong }))).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{text}");
+    assert!(text.contains("1 left out"), "{text}");
+    wrong.push(order[0].clone());
+    let (status, text) = api.status(Method::PUT, &format!("{uri}/order"), Some(json!({ "item_ids": wrong }))).await;
+    assert_eq!(status, StatusCode::CONFLICT, "a repeated entry: {text}");
+    assert_eq!(item_ids(&api.get(&uri).await), order);
+}
+
+#[tokio::test]
+async fn a_playlist_holds_at_most_ten_thousand_entries() {
+    let api = Api::new().await;
+    let tide = hollow_coast(&api, "Tidewater").await;
+    let many = |n: usize| Value::Array((0..n).map(|_| json!({ "track_id": tide })).collect());
+    let (status, text) =
+        api.status(Method::POST, "/api/v1/playlists", Some(json!({ "name": "Big", "items": many(10_001) }))).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert!(text.contains("at most 10000 tracks"), "{text}");
+
+    let created = api.ok(Method::POST, "/api/v1/playlists", json!({ "name": "Big", "items": many(9_999) })).await;
+    let uri = format!("/api/v1/playlists/{}", created["id"].as_str().unwrap());
+    let (status, text) = api.status(Method::POST, &format!("{uri}/items"), Some(json!({ "items": many(2) }))).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert!(text.contains("at most 10000 tracks: this one has 9999, and 2 more would not fit"), "{text}");
+    let r = api.ok(Method::POST, &format!("{uri}/items"), json!({ "items": many(1), "position": 0 })).await;
+    assert_eq!(r["playlist"]["track_count"], 10_000);
+    let started = std::time::Instant::now();
+    let p = api.get(&uri).await;
+    let elapsed = started.elapsed();
+    assert_eq!(p["items"].as_array().unwrap().len(), 10_000);
+    assert_eq!(p["duration_ms"].as_i64(), Some(10_000 * 214_000));
+    assert!(elapsed.as_secs() < 10, "reading 10 000 entries took {elapsed:?}");
+    let (status, _) = api.status(Method::POST, &format!("{uri}/items"), Some(json!({ "items": many(1) }))).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn playlists_are_private_unless_shared() {
+    let api = Api::new().await;
+    let guest = api.member("guest").await;
+    let (tide, salt) = (hollow_coast(&api, "Tidewater").await, hollow_coast(&api, "Salt in the Lamps").await);
+    let mine = api
+        .ok(Method::POST, "/api/v1/playlists", json!({ "name": "Lighthouse secrets", "items": refs(&[&tide]) }))
+        .await;
+    let id = mine["id"].as_str().unwrap().to_owned();
+    let uri = format!("/api/v1/playlists/{id}");
+
+    // Private: the guest cannot tell that it exists.
+    assert_eq!(guest.status(Method::GET, &uri, None).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(guest.get("/api/v1/playlists").await, json!([]));
+    let groups = guest.get("/api/v1/search?q=lighthouse").await;
+    assert!(!groups.to_string().contains(&id), "{groups}");
+    for (method, path, body) in [
+        (Method::POST, format!("{uri}/items"), Some(json!({ "items": refs(&[&salt]) }))),
+        (Method::PATCH, uri.clone(), Some(json!({ "name": "Mine now" }))),
+        (Method::DELETE, uri.clone(), None),
+    ] {
+        assert_eq!(guest.status(method, &path, body).await.0, StatusCode::NOT_FOUND, "{path}");
+    }
+    // The owner finds it.
+    let hit = api.find("playlist", "lighthouse").await;
+    assert_eq!((hit["id"].as_str(), hit["name"].as_str()), (Some(id.as_str()), Some("Lighthouse secrets")));
+    assert_eq!(hit["subtitle"], "1 track");
+    assert!(hit["image_id"].is_string(), "{hit}");
+
+    // Admins get no special access to other users' private playlists.
+    let theirs = guest.ok(Method::POST, "/api/v1/playlists", json!({ "name": "Guest only" })).await;
+    let theirs_uri = format!("/api/v1/playlists/{}", theirs["id"].as_str().unwrap());
+    assert_eq!(api.status(Method::GET, &theirs_uri, None).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(names(&api.get("/api/v1/playlists").await, "id"), std::slice::from_ref(&id));
+
+    // Shared read-only: seen, listed after the guest's own, found; changes refused.
+    api.ok(Method::PATCH, &uri, json!({ "sharing": "read" })).await;
+    let list = guest.get("/api/v1/playlists").await;
+    assert_eq!(names(&list, "name"), ["Guest only", "Lighthouse secrets"]);
+    let shared = &list[1];
+    assert_eq!((shared["is_owner"].as_bool(), shared["can_edit"].as_bool()), (Some(false), Some(false)));
+    assert_eq!(shared["owner"]["display_name"], "Admin");
+    assert_eq!(guest.find("playlist", "lighthouse").await["subtitle"], "Admin · 1 track");
+    assert_eq!(titles(&guest.get(&uri).await), ["Tidewater"]);
+    let entry = guest.get(&uri).await["items"][0]["item_id"].as_str().unwrap().to_owned();
+    for (method, path, body) in [
+        (Method::POST, format!("{uri}/items"), Some(json!({ "items": refs(&[&salt]) }))),
+        (Method::POST, format!("{uri}/items/remove"), Some(json!({ "item_ids": [entry] }))),
+        (Method::PUT, format!("{uri}/order"), Some(json!({ "item_ids": [entry] }))),
+        (Method::PATCH, uri.clone(), Some(json!({ "name": "Mine now" }))),
+        (Method::DELETE, uri.clone(), None),
+    ] {
+        assert_eq!(guest.status(method, &path, body).await.0, StatusCode::FORBIDDEN, "{path}");
+    }
+
+    // Shared editable: entries may change, the playlist itself may not.
+    api.ok(Method::PATCH, &uri, json!({ "sharing": "edit" })).await;
+    assert_eq!(guest.get("/api/v1/playlists").await[1]["can_edit"], true);
+    let added = guest.ok(Method::POST, &format!("{uri}/items"), json!({ "items": refs(&[&salt]) })).await;
+    assert_eq!((added["added"].as_i64(), added["playlist"]["is_owner"].as_bool()), (Some(1), Some(false)));
+    let p = guest.get(&uri).await;
+    assert_eq!(p["items"][1]["added_by_name"], "guest");
+    let mut order = item_ids(&p);
+    order.reverse();
+    guest.ok(Method::PUT, &format!("{uri}/order"), json!({ "item_ids": order })).await;
+    assert_eq!(titles(&api.get(&uri).await), ["Salt in the Lamps", "Tidewater"]);
+    assert_eq!(guest.status(Method::PATCH, &uri, Some(json!({ "name": "Mine now" }))).await.0, StatusCode::FORBIDDEN);
+    assert_eq!(guest.status(Method::PATCH, &uri, Some(json!({ "sharing": "private" }))).await.0, StatusCode::FORBIDDEN);
+    assert_eq!(guest.status(Method::DELETE, &uri, None).await.0, StatusCode::FORBIDDEN);
+
+    // Deleting a user deletes their playlists; entries they added elsewhere stay.
+    guest.ok(Method::PATCH, &theirs_uri, json!({ "sharing": "read" })).await;
+    assert_eq!(api.get("/api/v1/playlists").await.as_array().unwrap().len(), 2);
+    let guest_id = shared_owner_id(&guest).await;
+    assert_eq!(api.status(Method::DELETE, &format!("/api/v1/users/{guest_id}"), None).await.0, StatusCode::NO_CONTENT);
+    assert_eq!(names(&api.get("/api/v1/playlists").await, "id"), std::slice::from_ref(&id));
+    assert_eq!(api.status(Method::GET, &theirs_uri, None).await.0, StatusCode::NOT_FOUND);
+    let left: i64 = sqlx::query_scalar("SELECT count(*) FROM playlist").fetch_one(&api.db.pool).await.unwrap();
+    assert_eq!(left, 1);
+    let p = api.get(&uri).await;
+    assert_eq!(titles(&p), ["Salt in the Lamps", "Tidewater"]);
+    assert!(p["items"][0]["added_by_name"].is_null(), "{}", p["items"][0]);
+}
+
+/// The guest's own user ID, from their session.
+async fn shared_owner_id(user: &Api) -> String {
+    user.get("/api/v1/auth/me").await["id"].as_str().unwrap().to_owned()
+}
+
+#[tokio::test]
+async fn playlist_entries_stay_when_their_file_goes() {
+    let api = Api::new().await;
+    let (tide, tide_file) = fixture_track(&api, "%01 Picard tagged%Tidewater%").await;
+    let salt = hollow_coast(&api, "Salt in the Lamps").await;
+    let created =
+        api.ok(Method::POST, "/api/v1/playlists", json!({ "name": "Shore", "items": refs(&[&tide, &salt]) })).await;
+    let uri = format!("/api/v1/playlists/{}", created["id"].as_str().unwrap());
+
+    // The file is deleted from disk (soft delete) and no other copy plays the track: the
+    // entry stays in place, missing, with what it showed when it was added.
+    sqlx::query("UPDATE audio_file SET deleted_at = 1 WHERE id = ?1")
+        .bind(&tide_file)
+        .execute(&api.db.pool)
+        .await
+        .unwrap();
+    let p = api.get(&uri).await;
+    let gone = &p["items"][0];
+    assert_eq!((gone["missing"].as_bool(), gone["title"].as_str()), (Some(true), Some("Tidewater")), "{gone}");
+    assert_eq!((gone["artist_credit"].as_str(), gone["length_ms"].as_i64()), (Some("The Lanterns"), Some(214_000)));
+    assert!(gone["track"].is_null());
+    assert_eq!((p["track_count"].as_i64(), p["missing_count"].as_i64()), (Some(2), Some(1)));
+    assert_eq!(p["duration_ms"], 187_000, "only playable entries count");
+    let listed = api.get("/api/v1/playlists").await;
+    assert_eq!((listed[0]["missing_count"].as_i64(), listed[0]["duration_ms"].as_i64()), (Some(1), Some(187_000)));
+
+    // Another copy of the same track (the untagged Tidewater, accepted for this track):
+    // the entry plays again, from that copy.
+    let copy = fixture_track(&api, "%02 Untagged%Tidewater%").await.1;
+    sqlx::query("UPDATE file_track_link SET track_id = ?1 WHERE audio_file_id = ?2")
+        .bind(&tide)
+        .bind(&copy)
+        .execute(&api.db.pool)
+        .await
+        .unwrap();
+    let p = api.get(&uri).await;
+    let back = &p["items"][0];
+    assert_eq!(back["missing"], false, "{back}");
+    assert_eq!(
+        (back["track"]["track_id"].as_str(), back["track"]["file_id"].as_str()),
+        (Some(tide.as_str()), Some(copy.as_str()))
+    );
+    assert_eq!(p["missing_count"], 0);
+
+    // Track and file both gone: still listed from the snapshot.
+    sqlx::query("DELETE FROM track WHERE id = ?1").bind(&salt).execute(&api.db.pool).await.unwrap();
+    let p = api.get(&uri).await;
+    assert_eq!(titles(&p), ["Tidewater", "Salt in the Lamps"]);
+    assert_eq!(p["items"][1]["missing"], true);
+    assert_eq!(p["items"][1]["length_ms"], 187_000);
+}
+
+#[tokio::test]
+async fn artist_tracks_play_each_recording_once() {
+    let api = Api::new().await;
+    // Two editions of one album: only the preferred one plays.
+    let vela = api.find("artist", "vela quartet").await;
+    let uri = format!("/api/v1/library/artists/{}/tracks", vela["id"].as_str().unwrap());
+    let tracks = api.get(&uri).await;
+    let album = api.find("release_group", "meridian").await;
+    let album_uri = format!("/api/v1/library/release-groups/{}", album["id"].as_str().unwrap());
+    let detail = api.get(&album_uri).await;
+    let preferred = detail["preferred_edition_id"].as_str().unwrap().to_owned();
+    let list = tracks.as_array().unwrap();
+    assert!(!list.is_empty());
+    assert!(list.iter().all(|t| t["release_id"] == json!(preferred)), "{tracks}");
+    let release = api.get(&format!("/api/v1/library/releases/{preferred}")).await;
+    let expected: Vec<String> = release["media"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|m| m["tracks"].as_array().unwrap())
+        .filter(|t| !t["files"].as_array().unwrap().is_empty())
+        .map(|t| t["title"].as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(names(&tracks, "title"), expected);
+    assert!(list.iter().all(|t| t["file"]["id"] == t["file_id"] && t["file_id"].is_string()));
+
+    // The user's own choice of edition is followed.
+    let other = detail["editions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["in_library"] == true && e["id"] != json!(preferred))
+        .expect("a second edition in the library")["id"]
+        .clone();
+    api.ok(Method::PUT, &format!("{album_uri}/preferred-edition"), json!({ "release_id": other })).await;
+    let tracks = api.get(&uri).await;
+    assert!(tracks.as_array().unwrap().iter().all(|t| t["release_id"] == other), "{tracks}");
+
+    // Several albums: oldest first, each in disc and track order.
+    let aster = api.find("artist", "aster ensemble").await;
+    let uri = format!("/api/v1/library/artists/{}/tracks", aster["id"].as_str().unwrap());
+    let tracks = api.get(&uri).await;
+    assert_eq!(
+        names(&tracks, "release_title"),
+        [
+            "Quiet Rooms",
+            "Quiet Rooms",
+            "Quiet Rooms (DSD128)",
+            "Quiet Rooms (DSD128)",
+            "Stellar Drift",
+            "Stellar Drift"
+        ]
+        .into_iter()
+        .chain(["Surround Sessions", "Surround Sessions"])
+        .collect::<Vec<_>>()
+    );
+    assert_eq!(
+        names(&tracks, "title"),
+        ["Room One", "Room Two", "Room One", "Room Two", "Perihelion", "Aphelion", "Centre Channel", "Rear Field"]
+    );
+    // One recording on two albums plays once, on the older album.
+    sqlx::query("INSERT INTO recording (id, title, created_at, updated_at) VALUES ('rec-room-one', 'Room One', 0, 0)")
+        .execute(&api.db.pool)
+        .await
+        .unwrap();
+    for t in tracks.as_array().unwrap().iter().filter(|t| t["title"] == "Room One") {
+        sqlx::query("UPDATE track SET recording_id = 'rec-room-one' WHERE id = ?1")
+            .bind(t["track_id"].as_str().unwrap())
+            .execute(&api.db.pool)
+            .await
+            .unwrap();
+    }
+    let once = api.get(&uri).await;
+    assert_eq!(
+        names(&once, "title"),
+        ["Room One", "Room Two", "Room Two", "Perihelion", "Aphelion", "Centre Channel", "Rear Field"]
+    );
+    assert_eq!(once[0]["release_title"], "Quiet Rooms");
+    assert_eq!(
+        api.status(Method::GET, "/api/v1/library/artists/01JNOSUCHARTIST00000000000/tracks", None).await.0,
+        StatusCode::NOT_FOUND
+    );
+}
+
+#[tokio::test]
+async fn artists_list_filters_by_kind_and_letter() {
+    let api = Api::new().await;
+    let names_of = |page: &Value| names(&page["items"], "name");
+    let all = names_of(&api.get("/api/v1/library/artists?limit=500").await);
+    let own = names_of(&api.get("/api/v1/library/artists?limit=500&who=own").await);
+    // Mae Lund is only credited on tracks; Dax Rowan is a featured artist with tracks.
+    assert!(all.iter().any(|n| n == "Mae Lund"), "{all:?}");
+    assert!(!own.iter().any(|n| n == "Mae Lund"), "{own:?}");
+    assert!(own.iter().any(|n| n == "Dax Rowan"), "{own:?}");
+    assert!(own.len() < all.len());
+
+    // Letters go by sort name: "Lanterns, The" under L, 星野アカリ ("Hoshino, Akari") under H.
+    let l = names_of(&api.get("/api/v1/library/artists?limit=500&letter=l").await);
+    assert!(l.contains(&"The Lanterns".to_owned()) && l.contains(&"Mae Lund".to_owned()), "{l:?}");
+    assert!(l.iter().all(|n| n != "AC/DC"), "{l:?}");
+    let h = names_of(&api.get("/api/v1/library/artists?limit=500&letter=H&who=own").await);
+    assert_eq!(h, ["June Hale", "Harbor Lights", "星野アカリ"]);
+    // Every name in the fixtures starts with a letter.
+    assert_eq!(names_of(&api.get("/api/v1/library/artists?letter=%23").await), Vec::<String>::new());
+    for bad in ["ab", "1", "é"] {
+        let uri = format!("/api/v1/library/artists?letter={}", urlencoding(bad));
+        assert_eq!(api.status(Method::GET, &uri, None).await.0, StatusCode::BAD_REQUEST, "{bad}");
+    }
+}
+
+fn urlencoding(s: &str) -> String {
+    s.bytes().map(|b| if b.is_ascii_alphanumeric() { (b as char).to_string() } else { format!("%{b:02X}") }).collect()
 }

@@ -39,6 +39,7 @@ async fn admin_view(state: &AppState) -> ApiResult<MetadataAdmin> {
             reason: s.reason,
             switched_off: switched.contains(&s.source),
             off_in_config: in_config.contains(&s.source),
+            needs_key: settings.needs_key(s.source),
             requests: s.requests,
             cache_hits: s.cache_hits,
             last_error: s.last_error,

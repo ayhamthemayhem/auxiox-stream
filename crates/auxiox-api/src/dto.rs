@@ -127,6 +127,28 @@ pub struct PageQuery {
     pub limit: Option<i64>,
 }
 
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct ArtistsQuery {
+    /// Cursor from a previous page's `next_cursor`.
+    pub cursor: Option<String>,
+    /// Page size, 1–500 (default 100).
+    pub limit: Option<i64>,
+    /// `own`: only artists with albums or tracks of their own; `all` (default): also people
+    /// who are only credited on tracks.
+    pub who: Option<ArtistsWho>,
+    /// Only names (by sort name) starting with this letter, A–Z, or `#` for anything else.
+    pub letter: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, ToSchema, Default, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum ArtistsWho {
+    Own,
+    #[default]
+    All,
+}
+
 #[derive(Debug, Clone, Copy, Deserialize, ToSchema, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum AlbumSort {
@@ -453,6 +475,9 @@ pub struct ArtistCard {
     pub disambiguation: Option<String>,
     pub album_count: i64,
     pub track_count: i64,
+    /// Albums that credit the artist (playing, producing, writing…): what a credited-only
+    /// person shows instead of their own albums.
+    pub credited_album_count: i64,
     pub image_id: Option<String>,
 }
 
@@ -489,6 +514,8 @@ pub struct TrackItem {
     pub id: String,
     pub title: String,
     pub artist_credit: Option<String>,
+    /// The first artist in the track's credit.
+    pub artist_id: Option<String>,
     pub release_id: String,
     pub release_title: String,
     pub album_id: String,
@@ -513,6 +540,151 @@ pub struct ImageQuery {
     pub size: Option<String>,
     /// `jpeg` (default), `webp` or `avif`. See docs/decisions/0003.
     pub format: Option<String>,
+}
+
+// ---------------------------------------------------------------------------------------
+// Playlists (AUTH-007)
+// ---------------------------------------------------------------------------------------
+
+/// Who sees a playlist besides its owner: nobody, every user (read-only), or every user
+/// with the right to add, remove and reorder entries (not to rename, share or delete).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, ToSchema, Default, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum PlaylistSharing {
+    #[default]
+    Private,
+    Read,
+    Edit,
+}
+
+impl PlaylistSharing {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            PlaylistSharing::Private => "private",
+            PlaylistSharing::Read => "read",
+            PlaylistSharing::Edit => "edit",
+        }
+    }
+
+    pub fn parse(s: &str) -> PlaylistSharing {
+        match s {
+            "read" => PlaylistSharing::Read,
+            "edit" => PlaylistSharing::Edit,
+            _ => PlaylistSharing::Private,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct PlaylistOwner {
+    pub id: String,
+    pub display_name: String,
+}
+
+/// A playlist in lists, and the head of its page.
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct PlaylistSummary {
+    pub id: String,
+    pub name: String,
+    pub description: Option<String>,
+    pub owner: PlaylistOwner,
+    pub sharing: PlaylistSharing,
+    /// The caller may add, remove and reorder entries (owner, or shared with `edit`).
+    pub can_edit: bool,
+    /// The caller owns it: may also rename, share and delete it.
+    pub is_owner: bool,
+    /// Every entry, including missing ones.
+    pub track_count: i64,
+    /// Entries that no file on disk plays now (shown greyed, DM-002).
+    pub missing_count: i64,
+    /// Total length of the playable entries.
+    pub duration_ms: i64,
+    /// Up to four distinct album covers, in entry order, for a 2×2 mosaic.
+    pub cover_image_ids: Vec<String>,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+/// A playlist with its entries in order.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct PlaylistDetail {
+    #[serde(flatten)]
+    pub summary: PlaylistSummary,
+    pub items: Vec<PlaylistEntry>,
+}
+
+/// One entry of a playlist. It keeps its place when nothing plays it any more: then
+/// `missing` is true, `track` is absent and the text is what it showed when it was added.
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct PlaylistEntry {
+    pub item_id: String,
+    /// 0-based.
+    pub position: i64,
+    pub added_at: String,
+    pub added_by_name: Option<String>,
+    pub missing: bool,
+    pub title: String,
+    pub artist_credit: Option<String>,
+    pub length_ms: Option<i64>,
+    /// What plays: the entry's own file while it is on disk, else the best copy of the
+    /// same track.
+    pub track: Option<PlayableTrack>,
+}
+
+/// A track to put in a playlist. Without `file_id`, its best copy is used (as in the track
+/// list); with one, that copy (it must play this track).
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+pub struct PlaylistItemRef {
+    pub track_id: String,
+    pub file_id: Option<String>,
+    /// Client-chosen entry ID (OFF-004): 1–64 letters, digits, `-` or `_`, e.g. a ULID.
+    /// An ID already in the playlist makes a retried request add nothing twice.
+    pub item_id: Option<String>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct CreatePlaylist {
+    /// 1–200 characters after trimming.
+    pub name: String,
+    pub description: Option<String>,
+    /// Default `private`.
+    pub sharing: Option<PlaylistSharing>,
+    /// First entries, in order ("save these tracks as a playlist"). At most 10 000.
+    #[serde(default)]
+    pub items: Vec<PlaylistItemRef>,
+}
+
+/// Owner only. Absent fields stay as they are; an empty `description` removes it.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct UpdatePlaylist {
+    pub name: Option<String>,
+    pub description: Option<String>,
+    pub sharing: Option<PlaylistSharing>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct AddPlaylistItems {
+    pub items: Vec<PlaylistItemRef>,
+    /// 0-based index to insert at; absent (or past the end) appends.
+    pub position: Option<i64>,
+    /// Default true. False leaves out tracks the playlist already has (and repeats within
+    /// `items`), counted in `skipped_duplicates`.
+    pub allow_duplicates: Option<bool>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct PlaylistItemsAdded {
+    pub added: i64,
+    pub skipped_duplicates: i64,
+    /// Entries whose `item_id` the playlist already has (a retried request, OFF-004).
+    pub already_present: i64,
+    pub playlist: PlaylistSummary,
+}
+
+/// Entry IDs: the ones to remove, or every entry in its new order.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct PlaylistItemIds {
+    pub item_ids: Vec<String>,
 }
 
 // ---------------------------------------------------------------------------------------

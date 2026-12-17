@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE playlist SET updated_at = max(updated_at + 1, ?2) WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "c728f7c78ae32b0566eaefc19f0dda9d57130444bc56dbac868a3eb36e6e71b3"
+}

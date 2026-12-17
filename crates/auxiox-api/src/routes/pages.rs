@@ -96,19 +96,29 @@ pub(crate) async fn images(state: &AppState, entity_type: &str, id: &str) -> Api
 
 /// Renders artist credits ("A feat. B") by ID, remembering the ones already rendered.
 #[derive(Default)]
-pub(crate) struct CreditTexts(HashMap<String, Option<String>>);
+pub(crate) struct CreditTexts(HashMap<String, (Option<String>, Option<String>)>);
 
 impl CreditTexts {
     pub async fn get(&mut self, state: &AppState, id: Option<&str>) -> ApiResult<Option<String>> {
-        let Some(id) = id else { return Ok(None) };
+        Ok(self.with_lead(state, id).await?.0)
+    }
+
+    /// The credit's text and its first artist.
+    pub async fn with_lead(
+        &mut self,
+        state: &AppState,
+        id: Option<&str>,
+    ) -> ApiResult<(Option<String>, Option<String>)> {
+        let Some(id) = id else { return Ok((None, None)) };
         if let Some(t) = self.0.get(id) {
             return Ok(t.clone());
         }
         let names = browse::credit_names(&state.db, id).await?;
         let text = (!names.is_empty())
             .then(|| names.iter().map(|n| format!("{}{}", n.credited_as, n.join_phrase)).collect::<String>());
-        self.0.insert(id.to_string(), text.clone());
-        Ok(text)
+        let lead = names.first().map(|n| n.artist_id.clone());
+        self.0.insert(id.to_string(), (text.clone(), lead.clone()));
+        Ok((text, lead))
     }
 }
 
@@ -555,11 +565,13 @@ pub(crate) async fn playable(state: &AppState, rows: Vec<credits::CreditedTrack>
             Some(id) => auxiox_db::browse::file_tech(&state.db, id).await?.map(crate::dto::FileInfo::from),
             None => None,
         };
+        let (artist_credit, artist_id) = texts.with_lead(state, t.artist_credit_id.as_deref()).await?;
         out.push(PlayableTrack {
             album_id: release.map(|r| r.release_group_id.clone()).unwrap_or_default(),
             release_title: release.map(|r| r.title.clone()).unwrap_or_default(),
             cover_image_id: release.and_then(|r| r.cover_image_id.clone()),
-            artist_credit: texts.get(state, t.artist_credit_id.as_deref()).await?,
+            artist_credit,
+            artist_id,
             track_id: t.track_id,
             release_id: t.release_id,
             title: t.title,

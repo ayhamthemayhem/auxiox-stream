@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE playlist SET\n            name = COALESCE(?2, name),\n            description = CASE WHEN ?3 THEN ?4 ELSE description END,\n            sharing = COALESCE(?5, sharing),\n            updated_at = max(updated_at + 1, ?6)\n         WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": []
+  },
+  "hash": "ac6b8089512a0261a312d48a941e7ef56ba4dd3d0f66cb5e38ded51dc6a3d69e"
+}

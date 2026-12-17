@@ -434,26 +434,44 @@ pub struct ArtistItem {
     pub disambiguation: Option<String>,
     pub album_count: i64,
     pub track_count: i64,
+    /// Albums with a credit for the artist (as player, producer, writer…), for people who
+    /// have none of their own.
+    pub credited_album_count: i64,
     pub cover_image_id: Option<String>,
 }
 
-pub async fn artists(db: &Db, after: Option<(&str, &str)>, limit: i64) -> Result<Vec<ArtistItem>> {
+/// Artists by sort name. `own_only` leaves out people who are only credited on tracks;
+/// `letter` keeps names starting with that letter (A–Z), or with anything else for `#`.
+pub async fn artists(
+    db: &Db,
+    after: Option<(&str, &str)>,
+    limit: i64,
+    own_only: bool,
+    letter: Option<&str>,
+) -> Result<Vec<ArtistItem>> {
     let (k, id) = after.unwrap_or(("", ""));
     let has_cursor = after.is_some();
     Ok(sqlx::query_as!(
         ArtistItem,
         r#"SELECT a.id, a.name, a.sort_name, a.disambiguation, a.album_count, a.track_count,
+                  (SELECT COUNT(DISTINCT r.release_group_id) FROM credit c JOIN release r ON r.id = c.release_id
+                   WHERE c.artist_id = a.id) AS "credited_album_count!: i64",
                   (SELECT rg.cover_image_id FROM artist_credit_name acn
                    JOIN release_group rg ON rg.artist_credit_id = acn.artist_credit_id
                    WHERE acn.artist_id = a.id AND rg.in_library = 1 AND rg.cover_image_id IS NOT NULL
                    ORDER BY rg.year DESC LIMIT 1) AS "cover_image_id?: String"
            FROM artist a
            WHERE a.in_library = 1 AND (NOT ?1 OR (a.sort_name, a.id) > (?2, ?3))
+             AND (NOT ?5 OR a.album_count > 0 OR a.track_count > 0)
+             AND (?6 IS NULL OR ?6 = CASE WHEN upper(substr(a.sort_name, 1, 1)) BETWEEN 'A' AND 'Z'
+                                         THEN upper(substr(a.sort_name, 1, 1)) ELSE '#' END)
            ORDER BY a.sort_name, a.id LIMIT ?4"#,
         has_cursor,
         k,
         id,
-        limit
+        limit,
+        own_only,
+        letter
     )
     .fetch_all(&db.pool)
     .await?)
@@ -531,6 +549,63 @@ pub async fn artist_release_groups(db: &Db, artist_id: &str) -> Result<Vec<(bool
         .collect())
 }
 
+/// The artist's own albums in the library (main credit), oldest first by original release
+/// date: what "play all" on the artist page plays.
+pub async fn artist_album_ids(db: &Db, artist_id: &str) -> Result<Vec<String>> {
+    Ok(sqlx::query_scalar!(
+        r#"SELECT rg.id AS "id!" FROM release_group rg
+           WHERE rg.in_library = 1
+             AND rg.artist_credit_id IN (SELECT artist_credit_id FROM artist_credit_name WHERE artist_id = ?1)
+           ORDER BY COALESCE(rg.first_release_date, CAST(rg.year AS TEXT)) IS NULL,
+                    COALESCE(rg.first_release_date, CAST(rg.year AS TEXT)), rg.sort_title, rg.id"#,
+        artist_id
+    )
+    .fetch_all(&db.pool)
+    .await?)
+}
+
+/// The tracks of an edition that have a live file, in disc and track order, each with its
+/// best file (chosen as the track list chooses) and its recording.
+pub async fn release_playable_tracks(
+    db: &Db,
+    release_id: &str,
+) -> Result<Vec<(Option<String>, crate::credits::CreditedTrack)>> {
+    let rows = sqlx::query!(
+        r#"SELECT t.id AS "track_id!", m.release_id AS "release_id!", t.title AS "title!",
+                  m.position AS "medium_position!", t.position AS "position!", t.length_ms, t.artist_credit_id,
+                  t.recording_id,
+                  (SELECT l.audio_file_id FROM file_track_link l JOIN audio_file f ON f.id = l.audio_file_id
+                   WHERE l.track_id = t.id AND f.deleted_at IS NULL
+                   ORDER BY f.is_lossless DESC, f.sample_rate DESC, f.id LIMIT 1) AS "audio_file_id!: String"
+           FROM medium m JOIN track t ON t.medium_id = m.id
+           WHERE m.release_id = ?1
+             AND EXISTS (SELECT 1 FROM file_track_link l JOIN audio_file f ON f.id = l.audio_file_id
+                         WHERE l.track_id = t.id AND f.deleted_at IS NULL)
+           ORDER BY m.position, t.position, t.id"#,
+        release_id
+    )
+    .fetch_all(&db.pool)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|r| {
+            (
+                r.recording_id,
+                crate::credits::CreditedTrack {
+                    track_id: r.track_id,
+                    release_id: r.release_id,
+                    title: r.title,
+                    medium_position: r.medium_position,
+                    position: r.position,
+                    length_ms: r.length_ms,
+                    artist_credit_id: r.artist_credit_id,
+                    audio_file_id: Some(r.audio_file_id),
+                },
+            )
+        })
+        .collect())
+}
+
 // -----------------------------------------------------------------------------------------
 // Tracks
 // -----------------------------------------------------------------------------------------
@@ -540,6 +615,8 @@ pub struct TrackItem {
     pub id: String,
     pub title: String,
     pub artist_credit: Option<String>,
+    /// The first artist in the track's credit.
+    pub artist_id: Option<String>,
     pub release_id: String,
     pub release_title: String,
     pub release_group_id: String,
@@ -594,7 +671,8 @@ pub async fn tracks(
              WHERE x.deleted_at IS NULL
              GROUP BY l.track_id
            ), q AS (
-             SELECT t.id, t.title, ac.name AS artist_credit, r.id AS release_id, r.title AS release_title,
+             SELECT t.id, t.title, ac.name AS artist_credit, (SELECT acn.artist_id FROM artist_credit_name acn WHERE acn.artist_credit_id = t.artist_credit_id ORDER BY acn.position LIMIT 1) AS artist_id,
+                    r.id AS release_id, r.title AS release_title,
                     r.release_group_id, r.cover_image_id, t.length_ms, m.position AS disc, t.position,
                     f.id AS file_id, f.container, f.codec, f.sample_rate, f.bit_depth, f.channels, f.bitrate,
                     f.is_lossless, f.is_dsd, f.dsd_rate, f.duration_ms, f.size, COALESCE(f.bpm, mix.bpm) AS bpm,
@@ -626,7 +704,8 @@ pub async fn tracks(
              WHERE (?2 IS NULL OR eff_bpm >= ?2) AND (?3 IS NULL OR eff_bpm <= ?3)
                AND (?4 IS NULL OR eff_key IN (SELECT value FROM json_each(?4)))
            )
-           SELECT id AS "id!", title AS "title!", artist_credit AS "artist_credit?", release_id AS "release_id!",
+           SELECT id AS "id!", title AS "title!", artist_credit AS "artist_credit?", artist_id AS "artist_id?",
+                  release_id AS "release_id!",
                   release_title AS "release_title!", release_group_id AS "release_group_id!",
                   cover_image_id AS "cover_image_id?", length_ms AS "length_ms?: i64", disc AS "disc!: i64",
                   position AS "position!: i64", file_id AS "file_id!", container AS "container!",
@@ -673,6 +752,7 @@ pub async fn tracks(
             id: r.id,
             title: r.title,
             artist_credit: r.artist_credit,
+            artist_id: r.artist_id,
             release_id: r.release_id,
             release_title: r.release_title,
             release_group_id: r.release_group_id,

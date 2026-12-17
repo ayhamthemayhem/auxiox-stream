@@ -423,7 +423,7 @@ struct Row {
 
 /// Folded text plus, for words with punctuation inside, the word without it, so that "acdc"
 /// finds "AC/DC" and "rem" finds "R.E.M.".
-fn searchable(folded: &str) -> String {
+pub(crate) fn searchable(folded: &str) -> String {
     let compact: Vec<String> = folded
         .split_whitespace()
         .filter(|w| w.chars().any(|c| !c.is_alphanumeric()))
@@ -447,7 +447,7 @@ pub fn similarity(a: &str, b: &str) -> f64 {
 }
 
 /// How well folded free text matches a document (0 = not at all).
-fn text_score(q: &str, text: &str, name: &str) -> f64 {
+pub(crate) fn text_score(q: &str, text: &str, name: &str) -> f64 {
     if q.is_empty() {
         return 0.5;
     }

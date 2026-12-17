@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE playlist_item SET position = o.n\n         FROM (SELECT id, row_number() OVER (ORDER BY position DESC) - 1 AS n FROM playlist_item WHERE playlist_id = ?1) AS o\n         WHERE playlist_item.id = o.id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "3cc68c425d99622901c89284e9d77b7aeb59dc4bddf42c4962f9830817355634"
+}

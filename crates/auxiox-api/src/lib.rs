@@ -25,7 +25,7 @@ use utoipa::OpenApi;
 
 pub use state::{ApiConfig, AppState, BoxFuture, CookieSecure, FfmpegStatus, ServerControl, UpdateStatus};
 
-use routes::{admin, auth as auth_routes, images, library, pages, review, search, sources, stream, ws};
+use routes::{admin, auth as auth_routes, images, library, pages, playlists, review, search, sources, stream, ws};
 
 #[derive(OpenApi)]
 #[openapi(
@@ -37,12 +37,15 @@ use routes::{admin, auth as auth_routes, images, library, pages, review, search,
         auth_routes::list_users, auth_routes::create_user, auth_routes::update_user, auth_routes::delete_user,
         auth_routes::list_devices, auth_routes::rename_device, auth_routes::delete_device,
         library::stats, library::albums, library::album, library::release, library::artists, library::artist,
-        library::tracks,
+        library::tracks, library::artist_tracks,
         pages::artist_credits, pages::artist_credit_tracks, pages::artist_works, pages::label, pages::place, pages::work,
         pages::set_override, pages::delete_override, pages::patch_credit, pages::set_preferred_edition,
         review::list, review::get_progress, review::get, review::search, review::accept, review::not_on_musicbrainz,
         review::rematch, review::bulk_accept, review::refresh_release, review::candidate_cover,
         search::search,
+        playlists::list_playlists, playlists::create_playlist, playlists::get_playlist, playlists::update_playlist,
+        playlists::delete_playlist, playlists::add_playlist_items, playlists::remove_playlist_items,
+        playlists::reorder_playlist,
         sources::get, sources::set_secret, sources::set_source, sources::run, sources::rematch_all, sources::refresh_all,
         images::image,
         stream::stream,
@@ -51,12 +54,13 @@ use routes::{admin, auth as auth_routes, images, library, pages, review, search,
         admin::update_status, admin::check_update, admin::install_update,
         ws::ws,
     ),
-    components(schemas(error::Problem, dto::AlbumSort, dto::TrackSort)),
+    components(schemas(error::Problem, dto::AlbumSort, dto::TrackSort, dto::ArtistsWho)),
     tags(
         (name = "auth", description = "Setup, login and sessions (§7)"),
         (name = "users", description = "User management (admin)"),
         (name = "devices", description = "Signed-in devices"),
         (name = "library", description = "Browse the library"),
+        (name = "playlists", description = "Playlists: private, or shared read-only or editable (AUTH-007)"),
         (name = "images", description = "Artwork"),
         (name = "stream", description = "Audio streams (§8.1)"),
         (name = "review", description = "Review queue: matching decisions (§6.5)"),
@@ -114,6 +118,7 @@ pub fn router(state: AppState) -> Router {
         .route("/library/artists", get(library::artists))
         .route("/library/artists/{id}", get(library::artist))
         .route("/library/tracks", get(library::tracks))
+        .route("/library/artists/{id}/tracks", get(library::artist_tracks))
         .route("/library/artists/{id}/credits", get(pages::artist_credits))
         .route("/library/artists/{id}/credits/tracks", get(pages::artist_credit_tracks))
         .route("/library/artists/{id}/works", get(pages::artist_works))
@@ -125,6 +130,14 @@ pub fn router(state: AppState) -> Router {
         .route("/library/release-groups/{id}/preferred-edition", axum::routing::put(pages::set_preferred_edition))
         .route("/library/releases/{id}/refresh", post(review::refresh_release))
         .route("/search", get(search::search))
+        .route("/playlists", get(playlists::list_playlists).post(playlists::create_playlist))
+        .route(
+            "/playlists/{id}",
+            get(playlists::get_playlist).patch(playlists::update_playlist).delete(playlists::delete_playlist),
+        )
+        .route("/playlists/{id}/items", post(playlists::add_playlist_items))
+        .route("/playlists/{id}/items/remove", post(playlists::remove_playlist_items))
+        .route("/playlists/{id}/order", axum::routing::put(playlists::reorder_playlist))
         .route("/review", get(review::list))
         .route("/review/progress", get(review::get_progress))
         .route("/review/bulk-accept", post(review::bulk_accept))

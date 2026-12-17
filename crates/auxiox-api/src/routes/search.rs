@@ -1,7 +1,7 @@
 //! One search box over artists (with aliases), people from credits, albums, tracks, works,
-//! labels and studios (§6.10).
+//! labels, studios and playlists (§6.10, SRCH-001).
 
-use auxiox_db::{browse, search};
+use auxiox_db::{browse, playlists, search};
 use axum::Json;
 use axum::extract::{Query, State};
 
@@ -14,7 +14,7 @@ use crate::state::AppState;
     responses((status = 200, body = SearchResults)))]
 pub async fn search(
     State(state): State<AppState>,
-    _a: Auth,
+    a: Auth,
     Query(q): Query<SearchQuery>,
 ) -> ApiResult<Json<SearchResults>> {
     if q.q.len() > 500 {
@@ -22,7 +22,10 @@ pub async fn search(
     }
     let query = search::parse(&q.q);
     let limit = q.limit.unwrap_or(8).clamp(1, 50);
-    let hits = search::search(&state.db, &query, limit).await?;
+    let mut hits = search::search(&state.db, &query, limit).await?;
+    // Playlists the caller may see, searched per request (see `playlists::search`).
+    hits.extend(playlists::search(&state.db, &a.user_id, &query, limit).await?);
+    hits.sort_by(|a, b| b.score.total_cmp(&a.score).then_with(|| a.name.cmp(&b.name)));
     // Groups in the order of their best hit (hits arrive best first).
     let mut groups: Vec<SearchGroup> = Vec::new();
     for h in hits {

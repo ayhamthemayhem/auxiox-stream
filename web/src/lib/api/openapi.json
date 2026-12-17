@@ -773,6 +773,24 @@
               "type": "integer",
               "format": "int64"
             }
+          },
+          {
+            "name": "who",
+            "in": "query",
+            "description": "`own`: only artists with albums or tracks of their own; `all` (default): also people\nwho are only credited on tracks.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ArtistsWho"
+            }
+          },
+          {
+            "name": "letter",
+            "in": "query",
+            "description": "Only names (by sort name) starting with this letter, A–Z, or `#` for anything else.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -781,6 +799,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ArtistPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -933,6 +960,48 @@
                   "items": {
                     "$ref": "#/components/schemas/PlayableTrack"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/artists/{id}/tracks": {
+      "get": {
+        "tags": [
+          "library"
+        ],
+        "summary": "\"Play all\" on an artist page: every track with a file on the artist's own albums (main\ncredit), oldest album first, then by disc and position. Each album plays its preferred\nedition (ED-003), and a recording on several albums plays once, on the first.",
+        "operationId": "artist_tracks",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlayableTrack"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -1513,6 +1582,409 @@
             }
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/playlists": {
+      "get": {
+        "tags": [
+          "playlists"
+        ],
+        "summary": "The caller's playlists, most recently changed first, then the ones other users share.",
+        "operationId": "list_playlists",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlaylistSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "playlists"
+        ],
+        "summary": "Creates a playlist, optionally with its first entries (\"save these tracks as a playlist\").",
+        "operationId": "create_playlist",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePlaylist"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaylistSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/playlists/{id}": {
+      "get": {
+        "tags": [
+          "playlists"
+        ],
+        "summary": "A playlist with its entries. Entries that nothing plays any more stay, marked `missing`.",
+        "operationId": "get_playlist",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaylistDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "playlists"
+        ],
+        "summary": "Deletes a playlist (owner only).",
+        "operationId": "delete_playlist",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "playlists"
+        ],
+        "summary": "Renames, describes or shares a playlist (owner only).",
+        "operationId": "update_playlist",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePlaylist"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaylistSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/playlists/{id}/items": {
+      "post": {
+        "tags": [
+          "playlists"
+        ],
+        "summary": "Adds tracks at a position (default: the end). Unknown tracks or files are refused with\n400 and nothing is added.",
+        "operationId": "add_playlist_items",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPlaylistItems"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaylistItemsAdded"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/playlists/{id}/items/remove": {
+      "post": {
+        "tags": [
+          "playlists"
+        ],
+        "summary": "Removes entries. IDs that are not in the playlist (already removed) are ignored.",
+        "operationId": "remove_playlist_items",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaylistItemIds"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaylistSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/playlists/{id}/order": {
+      "put": {
+        "tags": [
+          "playlists"
+        ],
+        "summary": "Puts the entries in a new order: drag and drop, keyboard moves, \"harmonic order\". The\nlist must be exactly the playlist's entries; if someone changed them meanwhile, 409.",
+        "operationId": "reorder_playlist",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaylistItemIds"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaylistSummary"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
             "content": {
               "application/json": {
                 "schema": {
@@ -2159,6 +2631,35 @@
           }
         }
       },
+      "AddPlaylistItems": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "allow_duplicates": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Default true. False leaves out tracks the playlist already has (and repeats within\n`items`), counted in `skipped_duplicates`."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaylistItemRef"
+            }
+          },
+          "position": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "0-based index to insert at; absent (or past the end) appends."
+          }
+        }
+      },
       "AlbumAbout": {
         "type": "object",
         "description": "Album page sections that need the metadata sources: ED-004 other editions are in\n`AlbumDetail.editions` with `in_library = false`.",
@@ -2689,12 +3190,18 @@
           "name",
           "sort_name",
           "album_count",
-          "track_count"
+          "track_count",
+          "credited_album_count"
         ],
         "properties": {
           "album_count": {
             "type": "integer",
             "format": "int64"
+          },
+          "credited_album_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Albums that credit the artist (playing, producing, writing…): what a credited-only\nperson shows instead of their own albums."
           },
           "disambiguation": {
             "type": [
@@ -2834,6 +3341,13 @@
             ]
           }
         }
+      },
+      "ArtistsWho": {
+        "type": "string",
+        "enum": [
+          "own",
+          "all"
+        ]
       },
       "AuthStatus": {
         "type": "object",
@@ -3084,6 +3598,42 @@
             "type": "integer",
             "format": "int64",
             "minimum": 0
+          }
+        }
+      },
+      "CreatePlaylist": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaylistItemRef"
+            },
+            "description": "First entries, in order (\"save these tracks as a playlist\"). At most 10 000."
+          },
+          "name": {
+            "type": "string",
+            "description": "1–200 characters after trimming."
+          },
+          "sharing": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PlaylistSharing",
+                "description": "Default `private`."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -4870,6 +5420,13 @@
               "null"
             ]
           },
+          "artist_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The first artist in the track's credit, for a link from \"now playing\"."
+          },
           "cover_image_id": {
             "type": [
               "string",
@@ -4919,6 +5476,253 @@
             "type": "string"
           },
           "track_id": {
+            "type": "string"
+          }
+        }
+      },
+      "PlaylistDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PlaylistSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PlaylistEntry"
+                }
+              }
+            }
+          }
+        ],
+        "description": "A playlist with its entries in order."
+      },
+      "PlaylistEntry": {
+        "type": "object",
+        "description": "One entry of a playlist. It keeps its place when nothing plays it any more: then\n`missing` is true, `track` is absent and the text is what it showed when it was added.",
+        "required": [
+          "item_id",
+          "position",
+          "added_at",
+          "missing",
+          "title"
+        ],
+        "properties": {
+          "added_at": {
+            "type": "string"
+          },
+          "added_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "artist_credit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "length_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "missing": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int64",
+            "description": "0-based."
+          },
+          "title": {
+            "type": "string"
+          },
+          "track": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PlayableTrack",
+                "description": "What plays: the entry's own file while it is on disk, else the best copy of the\nsame track."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "PlaylistItemIds": {
+        "type": "object",
+        "description": "Entry IDs: the ones to remove, or every entry in its new order.",
+        "required": [
+          "item_ids"
+        ],
+        "properties": {
+          "item_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PlaylistItemRef": {
+        "type": "object",
+        "description": "A track to put in a playlist. Without `file_id`, its best copy is used (as in the track\nlist); with one, that copy (it must play this track).",
+        "required": [
+          "track_id"
+        ],
+        "properties": {
+          "file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "item_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Client-chosen entry ID (OFF-004): 1–64 letters, digits, `-` or `_`, e.g. a ULID.\nAn ID already in the playlist makes a retried request add nothing twice."
+          },
+          "track_id": {
+            "type": "string"
+          }
+        }
+      },
+      "PlaylistItemsAdded": {
+        "type": "object",
+        "required": [
+          "added",
+          "skipped_duplicates",
+          "already_present",
+          "playlist"
+        ],
+        "properties": {
+          "added": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "already_present": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Entries whose `item_id` the playlist already has (a retried request, OFF-004)."
+          },
+          "playlist": {
+            "$ref": "#/components/schemas/PlaylistSummary"
+          },
+          "skipped_duplicates": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PlaylistOwner": {
+        "type": "object",
+        "required": [
+          "id",
+          "display_name"
+        ],
+        "properties": {
+          "display_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "PlaylistSharing": {
+        "type": "string",
+        "description": "Who sees a playlist besides its owner: nobody, every user (read-only), or every user\nwith the right to add, remove and reorder entries (not to rename, share or delete).",
+        "enum": [
+          "private",
+          "read",
+          "edit"
+        ]
+      },
+      "PlaylistSummary": {
+        "type": "object",
+        "description": "A playlist in lists, and the head of its page.",
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "sharing",
+          "can_edit",
+          "is_owner",
+          "track_count",
+          "missing_count",
+          "duration_ms",
+          "cover_image_ids",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "can_edit": {
+            "type": "boolean",
+            "description": "The caller may add, remove and reorder entries (owner, or shared with `edit`)."
+          },
+          "cover_image_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Up to four distinct album covers, in entry order, for a 2×2 mosaic."
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "duration_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total length of the playable entries."
+          },
+          "id": {
+            "type": "string"
+          },
+          "is_owner": {
+            "type": "boolean",
+            "description": "The caller owns it: may also rename, share and delete it."
+          },
+          "missing_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Entries that no file on disk plays now (shown greyed, DM-002)."
+          },
+          "name": {
+            "type": "string"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/PlaylistOwner"
+          },
+          "sharing": {
+            "$ref": "#/components/schemas/PlaylistSharing"
+          },
+          "track_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Every entry, including missing ones."
+          },
+          "updated_at": {
             "type": "string"
           }
         }
@@ -5520,7 +6324,7 @@
           },
           "type": {
             "type": "string",
-            "description": "`artist`, `person`, `release_group`, `track`, `work`, `label`, `place`."
+            "description": "`artist`, `person`, `release_group`, `track`, `work`, `label`, `place`, `playlist`."
           }
         }
       },
@@ -5566,7 +6370,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "Playlists: \"12 tracks\", or \"Owner name · 12 tracks\" for one shared by another user."
           }
         }
       },
@@ -5662,6 +6467,7 @@
           "enabled",
           "switched_off",
           "off_in_config",
+          "needs_key",
           "requests",
           "cache_hits"
         ],
@@ -5685,6 +6491,10 @@
               "string",
               "null"
             ]
+          },
+          "needs_key": {
+            "type": "boolean",
+            "description": "Lacks a key or token it cannot work without (set one under API keys)."
           },
           "off_in_config": {
             "type": "boolean",
@@ -5803,6 +6613,13 @@
               "null"
             ]
           },
+          "artist_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The first artist in the track's credit."
+          },
           "cover_image_id": {
             "type": [
               "string",
@@ -5897,6 +6714,34 @@
           },
           "source": {
             "type": "string"
+          }
+        }
+      },
+      "UpdatePlaylist": {
+        "type": "object",
+        "description": "Owner only. Absent fields stay as they are; an empty `description` removes it.",
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sharing": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PlaylistSharing"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -6180,6 +7025,10 @@
     {
       "name": "library",
       "description": "Browse the library"
+    },
+    {
+      "name": "playlists",
+      "description": "Playlists: private, or shared read-only or editable (AUTH-007)"
     },
     {
       "name": "images",

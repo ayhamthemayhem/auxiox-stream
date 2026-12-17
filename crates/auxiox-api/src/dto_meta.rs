@@ -318,6 +318,8 @@ pub struct PlayableTrack {
     pub cover_image_id: Option<String>,
     pub title: String,
     pub artist_credit: Option<String>,
+    /// The first artist in the track's credit, for a link from "now playing".
+    pub artist_id: Option<String>,
     pub disc: i64,
     pub position: i64,
     pub length_ms: Option<i64>,
@@ -649,6 +651,7 @@ pub struct SearchQuery {
 pub struct SearchHit {
     pub id: String,
     pub name: String,
+    /// Playlists: "12 tracks", or "Owner name · 12 tracks" for one shared by another user.
     pub subtitle: Option<String>,
     pub image_id: Option<String>,
     pub score: f64,
@@ -660,7 +663,7 @@ pub struct SearchHit {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct SearchGroup {
-    /// `artist`, `person`, `release_group`, `track`, `work`, `label`, `place`.
+    /// `artist`, `person`, `release_group`, `track`, `work`, `label`, `place`, `playlist`.
     #[serde(rename = "type")]
     pub kind: String,
     pub hits: Vec<SearchHit>,
@@ -685,6 +688,8 @@ pub struct SourceInfo {
     pub switched_off: bool,
     /// Switched off in the config file.
     pub off_in_config: bool,
+    /// Lacks a key or token it cannot work without (set one under API keys).
+    pub needs_key: bool,
     pub requests: u64,
     pub cache_hits: u64,
     pub last_error: Option<String>,

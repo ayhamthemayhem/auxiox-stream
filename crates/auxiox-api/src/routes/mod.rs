@@ -3,6 +3,7 @@ pub mod auth;
 pub mod images;
 pub mod library;
 pub mod pages;
+pub mod playlists;
 pub mod review;
 pub mod search;
 pub mod sources;

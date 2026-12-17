@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT a.id, a.name, a.sort_name, a.disambiguation, a.album_count, a.track_count,\n                  (SELECT rg.cover_image_id FROM artist_credit_name acn\n                   JOIN release_group rg ON rg.artist_credit_id = acn.artist_credit_id\n                   WHERE acn.artist_id = a.id AND rg.in_library = 1 AND rg.cover_image_id IS NOT NULL\n                   ORDER BY rg.year DESC LIMIT 1) AS \"cover_image_id?: String\"\n           FROM artist a\n           WHERE a.in_library = 1 AND (NOT ?1 OR (a.sort_name, a.id) > (?2, ?3))\n           ORDER BY a.sort_name, a.id LIMIT ?4",
+  "query": "SELECT a.id, a.name, a.sort_name, a.disambiguation, a.album_count, a.track_count,\n                  (SELECT COUNT(DISTINCT r.release_group_id) FROM credit c JOIN release r ON r.id = c.release_id\n                   WHERE c.artist_id = a.id) AS \"credited_album_count!: i64\",\n                  (SELECT rg.cover_image_id FROM artist_credit_name acn\n                   JOIN release_group rg ON rg.artist_credit_id = acn.artist_credit_id\n                   WHERE acn.artist_id = a.id AND rg.in_library = 1 AND rg.cover_image_id IS NOT NULL\n                   ORDER BY rg.year DESC LIMIT 1) AS \"cover_image_id?: String\"\n           FROM artist a\n           WHERE a.in_library = 1 AND (NOT ?1 OR (a.sort_name, a.id) > (?2, ?3))\n             AND (NOT ?5 OR a.album_count > 0 OR a.track_count > 0)\n             AND (?6 IS NULL OR ?6 = CASE WHEN upper(substr(a.sort_name, 1, 1)) BETWEEN 'A' AND 'Z'\n                                         THEN upper(substr(a.sort_name, 1, 1)) ELSE '#' END)\n           ORDER BY a.sort_name, a.id LIMIT ?4",
   "describe": {
     "columns": [
       {
@@ -70,8 +70,14 @@
         }
       },
       {
-        "name": "cover_image_id?: String",
+        "name": "credited_album_count!: i64",
         "ordinal": 6,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "cover_image_id?: String",
+        "ordinal": 7,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -82,7 +88,7 @@
       }
     ],
     "parameters": {
-      "Right": 4
+      "Right": 6
     },
     "nullable": [
       false,
@@ -91,8 +97,9 @@
       true,
       false,
       false,
+      false,
       true
     ]
   },
-  "hash": "94d4a195e7ff94594ccb6209854f45731f49da111a8cff4ccef9c610ac324df3"
+  "hash": "855f65cbb3219b861a1c96003a83e9f0ae1bd3d25c48e2e3c5022505e22ebb57"
 }

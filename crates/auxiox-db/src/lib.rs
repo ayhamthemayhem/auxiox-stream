@@ -14,6 +14,7 @@ pub mod library;
 pub mod matching;
 pub mod metadata;
 pub mod pages;
+pub mod playlists;
 pub mod search;
 pub mod secrets;
 pub mod users;

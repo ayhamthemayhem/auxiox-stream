@@ -1,0 +1,402 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT e.id AS \"id!\", e.position AS \"position!: i64\", e.added_at AS \"added_at!: i64\",\n                  u.display_name AS \"added_by_name?\", e.title AS \"snapshot_title!\",\n                  e.artist_credit AS \"snapshot_artist_credit?\", e.length_ms AS \"snapshot_length_ms?: i64\",\n                  t.id AS \"track_id?\", t.title AS \"track_title?\", ac.name AS \"artist_credit?\",\n                  (SELECT acn.artist_id FROM artist_credit_name acn WHERE acn.artist_credit_id = t.artist_credit_id ORDER BY acn.position LIMIT 1) AS \"artist_id?\",\n                  t.length_ms AS \"track_length_ms?: i64\", m.position AS \"disc?: i64\", t.position AS \"track_position?: i64\",\n                  r.id AS \"release_id?\", r.title AS \"release_title?\", r.release_group_id AS \"release_group_id?\",\n                  r.cover_image_id AS \"cover_image_id?\",\n                  f.id AS \"file_id?\", f.container AS \"container?\", f.codec AS \"codec?\", f.sample_rate AS \"sample_rate?: i64\",\n                  f.bit_depth AS \"bit_depth?: i64\", f.channels AS \"channels?: i64\", f.bitrate AS \"bitrate?: i64\",\n                  f.is_lossless AS \"is_lossless?: bool\", f.is_dsd AS \"is_dsd?: bool\", f.dsd_rate AS \"dsd_rate?: i64\",\n                  f.duration_ms AS \"duration_ms?: i64\", f.size AS \"size?: i64\",\n                  COALESCE(f.bpm, (SELECT max(x.bpm) FROM file_track_link b JOIN audio_file x ON x.id = b.audio_file_id\n                                   WHERE b.track_id = t.id AND x.deleted_at IS NULL)) AS \"bpm?: f64\",\n                  COALESCE(f.tag_bpm, (SELECT max(x.tag_bpm) FROM file_track_link b JOIN audio_file x ON x.id = b.audio_file_id\n                                       WHERE b.track_id = t.id AND x.deleted_at IS NULL)) AS \"tag_bpm?: f64\",\n                  COALESCE(f.musical_key, (SELECT max(x.musical_key) FROM file_track_link b\n                                           JOIN audio_file x ON x.id = b.audio_file_id\n                                           WHERE b.track_id = t.id AND x.deleted_at IS NULL)) AS \"musical_key?: i64\",\n                  COALESCE(f.tag_key, (SELECT max(x.tag_key) FROM file_track_link b JOIN audio_file x ON x.id = b.audio_file_id\n                                       WHERE b.track_id = t.id AND x.deleted_at IS NULL)) AS \"tag_key?: i64\"\n           FROM playlist_entry e\n           LEFT JOIN user u ON u.id = e.added_by\n           LEFT JOIN audio_file f ON f.id = e.play_file_id\n           LEFT JOIN file_track_link l ON l.audio_file_id = f.id\n           LEFT JOIN track t ON t.id = l.track_id\n           LEFT JOIN medium m ON m.id = t.medium_id\n           LEFT JOIN release r ON r.id = m.release_id\n           LEFT JOIN artist_credit ac ON ac.id = t.artist_credit_id\n           WHERE e.playlist_id = ?1\n           ORDER BY e.position",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "playlist_item",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "position!: i64",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "playlist_item",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "name": "added_at!: i64",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "playlist_item",
+            "name": "added_at"
+          }
+        }
+      },
+      {
+        "name": "added_by_name?",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "user",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "name": "snapshot_title!",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "playlist_item",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "snapshot_artist_credit?",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "playlist_item",
+            "name": "artist_credit"
+          }
+        }
+      },
+      {
+        "name": "snapshot_length_ms?: i64",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "playlist_item",
+            "name": "length_ms"
+          }
+        }
+      },
+      {
+        "name": "track_id?",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "track",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "track_title?",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "track",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "artist_credit?",
+        "ordinal": 9,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "artist_id?",
+        "ordinal": 10,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit_name",
+            "name": "artist_id"
+          }
+        }
+      },
+      {
+        "name": "track_length_ms?: i64",
+        "ordinal": 11,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "track",
+            "name": "length_ms"
+          }
+        }
+      },
+      {
+        "name": "disc?: i64",
+        "ordinal": 12,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "medium",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "name": "track_position?: i64",
+        "ordinal": 13,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "track",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "name": "release_id?",
+        "ordinal": 14,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "release_title?",
+        "ordinal": 15,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "release_group_id?",
+        "ordinal": 16,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "release_group_id"
+          }
+        }
+      },
+      {
+        "name": "cover_image_id?",
+        "ordinal": 17,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "cover_image_id"
+          }
+        }
+      },
+      {
+        "name": "file_id?",
+        "ordinal": 18,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "container?",
+        "ordinal": 19,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "container"
+          }
+        }
+      },
+      {
+        "name": "codec?",
+        "ordinal": 20,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "codec"
+          }
+        }
+      },
+      {
+        "name": "sample_rate?: i64",
+        "ordinal": 21,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "sample_rate"
+          }
+        }
+      },
+      {
+        "name": "bit_depth?: i64",
+        "ordinal": 22,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "bit_depth"
+          }
+        }
+      },
+      {
+        "name": "channels?: i64",
+        "ordinal": 23,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "channels"
+          }
+        }
+      },
+      {
+        "name": "bitrate?: i64",
+        "ordinal": 24,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "bitrate"
+          }
+        }
+      },
+      {
+        "name": "is_lossless?: bool",
+        "ordinal": 25,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "is_lossless"
+          }
+        }
+      },
+      {
+        "name": "is_dsd?: bool",
+        "ordinal": 26,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "is_dsd"
+          }
+        }
+      },
+      {
+        "name": "dsd_rate?: i64",
+        "ordinal": 27,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "dsd_rate"
+          }
+        }
+      },
+      {
+        "name": "duration_ms?: i64",
+        "ordinal": 28,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "duration_ms"
+          }
+        }
+      },
+      {
+        "name": "size?: i64",
+        "ordinal": 29,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "size"
+          }
+        }
+      },
+      {
+        "name": "bpm?: f64",
+        "ordinal": 30,
+        "type_info": "Float",
+        "origin": "Expression"
+      },
+      {
+        "name": "tag_bpm?: f64",
+        "ordinal": 31,
+        "type_info": "Float",
+        "origin": "Expression"
+      },
+      {
+        "name": "musical_key?: i64",
+        "ordinal": 32,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "tag_key?: i64",
+        "ordinal": 33,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "32ded978292893a6ad5a3d12dcf5e1d57bdd65af234a1b3ca16d0a26c9689a55"
+}

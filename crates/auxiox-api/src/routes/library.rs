@@ -1,6 +1,6 @@
 //! Library browsing from tag-derived entities (SCAN-004).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use auxiox_core::quality::{FileQuality, file_label};
 use auxiox_core::tags::TagView;
@@ -114,8 +114,10 @@ pub async fn album(
         Some(c) => credit(browse::credit_names(&state.db, c).await?),
         None => vec![],
     };
-    let editions: Vec<Edition> = browse::editions(&state.db, &id)
-        .await?
+    let rows = browse::editions(&state.db, &id).await?;
+    let (choice, global) = auxiox_db::pages::preferred_edition(&state.db, &id, &a.user_id).await?;
+    let preferred = preferred_edition(&rows, choice.as_deref(), global.as_deref());
+    let editions: Vec<Edition> = rows
         .into_iter()
         .map(|e| Edition {
             labels: labels(e.labels.as_deref()),
@@ -136,24 +138,6 @@ pub async fn album(
             mbid: e.mbid,
         })
         .collect();
-    // ED-003: the user's choice, the admin's choice, then the highest-quality complete
-    // edition, then the earliest.
-    let (choice, global) = auxiox_db::pages::preferred_edition(&state.db, &id, &a.user_id).await?;
-    let playable = |rid: &Option<String>| {
-        rid.as_ref().filter(|rid| editions.iter().any(|e| &e.id == *rid && e.in_library)).cloned()
-    };
-    let automatic = editions
-        .iter()
-        .filter(|e| e.in_library)
-        .max_by(|a, b| {
-            let complete = |e: &Edition| e.local_track_count >= e.track_count;
-            complete(a)
-                .cmp(&complete(b))
-                .then(quality_rank(a.quality.as_deref()).cmp(&quality_rank(b.quality.as_deref())))
-                .then(b.date.cmp(&a.date))
-        })
-        .map(|e| e.id.clone());
-    let preferred = playable(&choice).or_else(|| playable(&global)).or(automatic);
     let ov = Overrides::load(&state, "release_group", std::slice::from_ref(&rg.id), &a.user_id).await?;
     let mut title = rg.title;
     ov.apply(&rg.id, "title", &mut title);
@@ -183,6 +167,29 @@ pub async fn album(
         overrides: ov.into_list(),
     };
     Ok(json_etag(&headers, &detail))
+}
+
+/// ED-003: the edition "play the album" uses: the user's choice, the admin's choice, then
+/// the highest-quality complete edition, then the earliest. Only editions in the library.
+pub(crate) fn preferred_edition(
+    editions: &[browse::EditionRow],
+    choice: Option<&str>,
+    global: Option<&str>,
+) -> Option<String> {
+    let playable =
+        |rid: Option<&str>| rid.filter(|rid| editions.iter().any(|e| e.id == *rid && e.in_library)).map(String::from);
+    let automatic = editions
+        .iter()
+        .filter(|e| e.in_library)
+        .max_by(|a, b| {
+            let complete = |e: &browse::EditionRow| e.local_track_count >= e.track_count;
+            complete(a)
+                .cmp(&complete(b))
+                .then(quality_rank(a.quality.as_deref()).cmp(&quality_rank(b.quality.as_deref())))
+                .then(b.date.cmp(&a.date))
+        })
+        .map(|e| e.id.clone());
+    playable(choice).or_else(|| playable(global)).or(automatic)
 }
 
 fn quality_rank(q: Option<&str>) -> (u8, u32) {
@@ -360,16 +367,29 @@ pub async fn release(
     Ok(json_etag(&headers, &detail))
 }
 
-#[utoipa::path(get, path = "/api/v1/library/artists", tag = "library", params(PageQuery),
-    responses((status = 200, body = ArtistPage)))]
+#[utoipa::path(get, path = "/api/v1/library/artists", tag = "library", params(ArtistsQuery),
+    responses((status = 200, body = ArtistPage), (status = 400, body = crate::error::Problem)))]
 pub async fn artists(
     State(state): State<AppState>,
     _a: Auth,
-    Query(q): Query<PageQuery>,
+    Query(q): Query<ArtistsQuery>,
 ) -> ApiResult<Json<ArtistPage>> {
     let limit = clamp_limit(q.limit);
     let cursor = decode_cursor(q.cursor.as_deref())?;
-    let rows = browse::artists(&state.db, cursor.as_ref().map(|(k, i)| (k.as_str(), i.as_str())), limit + 1).await?;
+    let letter = match q.letter.as_deref() {
+        None | Some("") => None,
+        Some("#") => Some("#".to_owned()),
+        Some(l) if l.len() == 1 && l.chars().all(|c| c.is_ascii_alphabetic()) => Some(l.to_ascii_uppercase()),
+        Some(_) => return Err(ApiError::bad_request("letter must be one of A–Z or #")),
+    };
+    let rows = browse::artists(
+        &state.db,
+        cursor.as_ref().map(|(k, i)| (k.as_str(), i.as_str())),
+        limit + 1,
+        q.who.unwrap_or_default() == ArtistsWho::Own,
+        letter.as_deref(),
+    )
+    .await?;
     let more = rows.len() as i64 > limit;
     let items: Vec<_> = rows.into_iter().take(limit as usize).collect();
     let next_cursor = if more { items.last().map(|r| encode_cursor(&r.sort_name, &r.id)) } else { None };
@@ -383,6 +403,7 @@ pub async fn artists(
                 disambiguation: a.disambiguation,
                 album_count: a.album_count,
                 track_count: a.track_count,
+                credited_album_count: a.credited_album_count,
                 image_id: a.cover_image_id,
             })
             .collect(),
@@ -445,6 +466,32 @@ pub async fn artist(
     Ok(json_etag(&headers, &detail))
 }
 
+/// "Play all" on an artist page: every track with a file on the artist's own albums (main
+/// credit), oldest album first, then by disc and position. Each album plays its preferred
+/// edition (ED-003), and a recording on several albums plays once, on the first.
+#[utoipa::path(get, path = "/api/v1/library/artists/{id}/tracks", tag = "library", params(("id" = String, Path)),
+    responses((status = 200, body = Vec<PlayableTrack>), (status = 404, body = crate::error::Problem)))]
+pub async fn artist_tracks(
+    State(state): State<AppState>,
+    a: Auth,
+    Path(id): Path<String>,
+) -> ApiResult<Json<Vec<PlayableTrack>>> {
+    browse::artist(&state.db, &id).await?.ok_or_else(|| ApiError::not_found("artist"))?;
+    let mut recordings = HashSet::new();
+    let mut rows = Vec::new();
+    for album in browse::artist_album_ids(&state.db, &id).await? {
+        let editions = browse::editions(&state.db, &album).await?;
+        let (choice, global) = auxiox_db::pages::preferred_edition(&state.db, &album, &a.user_id).await?;
+        let Some(edition) = preferred_edition(&editions, choice.as_deref(), global.as_deref()) else { continue };
+        for (recording, track) in browse::release_playable_tracks(&state.db, &edition).await? {
+            if recording.is_none_or(|r| recordings.insert(r)) {
+                rows.push(track);
+            }
+        }
+    }
+    Ok(Json(pages::playable(&state, rows).await?))
+}
+
 /// Every track with a file, sortable and filterable by tempo and key (SCAN-009).
 #[utoipa::path(get, path = "/api/v1/library/tracks", tag = "library", params(TrackListQuery),
     responses((status = 200, body = TrackPage)))]
@@ -487,6 +534,7 @@ pub async fn tracks(
                 id: t.id,
                 title: t.title,
                 artist_credit: t.artist_credit,
+                artist_id: t.artist_id,
                 release_id: t.release_id,
                 release_title: t.release_title,
                 album_id: t.release_group_id,

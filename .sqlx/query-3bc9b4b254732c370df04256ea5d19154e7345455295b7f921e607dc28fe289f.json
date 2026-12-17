@@ -1,0 +1,33 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT playlist_id AS \"playlist_id!\", COUNT(*) AS \"n!: i64\" FROM playlist_item\n           WHERE playlist_id IN (SELECT value FROM json_each(?1)) GROUP BY playlist_id",
+  "describe": {
+    "columns": [
+      {
+        "name": "playlist_id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "playlist_item",
+            "name": "playlist_id"
+          }
+        }
+      },
+      {
+        "name": "n!: i64",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "3bc9b4b254732c370df04256ea5d19154e7345455295b7f921e607dc28fe289f"
+}

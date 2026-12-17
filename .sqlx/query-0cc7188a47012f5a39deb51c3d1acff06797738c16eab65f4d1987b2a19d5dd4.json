@@ -1,0 +1,86 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT t.id AS \"id!\", t.title AS \"title!\", ac.name AS \"artist_credit?\", t.length_ms AS \"length_ms?: i64\",\n                  f.id AS \"file_id?\", f.duration_ms AS \"duration_ms?: i64\"\n           FROM track t\n           LEFT JOIN artist_credit ac ON ac.id = t.artist_credit_id\n           LEFT JOIN audio_file f ON f.id = (\n               SELECT l.audio_file_id FROM file_track_link l JOIN audio_file x ON x.id = l.audio_file_id\n               WHERE l.track_id = t.id AND x.deleted_at IS NULL\n               ORDER BY x.is_lossless DESC, x.sample_rate DESC, x.id LIMIT 1)\n           WHERE t.id IN (SELECT value FROM json_each(?1))",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "track",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "title!",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "track",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "artist_credit?",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "length_ms?: i64",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "track",
+            "name": "length_ms"
+          }
+        }
+      },
+      {
+        "name": "file_id?",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "duration_ms?: i64",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "duration_ms"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "0cc7188a47012f5a39deb51c3d1acff06797738c16eab65f4d1987b2a19d5dd4"
+}

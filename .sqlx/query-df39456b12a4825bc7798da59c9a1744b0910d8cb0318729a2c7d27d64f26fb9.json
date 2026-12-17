@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE playlist_item SET position = j.key\n         FROM json_each(?2) AS j\n         WHERE playlist_item.playlist_id = ?1 AND playlist_item.id = j.value",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "df39456b12a4825bc7798da59c9a1744b0910d8cb0318729a2c7d27d64f26fb9"
+}

@@ -1,0 +1,50 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT f.id AS \"id!\", l.track_id AS \"track_id?\", f.duration_ms AS \"duration_ms!: i64\"\n           FROM audio_file f LEFT JOIN file_track_link l ON l.audio_file_id = f.id\n           WHERE f.id IN (SELECT value FROM json_each(?1)) AND f.deleted_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "track_id?",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "file_track_link",
+            "name": "track_id"
+          }
+        }
+      },
+      {
+        "name": "duration_ms!: i64",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "duration_ms"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "464a6b83c6286e14d073286353ae21430af3512e7db199b642b9bdd8ce7460e0"
+}

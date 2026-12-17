@@ -234,6 +234,17 @@ impl Settings {
     }
 
     /// Why `source` is switched off by these settings, if it is (offline mode aside).
+    /// Whether the source lacks a key or token it cannot work without (Discogs, AcoustID
+    /// and Last.fm).
+    pub fn needs_key(&self, source: Source) -> bool {
+        match source {
+            Source::Discogs => self.discogs_token().is_none(),
+            Source::AcoustId => self.acoustid_app_key().is_none() || self.acoustid_user_key().is_none(),
+            Source::LastFm => self.lastfm_api_key().is_none(),
+            _ => false,
+        }
+    }
+
     pub fn disabled_reason(&self, source: Source) -> Option<String> {
         if self.disabled_sources.contains(&source) {
             return Some(format!("{} is switched off in the settings", source.as_str()));
@@ -1137,6 +1148,15 @@ mod tests {
         let s = Settings { disabled_sources: vec![Source::Wikipedia], ..Settings::default() };
         assert!(s.disabled_reason(Source::Wikipedia).is_some());
         assert!(s.disabled_reason(Source::MusicBrainz).is_none());
+    }
+
+    #[test]
+    fn keyless_sources_need_a_key() {
+        let s = Settings::default();
+        for source in [Source::Discogs, Source::AcoustId, Source::LastFm] {
+            assert!(s.needs_key(source), "{source:?}");
+        }
+        assert!(!s.needs_key(Source::MusicBrainz) && !s.needs_key(Source::Wikipedia));
     }
 
     #[test]

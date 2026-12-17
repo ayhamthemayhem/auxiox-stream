@@ -1,0 +1,38 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT i.track_id AS \"hint?\", l.track_id AS \"current?\"\n               FROM playlist_item i\n               LEFT JOIN audio_file f ON f.id = i.audio_file_id AND f.deleted_at IS NULL\n               LEFT JOIN file_track_link l ON l.audio_file_id = f.id\n               WHERE i.playlist_id = ?1",
+  "describe": {
+    "columns": [
+      {
+        "name": "hint?",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "playlist_item",
+            "name": "track_id"
+          }
+        }
+      },
+      {
+        "name": "current?",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "file_track_link",
+            "name": "track_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true,
+      true
+    ]
+  },
+  "hash": "2cfe1354c00ce7ba1e9bb06a7163076999749c088eef1fd85a9b66a9f5dc77bf"
+}

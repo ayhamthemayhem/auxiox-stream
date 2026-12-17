@@ -483,6 +483,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/library/artists/{id}/tracks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * "Play all" on an artist page: every track with a file on the artist's own albums (main
+         *     credit), oldest album first, then by disc and position. Each album plays its preferred
+         *     edition (ED-003), and a recording on several albums plays once, on the first.
+         */
+        get: operations["artist_tracks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/library/artists/{id}/works": {
         parameters: {
             query?: never;
@@ -696,6 +717,100 @@ export interface paths {
         };
         get: operations["work"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/playlists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's playlists, most recently changed first, then the ones other users share. */
+        get: operations["list_playlists"];
+        put?: never;
+        /** Creates a playlist, optionally with its first entries ("save these tracks as a playlist"). */
+        post: operations["create_playlist"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/playlists/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A playlist with its entries. Entries that nothing plays any more stay, marked `missing`. */
+        get: operations["get_playlist"];
+        put?: never;
+        post?: never;
+        /** Deletes a playlist (owner only). */
+        delete: operations["delete_playlist"];
+        options?: never;
+        head?: never;
+        /** Renames, describes or shares a playlist (owner only). */
+        patch: operations["update_playlist"];
+        trace?: never;
+    };
+    "/api/v1/playlists/{id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adds tracks at a position (default: the end). Unknown tracks or files are refused with
+         *     400 and nothing is added.
+         */
+        post: operations["add_playlist_items"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/playlists/{id}/items/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Removes entries. IDs that are not in the playlist (already removed) are ignored. */
+        post: operations["remove_playlist_items"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/playlists/{id}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Puts the entries in a new order: drag and drop, keyboard moves, "harmonic order". The
+         *     list must be exactly the playlist's entries; if someone changed them meanwhile, 409.
+         */
+        put: operations["reorder_playlist"];
         post?: never;
         delete?: never;
         options?: never;
@@ -955,6 +1070,19 @@ export interface components {
             assignments?: components["schemas"]["FileAssignment"][] | null;
             candidate_id: string;
         };
+        AddPlaylistItems: {
+            /**
+             * @description Default true. False leaves out tracks the playlist already has (and repeats within
+             *     `items`), counted in `skipped_duplicates`.
+             */
+            allow_duplicates?: boolean | null;
+            items: components["schemas"]["PlaylistItemRef"][];
+            /**
+             * Format: int64
+             * @description 0-based index to insert at; absent (or past the end) appends.
+             */
+            position?: number | null;
+        };
         /**
          * @description Album page sections that need the metadata sources: ED-004 other editions are in
          *     `AlbumDetail.editions` with `in_library = false`.
@@ -1082,6 +1210,12 @@ export interface components {
         ArtistCard: {
             /** Format: int64 */
             album_count: number;
+            /**
+             * Format: int64
+             * @description Albums that credit the artist (playing, producing, writing…): what a credited-only
+             *     person shows instead of their own albums.
+             */
+            credited_album_count: number;
             disambiguation?: string | null;
             id: string;
             image_id?: string | null;
@@ -1115,6 +1249,8 @@ export interface components {
             items: components["schemas"]["ArtistCard"][];
             next_cursor?: string | null;
         };
+        /** @enum {string} */
+        ArtistsWho: "own" | "all";
         AuthStatus: {
             /** @description True until the first admin has been created (AUTH-001). */
             setup_required: boolean;
@@ -1181,6 +1317,14 @@ export interface components {
         Count: {
             /** Format: int64 */
             count: number;
+        };
+        CreatePlaylist: {
+            description?: string | null;
+            /** @description First entries, in order ("save these tracks as a playlist"). At most 10 000. */
+            items?: components["schemas"]["PlaylistItemRef"][];
+            /** @description 1–200 characters after trimming. */
+            name: string;
+            sharing?: components["schemas"]["PlaylistSharing"] | null;
         };
         CreateUser: {
             display_name?: string | null;
@@ -1671,6 +1815,8 @@ export interface components {
             /** @description The album (release group) and edition the track is on, for "now playing". */
             album_id: string;
             artist_credit?: string | null;
+            /** @description The first artist in the track's credit, for a link from "now playing". */
+            artist_id?: string | null;
             cover_image_id?: string | null;
             /** Format: int64 */
             disc: number;
@@ -1685,6 +1831,100 @@ export interface components {
             release_title: string;
             title: string;
             track_id: string;
+        };
+        /** @description A playlist with its entries in order. */
+        PlaylistDetail: components["schemas"]["PlaylistSummary"] & {
+            items: components["schemas"]["PlaylistEntry"][];
+        };
+        /**
+         * @description One entry of a playlist. It keeps its place when nothing plays it any more: then
+         *     `missing` is true, `track` is absent and the text is what it showed when it was added.
+         */
+        PlaylistEntry: {
+            added_at: string;
+            added_by_name?: string | null;
+            artist_credit?: string | null;
+            item_id: string;
+            /** Format: int64 */
+            length_ms?: number | null;
+            missing: boolean;
+            /**
+             * Format: int64
+             * @description 0-based.
+             */
+            position: number;
+            title: string;
+            track?: components["schemas"]["PlayableTrack"] | null;
+        };
+        /** @description Entry IDs: the ones to remove, or every entry in its new order. */
+        PlaylistItemIds: {
+            item_ids: string[];
+        };
+        /**
+         * @description A track to put in a playlist. Without `file_id`, its best copy is used (as in the track
+         *     list); with one, that copy (it must play this track).
+         */
+        PlaylistItemRef: {
+            file_id?: string | null;
+            /**
+             * @description Client-chosen entry ID (OFF-004): 1–64 letters, digits, `-` or `_`, e.g. a ULID.
+             *     An ID already in the playlist makes a retried request add nothing twice.
+             */
+            item_id?: string | null;
+            track_id: string;
+        };
+        PlaylistItemsAdded: {
+            /** Format: int64 */
+            added: number;
+            /**
+             * Format: int64
+             * @description Entries whose `item_id` the playlist already has (a retried request, OFF-004).
+             */
+            already_present: number;
+            playlist: components["schemas"]["PlaylistSummary"];
+            /** Format: int64 */
+            skipped_duplicates: number;
+        };
+        PlaylistOwner: {
+            display_name: string;
+            id: string;
+        };
+        /**
+         * @description Who sees a playlist besides its owner: nobody, every user (read-only), or every user
+         *     with the right to add, remove and reorder entries (not to rename, share or delete).
+         * @enum {string}
+         */
+        PlaylistSharing: "private" | "read" | "edit";
+        /** @description A playlist in lists, and the head of its page. */
+        PlaylistSummary: {
+            /** @description The caller may add, remove and reorder entries (owner, or shared with `edit`). */
+            can_edit: boolean;
+            /** @description Up to four distinct album covers, in entry order, for a 2×2 mosaic. */
+            cover_image_ids: string[];
+            created_at: string;
+            description?: string | null;
+            /**
+             * Format: int64
+             * @description Total length of the playable entries.
+             */
+            duration_ms: number;
+            id: string;
+            /** @description The caller owns it: may also rename, share and delete it. */
+            is_owner: boolean;
+            /**
+             * Format: int64
+             * @description Entries that no file on disk plays now (shown greyed, DM-002).
+             */
+            missing_count: number;
+            name: string;
+            owner: components["schemas"]["PlaylistOwner"];
+            sharing: components["schemas"]["PlaylistSharing"];
+            /**
+             * Format: int64
+             * @description Every entry, including missing ones.
+             */
+            track_count: number;
+            updated_at: string;
         };
         PreferredEditionBody: {
             /** @description The admin's choice for everyone (ED-003) instead of the user's own. */
@@ -1848,7 +2088,7 @@ export interface components {
         };
         SearchGroup: {
             hits: components["schemas"]["SearchHit"][];
-            /** @description `artist`, `person`, `release_group`, `track`, `work`, `label`, `place`. */
+            /** @description `artist`, `person`, `release_group`, `track`, `work`, `label`, `place`, `playlist`. */
             type: string;
         };
         SearchHit: {
@@ -1861,6 +2101,7 @@ export interface components {
             release_id?: string | null;
             /** Format: double */
             score: number;
+            /** @description Playlists: "12 tracks", or "Owner name · 12 tracks" for one shared by another user. */
             subtitle?: string | null;
         };
         SearchResults: {
@@ -1892,6 +2133,8 @@ export interface components {
             enabled: boolean;
             last_error?: string | null;
             last_error_at?: string | null;
+            /** @description Lacks a key or token it cannot work without (set one under API keys). */
+            needs_key: boolean;
             /** @description Switched off in the config file. */
             off_in_config: boolean;
             reason?: string | null;
@@ -1925,6 +2168,8 @@ export interface components {
         TrackItem: {
             album_id: string;
             artist_credit?: string | null;
+            /** @description The first artist in the track's credit. */
+            artist_id?: string | null;
             cover_image_id?: string | null;
             /** Format: int64 */
             disc: number;
@@ -1952,6 +2197,12 @@ export interface components {
             last_seen: string;
             role_raw: string;
             source: string;
+        };
+        /** @description Owner only. Absent fields stay as they are; an empty `description` removes it. */
+        UpdatePlaylist: {
+            description?: string | null;
+            name?: string | null;
+            sharing?: components["schemas"]["PlaylistSharing"] | null;
         };
         /** @description State of the self-updater (docs/updates.md). */
         UpdateStatus: {
@@ -2670,6 +2921,13 @@ export interface operations {
                 cursor?: string;
                 /** @description Page size, 1–500 (default 100). */
                 limit?: number;
+                /**
+                 * @description `own`: only artists with albums or tracks of their own; `all` (default): also people
+                 *     who are only credited on tracks.
+                 */
+                who?: components["schemas"]["ArtistsWho"];
+                /** @description Only names (by sort name) starting with this letter, A–Z, or `#` for anything else. */
+                letter?: string;
             };
             header?: never;
             path?: never;
@@ -2683,6 +2941,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ArtistPage"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -2761,6 +3027,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlayableTrack"][];
+                };
+            };
+        };
+    };
+    artist_tracks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayableTrack"][];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -3152,6 +3447,316 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_playlists: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistSummary"][];
+                };
+            };
+        };
+    };
+    create_playlist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePlaylist"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistSummary"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_playlist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_playlist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_playlist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePlaylist"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistSummary"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_playlist_items: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddPlaylistItems"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistItemsAdded"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    remove_playlist_items: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaylistItemIds"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistSummary"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reorder_playlist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaylistItemIds"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistSummary"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

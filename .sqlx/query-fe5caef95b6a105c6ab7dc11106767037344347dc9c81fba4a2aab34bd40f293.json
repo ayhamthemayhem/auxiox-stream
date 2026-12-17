@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE playlist_item SET position = -1 - position WHERE playlist_id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "fe5caef95b6a105c6ab7dc11106767037344347dc9c81fba4a2aab34bd40f293"
+}

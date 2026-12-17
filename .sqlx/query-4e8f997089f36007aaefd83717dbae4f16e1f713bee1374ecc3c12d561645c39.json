@@ -1,0 +1,59 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT e.playlist_id AS \"playlist_id!\", r.cover_image_id AS \"cover_image_id?\", COUNT(*) AS \"n!: i64\",\n                  SUM(COALESCE(t.length_ms, f.duration_ms)) AS \"duration_ms!: i64\", MIN(e.position) AS \"first!: i64\"\n           FROM playlist_entry e\n           JOIN audio_file f ON f.id = e.play_file_id\n           JOIN file_track_link l ON l.audio_file_id = f.id\n           JOIN track t ON t.id = l.track_id\n           JOIN medium m ON m.id = t.medium_id\n           JOIN release r ON r.id = m.release_id\n           WHERE e.playlist_id IN (SELECT value FROM json_each(?1))\n           GROUP BY e.playlist_id, r.cover_image_id\n           ORDER BY e.playlist_id, MIN(e.position)",
+  "describe": {
+    "columns": [
+      {
+        "name": "playlist_id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "playlist_item",
+            "name": "playlist_id"
+          }
+        }
+      },
+      {
+        "name": "cover_image_id?",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release",
+            "name": "cover_image_id"
+          }
+        }
+      },
+      {
+        "name": "n!: i64",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "duration_ms!: i64",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "first!: i64",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "4e8f997089f36007aaefd83717dbae4f16e1f713bee1374ecc3c12d561645c39"
+}

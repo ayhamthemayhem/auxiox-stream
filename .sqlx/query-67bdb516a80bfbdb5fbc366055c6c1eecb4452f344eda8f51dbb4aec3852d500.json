@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT rg.id AS \"id!\" FROM release_group rg\n           WHERE rg.in_library = 1\n             AND rg.artist_credit_id IN (SELECT artist_credit_id FROM artist_credit_name WHERE artist_id = ?1)\n           ORDER BY COALESCE(rg.first_release_date, CAST(rg.year AS TEXT)) IS NULL,\n                    COALESCE(rg.first_release_date, CAST(rg.year AS TEXT)), rg.sort_title, rg.id",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "67bdb516a80bfbdb5fbc366055c6c1eecb4452f344eda8f51dbb4aec3852d500"
+}
