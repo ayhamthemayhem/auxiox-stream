@@ -2,6 +2,7 @@
 
 mod config;
 mod runtime;
+mod tools;
 mod update;
 
 use std::io::Write;
@@ -116,11 +117,15 @@ fn init_tracing() {
 struct Control {
     wake: Arc<Notify>,
     updater: Arc<Updater>,
+    tools: Arc<tools::Tools>,
 }
 
 impl ServerControl for Control {
     fn wake_jobs(&self) {
         self.wake.notify_waiters();
+    }
+    fn ffmpeg(&self) -> Option<auxiox_api::FfmpegStatus> {
+        self.tools.ffmpeg_status()
     }
     fn update_status(&self) -> UpdateStatus {
         self.updater.status()
@@ -170,8 +175,12 @@ async fn serve(cfg: Config, config_file: Option<PathBuf>) -> Result<()> {
     let db = auxiox_db::Db::open(&cfg.db_path()).await.context("cannot open the database")?;
     info!(path = %cfg.db_path().display(), "database ready");
 
+    // The analysis pass needs ffmpeg for some formats: say now if it is missing.
+    let tools = Arc::new(tools::Tools::new(cfg.transcode.ffmpeg_path.clone()));
+    tools.check_ffmpeg().await;
+
     let wake = Arc::new(Notify::new());
-    let control = Arc::new(Control { wake: wake.clone(), updater: updater.clone() });
+    let control = Arc::new(Control { wake: wake.clone(), updater: updater.clone(), tools: tools.clone() });
     let roots: Vec<PathBuf> = cfg.library.paths.clone();
     if roots.is_empty() {
         warn!("no library paths configured; set library.paths in auxiox.toml or AUXIOX_LIBRARY__PATHS");
@@ -212,7 +221,7 @@ async fn serve(cfg: Config, config_file: Option<PathBuf>) -> Result<()> {
         state: state.clone(),
         wake,
         roots: roots.clone(),
-        ffmpeg: cfg.transcode.ffmpeg_path.clone(),
+        tools,
         analysis_concurrency: cfg
             .library
             .analysis_concurrency

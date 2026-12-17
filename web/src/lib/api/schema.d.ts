@@ -1047,6 +1047,11 @@ export interface components {
             title_similarity: number;
             track: number;
         };
+        AnalysisFailure: {
+            error: string;
+            /** Format: int64 */
+            files: number;
+        };
         /** @description The parts of the person page that come from the metadata sources. */
         ArtistAbout: {
             aliases: components["schemas"]["Alias"][];
@@ -1330,6 +1335,15 @@ export interface components {
             id: string;
             title?: string | null;
         };
+        /** @description What the server found when it last ran the configured ffmpeg (SCAN-007). */
+        FfmpegStatus: {
+            /** @description Why it did not run ("not found", …). */
+            error?: string | null;
+            /** @description The configured command or path (`transcode.ffmpeg_path`). */
+            path: string;
+            /** @description The version it reports; absent when it did not run. */
+            version?: string | null;
+        };
         FileAssignment: {
             file_id: string;
             /** @description Index into the candidate's `tracks`; `null` marks the file as extra. */
@@ -1436,8 +1450,14 @@ export interface components {
             name?: string | null;
         };
         LibrarySettings: {
+            /**
+             * @description Files whose last analysis failed, by error, most files first. They are analysed
+             *     again once a day, and as soon as the server or its ffmpeg changes.
+             */
+            analysis_failures: components["schemas"]["AnalysisFailure"][];
             /** @description The config file the paths come from, if any. */
             config_path?: string | null;
+            ffmpeg?: components["schemas"]["FfmpegStatus"] | null;
             last_scan_at?: string | null;
             paths: string[];
             watch: boolean;

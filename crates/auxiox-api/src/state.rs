@@ -54,10 +54,23 @@ pub struct UpdateStatus {
     pub restart_pending: bool,
 }
 
+/// What the server found when it last ran the configured ffmpeg (SCAN-007).
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct FfmpegStatus {
+    /// The configured command or path (`transcode.ffmpeg_path`).
+    pub path: String,
+    /// The version it reports; absent when it did not run.
+    pub version: Option<String>,
+    /// Why it did not run ("not found", …).
+    pub error: Option<String>,
+}
+
 /// Operations implemented by the server binary.
 pub trait ServerControl: Send + Sync + 'static {
     /// Wake the job workers (a job was queued).
     fn wake_jobs(&self);
+    /// The last ffmpeg check; `None` before the first.
+    fn ffmpeg(&self) -> Option<FfmpegStatus>;
     fn update_status(&self) -> UpdateStatus;
     fn check_update(&self) -> BoxFuture<UpdateStatus>;
     /// Download and install the latest release, then restart.

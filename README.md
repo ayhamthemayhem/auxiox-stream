@@ -68,6 +68,12 @@ cp auxiox.example.toml auxiox.toml       # set [library] paths
 Open `http://127.0.0.1:8420` and create the administrator account. Put the binary in a folder
 that the user running it can write to, so that it can update itself.
 
+Install **ffmpeg** too (`brew install ffmpeg`, `sudo apt install ffmpeg`, or
+`winget install --id Gyan.FFmpeg`). Auxiox needs it to analyse Opus, DSD, WavPack, APE and
+Musepack files. If it is not on the `PATH` of the user running Auxiox, set
+`transcode.ffmpeg_path` to its full path. The admin page shows which ffmpeg Auxiox found, and
+files that failed without it are analysed again at the next scan. The Docker image includes it.
+
 The macOS binaries are not signed yet. After a browser download, run
 `xattr -d com.apple.quarantine auxiox`, or allow it once in *System Settings → Privacy &
 Security*.

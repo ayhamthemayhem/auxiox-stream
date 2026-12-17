@@ -281,28 +281,66 @@ pub async fn path_of(db: &Db, id: &str) -> Result<Option<String>> {
 pub struct PendingAnalysis {
     pub id: String,
     pub path: String,
+    /// The file's tags as JSON, so tag tempo and key can be re-read with the analysis.
     pub raw_tags: String,
 }
 
-/// Files whose stored analysis is older than `revision` (SCAN-007, SCAN-009).
-pub async fn pending_analysis(db: &Db, revision: i64, limit: i64) -> Result<Vec<PendingAnalysis>> {
+/// Which files the analysis pass takes (SCAN-007, SCAN-009): those analysed by an older
+/// revision, and those whose last attempt failed, either under another environment (a new
+/// server, ffmpeg installed or changed) or before `retry_failed_before`.
+#[derive(Debug, Clone, Copy)]
+pub struct AnalysisDue<'a> {
+    pub revision: i64,
+    /// `auxiox_scanner::analysis::environment` now.
+    pub env: &'a str,
+    /// Unix ms: failures older than this are tried again whatever the environment.
+    pub retry_failed_before: i64,
+}
+
+pub async fn pending_analysis(db: &Db, due: &AnalysisDue<'_>, limit: i64) -> Result<Vec<PendingAnalysis>> {
     Ok(sqlx::query_as!(
         PendingAnalysis,
         "SELECT id, path, raw_tags FROM audio_file
-         WHERE analysis_revision < ?1 AND deleted_at IS NULL ORDER BY created_at LIMIT ?2",
-        revision,
+         WHERE deleted_at IS NULL AND (analysis_revision < ?1
+               OR (analysis_error IS NOT NULL AND (analysis_env IS NOT ?2 OR analyzed_at < ?3)))
+         ORDER BY created_at LIMIT ?4",
+        due.revision,
+        due.env,
+        due.retry_failed_before,
         limit
     )
     .fetch_all(&db.pool)
     .await?)
 }
 
-pub async fn count_pending_analysis(db: &Db, revision: i64) -> Result<i64> {
+pub async fn count_pending_analysis(db: &Db, due: &AnalysisDue<'_>) -> Result<i64> {
     Ok(sqlx::query_scalar!(
-        r#"SELECT COUNT(*) AS "n!: i64" FROM audio_file WHERE analysis_revision < ?1 AND deleted_at IS NULL"#,
-        revision
+        r#"SELECT COUNT(*) AS "n!: i64" FROM audio_file
+           WHERE deleted_at IS NULL AND (analysis_revision < ?1
+                 OR (analysis_error IS NOT NULL AND (analysis_env IS NOT ?2 OR analyzed_at < ?3)))"#,
+        due.revision,
+        due.env,
+        due.retry_failed_before
     )
     .fetch_one(&db.pool)
+    .await?)
+}
+
+/// Files whose last analysis failed, grouped by the error, most files first.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AnalysisFailure {
+    pub error: String,
+    pub files: i64,
+}
+
+pub async fn analysis_failures(db: &Db) -> Result<Vec<AnalysisFailure>> {
+    Ok(sqlx::query_as!(
+        AnalysisFailure,
+        r#"SELECT analysis_error AS "error!", COUNT(*) AS "files!: i64" FROM audio_file
+           WHERE analysis_error IS NOT NULL AND deleted_at IS NULL
+           GROUP BY analysis_error ORDER BY COUNT(*) DESC, analysis_error"#
+    )
+    .fetch_all(&db.pool)
     .await?)
 }
 
@@ -323,11 +361,12 @@ pub struct AnalysisResult {
     pub error: Option<String>,
 }
 
-pub async fn set_analysis(db: &Db, id: &str, a: &AnalysisResult, revision: i64, now: i64) -> Result<()> {
+/// Stores one file's analysis. `env` is [`AnalysisDue::env`] for the run.
+pub async fn set_analysis(db: &Db, id: &str, a: &AnalysisResult, revision: i64, env: &str, now: i64) -> Result<()> {
     sqlx::query!(
         "UPDATE audio_file SET lufs = ?2, true_peak_db = ?3, chromaprint = ?4, bpm = ?5, bpm_confidence = ?6,
             musical_key = ?7, key_confidence = ?8, tag_bpm = ?9, tag_key = ?10, analysis_error = ?11,
-            analysis_revision = ?12, analyzed_at = ?13
+            analysis_revision = ?12, analyzed_at = ?13, analysis_env = ?14
          WHERE id = ?1",
         id,
         a.lufs,
@@ -341,7 +380,8 @@ pub async fn set_analysis(db: &Db, id: &str, a: &AnalysisResult, revision: i64, 
         a.tag_key,
         a.error,
         revision,
-        now
+        now,
+        env
     )
     .execute(&db.pool)
     .await?;
@@ -392,4 +432,85 @@ pub async fn known_artist_names(db: &Db) -> Result<Vec<String>> {
     )
     .fetch_all(&db.pool)
     .await?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn record(path: &str) -> FileRecord {
+        FileRecord {
+            path: path.into(),
+            folder: "/m".into(),
+            library_root: "/m".into(),
+            size: 1,
+            mtime_ns: 1,
+            fingerprint: format!("fp-{path}"),
+            payload_size: 1,
+            container: "opus".into(),
+            codec: None,
+            sample_rate: Some(48_000),
+            bit_depth: None,
+            channels: Some(2),
+            channel_layout: None,
+            duration_ms: 1000,
+            bitrate: None,
+            is_lossless: false,
+            is_dsd: false,
+            dsd_rate: None,
+            encoder_delay: None,
+            encoder_padding: None,
+            rg_track_gain: None,
+            rg_track_peak: None,
+            rg_album_gain: None,
+            rg_album_peak: None,
+            raw_tags: "{}".into(),
+            picture_hash: None,
+            picture_mime: None,
+            disc_number: None,
+            track_number: None,
+            tag_bpm: None,
+            tag_key: None,
+        }
+    }
+
+    async fn due_paths(db: &Db, env: &str, retry_failed_before: i64) -> Vec<String> {
+        let due = AnalysisDue { revision: 2, env, retry_failed_before };
+        let n = count_pending_analysis(db, &due).await.unwrap();
+        let paths: Vec<String> = pending_analysis(db, &due, 10).await.unwrap().into_iter().map(|p| p.path).collect();
+        assert_eq!(n as usize, paths.len());
+        paths
+    }
+
+    #[tokio::test]
+    async fn failed_analyses_come_back_when_the_environment_changes_or_a_day_passes() {
+        let db = Db::open_in_memory().await.unwrap();
+        let mut tx = db.begin().await.unwrap();
+        insert(&mut tx, "ok", &record("/m/ok.flac"), 1).await.unwrap();
+        insert(&mut tx, "bad", &record("/m/bad.opus"), 2).await.unwrap();
+        tx.commit().await.unwrap();
+        let no_ffmpeg = "auxiox 0.1.0; ffmpeg unavailable";
+        assert_eq!(due_paths(&db, no_ffmpeg, 0).await, ["/m/ok.flac", "/m/bad.opus"], "new files are due");
+
+        let done = AnalysisResult { lufs: Some(-9.0), ..Default::default() };
+        set_analysis(&db, "ok", &done, 2, no_ffmpeg, 1_000).await.unwrap();
+        let failed = AnalysisResult { error: Some("cannot run ffmpeg".into()), ..Default::default() };
+        set_analysis(&db, "bad", &failed, 2, no_ffmpeg, 1_000).await.unwrap();
+
+        // Same environment, within the day: nothing to do, so a failing file cannot loop.
+        assert!(due_paths(&db, no_ffmpeg, 999).await.is_empty());
+        // ffmpeg installed (or a new server): the failure is due again, the success is not.
+        assert_eq!(due_paths(&db, "auxiox 0.1.0; ffmpeg 9.1", 999).await, ["/m/bad.opus"]);
+        // Nothing changed but a day went by: due again.
+        assert_eq!(due_paths(&db, no_ffmpeg, 1_001).await, ["/m/bad.opus"]);
+        assert_eq!(
+            analysis_failures(&db).await.unwrap(),
+            [AnalysisFailure { error: "cannot run ffmpeg".into(), files: 1 }]
+        );
+
+        // Once it succeeds, it is no longer a failure.
+        set_analysis(&db, "bad", &done, 2, "auxiox 0.1.0; ffmpeg 9.1", 2_000).await.unwrap();
+        assert!(due_paths(&db, "auxiox 0.2.0; ffmpeg 9.2", 3_000).await.is_empty());
+        assert!(analysis_failures(&db).await.unwrap().is_empty());
+    }
 }

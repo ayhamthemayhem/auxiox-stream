@@ -1,0 +1,21 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT COUNT(*) AS \"n!: i64\" FROM audio_file\n           WHERE deleted_at IS NULL AND (analysis_revision < ?1\n                 OR (analysis_error IS NOT NULL AND (analysis_env IS NOT ?2 OR analyzed_at < ?3)))",
+  "describe": {
+    "columns": [
+      {
+        "name": "n!: i64",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "07c8c381aae40b26ed6963fb522f7ba37d764d31aacaed2d5336723c3cf8e806"
+}

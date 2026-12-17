@@ -23,7 +23,7 @@ pub struct Runtime {
     pub state: AppState,
     pub wake: Arc<Notify>,
     pub roots: Vec<PathBuf>,
-    pub ffmpeg: String,
+    pub tools: Arc<crate::tools::Tools>,
     pub analysis_concurrency: usize,
     pub shutdown: watch::Receiver<bool>,
 }
@@ -33,6 +33,10 @@ const IDLE_POLL: Duration = Duration::from_secs(30);
 /// When a metadata source was unreachable, the next attempt.
 const METADATA_RETRY_MS: i64 = 15 * 60 * 1000;
 const ANALYSIS_BATCH: i64 = 64;
+/// A failed analysis is tried again after this long even when nothing changed (a drive
+/// that was unplugged, a share that was down). A little under a day, so the daily full
+/// rescan picks it up.
+const RETRY_FAILED_ANALYSIS_MS: i64 = 20 * 60 * 60 * 1000;
 
 impl Runtime {
     /// Starts the workers of every lane.
@@ -175,7 +179,8 @@ impl Runtime {
                 albums_rebuilt: report.albums_rebuilt,
             }));
         }
-        if files::count_pending_analysis(db, analysis::REVISION).await.unwrap_or(0) > 0 {
+        let (_, env) = self.analysis_environment().await;
+        if files::count_pending_analysis(db, &analysis_due(&env)).await.unwrap_or(0) > 0 {
             self.queue_analysis().await;
         }
         queue_metadata_if_pending(&self.state).await;
@@ -211,6 +216,13 @@ impl Runtime {
         serde_json::to_string(&report).map(Some).map_err(|e| e.to_string())
     }
 
+    /// Checks ffmpeg and returns it with the analysis environment it makes.
+    async fn analysis_environment(&self) -> (auxiox_scanner::ffmpeg::Ffmpeg, String) {
+        let ffmpeg = self.tools.check_ffmpeg().await;
+        let env = analysis::environment(&ffmpeg);
+        (ffmpeg, env)
+    }
+
     async fn queue_analysis(&self) {
         let id = new_id();
         let res = auxiox_db::jobs::enqueue(
@@ -235,10 +247,13 @@ impl Runtime {
     }
 
     /// Loudness, Chromaprint, tempo and key for every file not yet analysed by the current
-    /// revision of the analysis (SCAN-007, SCAN-009).
+    /// revision of the analysis, and for failed files that are due again (SCAN-007, SCAN-009).
     async fn analyze(self: &Arc<Self>, job: &JobRow) -> Result<Option<String>, String> {
         let db = &self.state.db;
-        let total = files::count_pending_analysis(db, analysis::REVISION).await.map_err(|e| e.to_string())?;
+        let (ffmpeg, env) = self.analysis_environment().await;
+        // Fixed for the run, so a file that fails again is not picked up again by it.
+        let due = analysis_due(&env);
+        let total = files::count_pending_analysis(db, &due).await.map_err(|e| e.to_string())?;
         let reporter = ProgressReporter::start(self.clone(), job.clone());
         let sem = Arc::new(Semaphore::new(self.analysis_concurrency.max(1)));
         let (mut done, mut failed) = (0i64, 0i64);
@@ -246,7 +261,7 @@ impl Runtime {
             if *self.shutdown.borrow() {
                 break Err("server shutting down".to_string());
             }
-            let batch = match files::pending_analysis(db, analysis::REVISION, ANALYSIS_BATCH).await {
+            let batch = match files::pending_analysis(db, &due, ANALYSIS_BATCH).await {
                 Ok(b) if b.is_empty() => break Ok(()),
                 Ok(b) => b,
                 Err(e) => break Err(e.to_string()),
@@ -254,7 +269,7 @@ impl Runtime {
             let mut tasks = Vec::with_capacity(batch.len());
             for file in batch {
                 let permit = sem.clone().acquire_owned().await.map_err(|e| e.to_string())?;
-                let ffmpeg = self.ffmpeg.clone();
+                let ffmpeg = ffmpeg.path.clone();
                 let p = file.path.clone();
                 let handle = tokio::task::spawn_blocking(move || {
                     let _permit = permit;
@@ -291,7 +306,7 @@ impl Runtime {
                         files::AnalysisResult { tag_bpm, tag_key, error: Some(e), ..Default::default() }
                     }
                 };
-                let res = files::set_analysis(db, &id, &result, analysis::REVISION, now).await;
+                let res = files::set_analysis(db, &id, &result, analysis::REVISION, &env, now).await;
                 if let Err(e) = res {
                     return Err(e.to_string());
                 }
@@ -303,6 +318,11 @@ impl Runtime {
         result?;
         Ok(Some(format!(r#"{{"analyzed":{done},"failed":{failed}}}"#)))
     }
+}
+
+/// Files the analysis pass takes now: older revisions, and failures that are due again.
+fn analysis_due(env: &str) -> files::AnalysisDue<'_> {
+    files::AnalysisDue { revision: analysis::REVISION, env, retry_failed_before: now_ms() - RETRY_FAILED_ANALYSIS_MS }
 }
 
 /// Writes the latest progress of a running job to the database and the WebSocket hub at

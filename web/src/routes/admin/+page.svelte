@@ -14,6 +14,7 @@
 	let update = $state<Schemas['UpdateStatus'] | null>(null);
 	let busy = $state<string | null>(null);
 	let message = $state<string | null>(null);
+	const failed = $derived(library?.analysis_failures.reduce((n, f) => n + f.files, 0) ?? 0);
 
 	let newUser = $state({ username: '', password: '', display_name: '', role: 'member' });
 	let newName = $state('');
@@ -35,6 +36,8 @@
 	$effect(() => {
 		void jobStates;
 		void loadJobs();
+		// A finished scan or analysis changes ffmpeg's status and the failures.
+		void loadLibrary();
 	});
 	$effect(() => {
 		if (live.update) update = live.update;
@@ -48,6 +51,10 @@
 			call(api.GET('/api/v1/admin/update'))
 		]);
 		await loadJobs();
+	}
+
+	async function loadLibrary() {
+		library = await call(api.GET('/api/v1/admin/library'));
 	}
 
 	async function loadJobs() {
@@ -232,6 +239,11 @@
 								: 'off'}
 							{#if library.config_path}· set in <code>{library.config_path}</code>{/if}
 						</div>
+						{#if library.ffmpeg?.version}
+							<div class="small muted">
+								ffmpeg {library.ffmpeg.version} · <code>{library.ffmpeg.path}</code>
+							</div>
+						{/if}
 					</div>
 					<div class="actions">
 						<button class="btn" onclick={() => scan(false)} disabled={!!busy}>
@@ -252,6 +264,36 @@
 						Set <code>library.paths</code> in the config file (or
 						<code>AUXIOX_LIBRARY__PATHS</code>) and restart the server.
 					</p>
+				{/if}
+				{#if library.ffmpeg && !library.ffmpeg.version}
+					<div class="notice small" role="status">
+						<div class="error">
+							ffmpeg is not available: <code>{library.ffmpeg.path}</code>
+							{library.ffmpeg.error ?? 'did not run'}.
+						</div>
+						<div class="muted">
+							Opus, DSD, WavPack, APE and Musepack files can't be analysed until it is. Install
+							ffmpeg, or set <code>transcode.ffmpeg_path</code> to its full path, then rescan.
+						</div>
+					</div>
+				{/if}
+				{#if failed}
+					<div class="notice small">
+						<div class="strong">
+							{failed === 1 ? '1 file' : `${failed.toLocaleString()} files`} could not be analysed
+						</div>
+						<ul class="failures">
+							{#each library.analysis_failures.slice(0, 3) as f (f.error)}
+								<li>
+									<span class="tabular">{f.files.toLocaleString()}</span> <code>{f.error}</code>
+								</li>
+							{/each}
+						</ul>
+						<div class="muted">
+							They're tried again once a day, and at the next scan after ffmpeg or the server
+							changes.
+						</div>
+					</div>
 				{/if}
 				<JobProgress />
 			</div>
@@ -431,6 +473,30 @@
 	}
 	.tight {
 		padding: 0.25rem 0.75rem 0.75rem;
+	}
+	.notice {
+		display: grid;
+		gap: 0.35rem;
+		margin-top: 1rem;
+		padding-top: 0.9rem;
+		border-top: 1px solid var(--border);
+	}
+	.failures {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.25rem;
+	}
+	.failures li {
+		display: flex;
+		gap: 0.6rem;
+		align-items: baseline;
+	}
+	.failures .tabular {
+		min-width: 2.5rem;
+		text-align: right;
+		color: var(--fg-muted);
 	}
 	.badge.ok {
 		color: var(--ok);

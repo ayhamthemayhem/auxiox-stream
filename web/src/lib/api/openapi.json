@@ -2535,6 +2535,22 @@
           }
         }
       },
+      "AnalysisFailure": {
+        "type": "object",
+        "required": [
+          "error",
+          "files"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "files": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "ArtistAbout": {
         "type": "object",
         "description": "The parts of the person page that come from the metadata sources.",
@@ -3676,6 +3692,33 @@
           }
         }
       },
+      "FfmpegStatus": {
+        "type": "object",
+        "description": "What the server found when it last ran the configured ffmpeg (SCAN-007).",
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why it did not run (\"not found\", …)."
+          },
+          "path": {
+            "type": "string",
+            "description": "The configured command or path (`transcode.ffmpeg_path`)."
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The version it reports; absent when it did not run."
+          }
+        }
+      },
       "FileAssignment": {
         "type": "object",
         "required": [
@@ -4080,15 +4123,34 @@
         "type": "object",
         "required": [
           "paths",
-          "watch"
+          "watch",
+          "analysis_failures"
         ],
         "properties": {
+          "analysis_failures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalysisFailure"
+            },
+            "description": "Files whose last analysis failed, by error, most files first. They are analysed\nagain once a day, and as soon as the server or its ffmpeg changes."
+          },
           "config_path": {
             "type": [
               "string",
               "null"
             ],
             "description": "The config file the paths come from, if any."
+          },
+          "ffmpeg": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FfmpegStatus",
+                "description": "The ffmpeg the analysis pass falls back to (SCAN-007); absent before the first check."
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "last_scan_at": {
             "type": [

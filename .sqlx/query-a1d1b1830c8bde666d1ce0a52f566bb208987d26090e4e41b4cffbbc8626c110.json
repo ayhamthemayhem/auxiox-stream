@@ -1,0 +1,33 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT analysis_error AS \"error!\", COUNT(*) AS \"files!: i64\" FROM audio_file\n           WHERE analysis_error IS NOT NULL AND deleted_at IS NULL\n           GROUP BY analysis_error ORDER BY COUNT(*) DESC, analysis_error",
+  "describe": {
+    "columns": [
+      {
+        "name": "error!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "analysis_error"
+          }
+        }
+      },
+      {
+        "name": "files!: i64",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      true,
+      false
+    ]
+  },
+  "hash": "a1d1b1830c8bde666d1ce0a52f566bb208987d26090e4e41b4cffbbc8626c110"
+}

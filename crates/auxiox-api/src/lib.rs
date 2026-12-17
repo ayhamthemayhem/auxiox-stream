@@ -23,7 +23,7 @@ use tower_http::compression::predicate::{DefaultPredicate, NotForContentType, Pr
 use tower_http::trace::TraceLayer;
 use utoipa::OpenApi;
 
-pub use state::{ApiConfig, AppState, BoxFuture, CookieSecure, ServerControl, UpdateStatus};
+pub use state::{ApiConfig, AppState, BoxFuture, CookieSecure, FfmpegStatus, ServerControl, UpdateStatus};
 
 use routes::{admin, auth as auth_routes, images, library, pages, review, search, sources, stream, ws};
 

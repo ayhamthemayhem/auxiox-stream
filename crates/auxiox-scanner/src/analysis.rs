@@ -4,7 +4,8 @@
 //!
 //! Audio is decoded in a stream (never fully in memory) with symphonia. Formats it
 //! cannot decode (Opus, DSD, WavPack, APE, Musepack) are decoded by ffmpeg to
-//! 48 kHz stereo float; when ffmpeg is missing those files are marked with an error.
+//! 48 kHz stereo float; when ffmpeg is missing those files are marked with an error, and
+//! analysed again once it is there ([`environment`]).
 
 use std::io::Read;
 use std::path::Path;
@@ -27,6 +28,13 @@ use symphonia::core::meta::MetadataOptions;
 /// Revision of what [`analyze`] measures. Files analysed by an older revision are analysed
 /// again. 1: loudness, true peak, Chromaprint. 2: tempo and key (SCAN-009).
 pub const REVISION: i64 = 2;
+
+/// What an analysis ran with: this server's version and the ffmpeg it found. Stored with
+/// each result; a file whose analysis failed is analysed again when this changes (a new
+/// server, ffmpeg installed, upgraded or removed), as well as once a day.
+pub fn environment(ffmpeg: &crate::ffmpeg::Ffmpeg) -> String {
+    format!("auxiox {}; ffmpeg {}", env!("CARGO_PKG_VERSION"), ffmpeg.version.as_deref().unwrap_or("unavailable"))
+}
 
 /// Seconds of audio fingerprinted, as fpcalc does.
 const FINGERPRINT_SECONDS: u64 = 120;

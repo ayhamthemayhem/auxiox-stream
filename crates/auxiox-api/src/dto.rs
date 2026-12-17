@@ -559,6 +559,17 @@ pub struct LibrarySettings {
     /// The config file the paths come from, if any.
     pub config_path: Option<String>,
     pub last_scan_at: Option<String>,
+    /// The ffmpeg the analysis pass falls back to (SCAN-007); absent before the first check.
+    pub ffmpeg: Option<crate::state::FfmpegStatus>,
+    /// Files whose last analysis failed, by error, most files first. They are analysed
+    /// again once a day, and as soon as the server or its ffmpeg changes.
+    pub analysis_failures: Vec<AnalysisFailure>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct AnalysisFailure {
+    pub error: String,
+    pub files: i64,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

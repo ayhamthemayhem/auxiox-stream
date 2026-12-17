@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use auxiox_api::metadata::MetadataState;
 use auxiox_api::secrets::SecretBox;
-use auxiox_api::{ApiConfig, AppState, BoxFuture, CookieSecure, ServerControl, UpdateStatus};
+use auxiox_api::{ApiConfig, AppState, BoxFuture, CookieSecure, FfmpegStatus, ServerControl, UpdateStatus};
 use auxiox_db::Db;
 use auxiox_enrich::{Enricher, Options};
 use auxiox_fixtures::library::fake_mbid;
@@ -24,6 +24,9 @@ struct NoControl;
 
 impl ServerControl for NoControl {
     fn wake_jobs(&self) {}
+    fn ffmpeg(&self) -> Option<FfmpegStatus> {
+        Some(FfmpegStatus { path: "ffmpeg".into(), version: None, error: Some("not found".into()) })
+    }
     fn update_status(&self) -> UpdateStatus {
         unimplemented!("not used by these tests")
     }
@@ -313,6 +316,35 @@ async fn person_credits_play_all() {
     assert_eq!(names(&composed, "title"), ["Cormorant"]);
     let works = api.get(&format!("/api/v1/library/artists/{id}/works")).await;
     assert!(!works.as_array().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn admin_sees_ffmpeg_and_failed_analyses() {
+    let api = Api::new().await;
+    let lib = api.get("/api/v1/admin/library").await;
+    assert_eq!(lib["ffmpeg"], json!({ "path": "ffmpeg", "version": null, "error": "not found" }));
+    assert_eq!(lib["analysis_failures"], json!([]));
+
+    let err = "decoder: unsupported audio codec; ffmpeg fallback failed: cannot run ffmpeg";
+    sqlx::query(
+        "UPDATE audio_file SET analysis_error = ?1 WHERE id IN (SELECT id FROM audio_file ORDER BY id LIMIT 3)",
+    )
+    .bind(err)
+    .execute(&api.db.pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "UPDATE audio_file SET analysis_error = 'ffmpeg exited with exit status: 1'
+                 WHERE id = (SELECT id FROM audio_file ORDER BY id DESC LIMIT 1)",
+    )
+    .execute(&api.db.pool)
+    .await
+    .unwrap();
+    let lib = api.get("/api/v1/admin/library").await;
+    assert_eq!(
+        lib["analysis_failures"],
+        json!([{ "error": err, "files": 3 }, { "error": "ffmpeg exited with exit status: 1", "files": 1 }])
+    );
 }
 
 #[tokio::test]

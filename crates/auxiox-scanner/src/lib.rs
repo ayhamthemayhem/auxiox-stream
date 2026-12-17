@@ -5,6 +5,7 @@ pub mod album;
 pub mod analysis;
 pub mod credits;
 pub mod discover;
+pub mod ffmpeg;
 pub mod gapless;
 pub mod grouping;
 pub mod payload;

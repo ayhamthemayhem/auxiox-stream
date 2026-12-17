@@ -43,11 +43,14 @@ pub async fn queue_scan(state: &AppState, payload: &ScanPayload, priority: i64) 
 #[utoipa::path(get, path = "/api/v1/admin/library", tag = "admin", responses((status = 200, body = LibrarySettings)))]
 pub async fn library_settings(State(state): State<AppState>, _a: Admin) -> ApiResult<Json<LibrarySettings>> {
     let last = auxiox_db::kv::get(&state.db, auxiox_db::kv::LAST_FULL_SCAN).await?;
+    let failures = auxiox_db::files::analysis_failures(&state.db).await?;
     Ok(Json(LibrarySettings {
         paths: state.config.library_paths.clone(),
         watch: state.config.watch,
         config_path: state.config.config_path.clone(),
         last_scan_at: last.and_then(|v| v.parse().ok()).map(ts),
+        ffmpeg: state.control.ffmpeg(),
+        analysis_failures: failures.into_iter().map(|f| AnalysisFailure { error: f.error, files: f.files }).collect(),
     }))
 }
 

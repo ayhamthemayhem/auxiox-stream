@@ -56,6 +56,8 @@ auto_accept_threshold = 0.90
 review_threshold = 0.60
 
 [transcode]
+# Decodes Opus, DSD, WavPack, APE and Musepack for analysis. Use the full path when ffmpeg is
+# not on the PATH of the user running Auxiox (Homebrew: /opt/homebrew/bin/ffmpeg).
 ffmpeg_path = "ffmpeg"
 cache_size = "20GB"
 

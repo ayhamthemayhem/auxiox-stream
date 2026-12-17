@@ -60,6 +60,8 @@ test('admin sees library, jobs and updates', async ({ page }) => {
 	).toBeVisible();
 	await expect(page.getByRole('cell', { name: 'library.scan' }).first()).toBeVisible();
 	await expect(page.getByText('AC/DC', { exact: true })).toBeVisible();
+	// With or without ffmpeg on this machine, the library card says which (SCAN-007).
+	await expect(page.getByText(/ffmpeg (is not available|\S+ ·)/).first()).toBeVisible();
 	await shot(page, '5-admin');
 
 	await page.goto('/settings');
