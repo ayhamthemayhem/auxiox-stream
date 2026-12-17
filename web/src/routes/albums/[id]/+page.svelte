@@ -327,7 +327,7 @@
 						<Icon name="shuffle" size={18} /> Shuffle
 					</button>
 					<button
-						class="btn"
+						class="btn hero-extra"
 						onclick={() =>
 							picker.open(
 								queue.filter((t) => t.file_id),
@@ -335,7 +335,7 @@
 							)}
 						disabled={!queue.some((t) => t.file_id)}
 					>
-						<Icon name="playlistAdd" size={18} /><span class="wide-only">Add to playlist</span>
+						<Icon name="playlistAdd" size={18} /> Add to playlist
 					</button>
 					{#if queue.some((t) => t.file_id)}
 						<TrackMenu
@@ -718,17 +718,13 @@
 		margin: 0.6rem 0 0;
 		max-width: 36rem;
 	}
-	/* Phones: Play, Shuffle, Add to playlist (icon) and ⋯ on one row. */
+	/* Phones: Play, Shuffle and ⋯ on one row; Add to playlist is in ⋯, never a bare icon. */
 	@media (max-width: 760px) {
 		.actions {
 			flex-wrap: nowrap;
 		}
-		.actions .wide-only {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip: rect(0 0 0 0);
+		.actions .hero-extra {
+			display: none;
 		}
 		.actions .btn {
 			min-height: 44px;
@@ -789,6 +785,20 @@
 		max-width: min(26rem, 100%);
 		min-height: 34px;
 		padding-block: 0.3rem;
+	}
+	/* Phones: each label over its own full-width select. */
+	@media (max-width: 760px) {
+		.pref label {
+			flex: 1 1 100%;
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0.3rem;
+		}
+		.pref select {
+			max-width: none;
+			width: 100%;
+			min-height: 44px;
+		}
 	}
 	.note {
 		margin: 1rem 0 0;

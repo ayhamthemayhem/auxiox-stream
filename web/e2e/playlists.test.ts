@@ -1,5 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { ADMIN, MEMBER, collectErrors, ensureMember, shot, signIn, signInAs } from './helpers';
+import {
+	ADMIN,
+	MEMBER,
+	collectErrors,
+	ensureMember,
+	isMobile,
+	shot,
+	signIn,
+	signInAs
+} from './helpers';
 
 // Playlists (§4.3): made from an album, added to from a row menu (no duplicates unless asked),
 // reordered with the keyboard, an entry taken out and put back with Undo, then shared
@@ -16,7 +25,14 @@ test('make, fill, reorder and share a playlist', async ({ page, browser }) => {
 		.getByRole('link', { name: /^Hollow Coast/ })
 		.first()
 		.click();
-	await page.getByRole('button', { name: 'Add to playlist' }).click();
+	if (isMobile()) {
+		// Phones keep the hero to Play, Shuffle and ⋯.
+		// (Track 8 is also called Hollow Coast: the hero's ⋯ is the one in the header.)
+		await page.locator('header').getByRole('button', { name: 'More for Hollow Coast' }).click();
+		await page.getByRole('menuitem', { name: 'Add to playlist…' }).click();
+	} else {
+		await page.getByRole('button', { name: 'Add to playlist' }).click();
+	}
 	const picker = page.getByRole('dialog', { name: 'Add to playlist' });
 	await picker.getByLabel('Name of a new playlist').fill(name);
 	await picker.getByRole('button', { name: 'Create', exact: true }).click();

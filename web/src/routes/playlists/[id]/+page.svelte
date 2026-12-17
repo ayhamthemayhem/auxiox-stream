@@ -9,6 +9,7 @@
 	import BackLink from '#lib/components/BackLink.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { tick } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
@@ -283,6 +284,9 @@
 		}
 	}
 
+	/** Phones keep the hero to Play, Shuffle and ⋯: the rest goes in the menu. */
+	const phone = new MediaQuery('max-width: 760px');
+
 	const menu = $derived<(MenuItem | null)[]>(
 		p
 			? [
@@ -304,6 +308,9 @@
 						run: () => picker.open(queue, p?.name ?? ''),
 						disabled: !queue.length
 					},
+					...(phone.current && canEdit && mixable
+						? [{ label: 'Order for mixing', icon: 'sparkle' as const, run: orderForMixing }]
+						: []),
 					...(p.is_owner
 						? [
 								null,
@@ -368,11 +375,11 @@
 					</button>
 					{#if canEdit && mixable}
 						<button
-							class="btn"
+							class="btn hero-extra"
 							onclick={orderForMixing}
 							title="Puts keys that mix next to each other (neighbours on the Camelot wheel) with small tempo steps. Undo from the message that follows."
 						>
-							<Icon name="sparkle" size={18} /><span class="wide-only">Order for mixing</span>
+							<Icon name="sparkle" size={18} /> Order for mixing
 						</button>
 					{/if}
 					<Menu items={menu} label="More for {p.name}" title={p.name} />
@@ -826,12 +833,8 @@
 		.actions {
 			flex-wrap: nowrap;
 		}
-		.actions .wide-only {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip: rect(0 0 0 0);
+		.actions .hero-extra {
+			display: none;
 		}
 		.actions .btn {
 			min-height: 44px;

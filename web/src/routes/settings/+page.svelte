@@ -105,7 +105,7 @@
 		{ value: 'light', label: 'Light' },
 		{ value: 'system', label: 'Match system' }
 	];
-	const role = $derived(session.me?.role === 'admin' ? 'Admin' : 'Member');
+	const role = $derived(session.me?.role === 'admin' ? 'Administrator' : 'Member');
 </script>
 
 <PageTitle value="Settings" />

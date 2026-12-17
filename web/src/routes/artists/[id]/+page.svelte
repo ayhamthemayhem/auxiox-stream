@@ -15,6 +15,7 @@
 	import ExternalLinks from '#lib/components/ExternalLinks.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import ListenerStats from '#lib/components/ListenerStats.svelte';
+	import Menu from '#lib/components/Menu.svelte';
 	import WeightedTags from '#lib/components/WeightedTags.svelte';
 	import { roleName } from '#lib/credits.js';
 	import { groupDiscography } from '#lib/discography.js';
@@ -295,6 +296,14 @@
 	const ownContext = $derived(
 		artist ? { label: artist.name, href: `/artists/${artist.id}` } : null
 	);
+	const saveOwn = () =>
+		withOwn((t) =>
+			picker.open(
+				t.filter((x) => x.file_id),
+				artist?.name ?? ''
+			)
+		);
+	const saveCredits = () => playCredits('', 'hero', 'save', true);
 
 	/** Plays every track behind the credits of `key` (or all roles), within the decade filter
 	 *  unless `all`; `shuffle` shuffles them, `save` offers them to a playlist instead
@@ -447,19 +456,16 @@
 						>
 							<Icon name="shuffle" size={18} /> Shuffle
 						</button>
-						<button
-							class="btn"
-							disabled={ownBusy}
-							onclick={() =>
-								withOwn((t) =>
-									picker.open(
-										t.filter((x) => x.file_id),
-										artist?.name ?? ''
-									)
-								)}
-						>
-							<Icon name="playlistAdd" size={18} /><span class="wide-only">Add to playlist</span>
+						<button class="btn hero-extra" disabled={ownBusy} onclick={saveOwn}>
+							<Icon name="playlistAdd" size={18} /> Add to playlist
 						</button>
+						<span class="phone-only">
+							<Menu
+								items={[{ label: 'Add to playlist…', icon: 'playlistAdd', run: saveOwn }]}
+								label="More for {artist?.name ?? 'this artist'}"
+								title={artist?.name ?? ''}
+							/>
+						</span>
 					</div>
 				{:else if creditsOnly}
 					<div class="actions">
@@ -476,13 +482,16 @@
 						>
 							<Icon name="shuffle" size={18} /> Shuffle
 						</button>
-						<button
-							class="btn"
-							disabled={!!playing}
-							onclick={() => playCredits('', 'hero', 'save', true)}
-						>
-							<Icon name="playlistAdd" size={18} /><span class="wide-only">Add to playlist</span>
+						<button class="btn hero-extra" disabled={!!playing} onclick={saveCredits}>
+							<Icon name="playlistAdd" size={18} /> Add to playlist
 						</button>
+						<span class="phone-only">
+							<Menu
+								items={[{ label: 'Add to playlist…', icon: 'playlistAdd', run: saveCredits }]}
+								label="More for {artist?.name ?? 'this person'}"
+								title={artist?.name ?? ''}
+							/>
+						</span>
 					</div>
 				{/if}
 			</div>
@@ -872,13 +881,16 @@
 		gap: 0.5rem;
 		margin-top: 1rem;
 	}
+	/* Phones: Play, Shuffle and ⋯; Add to playlist is in ⋯, never a bare icon. */
+	.phone-only {
+		display: none;
+	}
 	@media (max-width: 760px) {
-		.actions .wide-only {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip: rect(0 0 0 0);
+		.actions .hero-extra {
+			display: none;
+		}
+		.phone-only {
+			display: contents;
 		}
 		.actions .btn {
 			min-height: 44px;
