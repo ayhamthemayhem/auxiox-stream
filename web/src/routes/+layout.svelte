@@ -311,6 +311,28 @@
 				{/if}
 			</section>
 			<div class="jobs"><JobProgress /></div>
+			{#if session.isAdmin}
+				<nav class="tools" aria-label="Server">
+					<a
+						href="/review"
+						class:active={active('/review')}
+						aria-current={active('/review') ? 'page' : undefined}
+						aria-label={toReview ? `Review matches: ${toReview} waiting` : undefined}
+					>
+						<Icon name="review" size={18} />
+						<span>Review matches</span>
+						{#if toReview}<span class="count tabular" aria-hidden="true">{toReview}</span>{/if}
+					</a>
+					<a
+						href="/admin"
+						class:active={active('/admin')}
+						aria-current={active('/admin') ? 'page' : undefined}
+					>
+						<Icon name="admin" size={18} />
+						<span>Administration</span>
+					</a>
+				</nav>
+			{/if}
 			<div class="who">
 				<a
 					class="me"
@@ -323,27 +345,6 @@
 					<Icon name="settings" size={18} />
 					<span class="me-name">{session.me.display_name}</span>
 				</a>
-				{#if session.isAdmin}
-					<a
-						class="tool"
-						href="/review"
-						class:active={active('/review')}
-						aria-label={toReview ? `Review matches: ${toReview} waiting` : 'Review matches'}
-						title={toReview ? `Review matches: ${toReview} waiting` : 'Review matches'}
-					>
-						<Icon name="review" size={18} />
-						{#if toReview}<span class="count tabular" aria-hidden="true">{toReview}</span>{/if}
-					</a>
-					<a
-						class="tool"
-						href="/admin"
-						class:active={active('/admin')}
-						aria-label="Admin"
-						title="Admin"
-					>
-						<Icon name="admin" size={18} />
-					</a>
-				{/if}
 				<!-- Only a lost connection is news: a square while it reconnects, then the banner in
 				     words above the page after a few seconds. -->
 				<span class="link-state" role="status">
@@ -528,8 +529,7 @@
 		letter-spacing: 0.01em;
 		color: var(--fg-muted);
 	}
-	.add,
-	.tool {
+	.add {
 		display: grid;
 		place-items: center;
 		width: 30px;
@@ -539,15 +539,18 @@
 		color: var(--fg-muted);
 		cursor: pointer;
 	}
-	.tool {
-		position: relative;
+	/* Review and Administration: the nav's rows, a step smaller, above who is signed in. */
+	.sidebar .tools {
+		padding-top: 0.4rem;
+	}
+	.sidebar .tools a {
+		min-height: 34px;
+		font-size: 0.9rem;
 	}
 	/* Albums waiting for review: a neutral count, not an alarm. */
 	.count {
-		position: absolute;
-		top: -2px;
-		right: -4px;
-		min-width: 16px;
+		margin-left: auto;
+		min-width: 18px;
 		padding: 0 3px;
 		background: var(--fg);
 		color: var(--bg);
@@ -556,8 +559,7 @@
 		line-height: 16px;
 		text-align: center;
 	}
-	.add:hover,
-	.tool:hover {
+	.add:hover {
 		background: var(--bg-hover);
 		color: var(--fg);
 	}
@@ -629,11 +631,15 @@
 		color: var(--fg-muted);
 		font-size: 0.9rem;
 	}
-	.me:hover,
-	.me.active,
-	.tool.active {
+	.me:hover {
 		background: var(--bg-hover);
 		color: var(--fg);
+	}
+	/* Where you are: the nav's one treatment, lifted and bold. */
+	.me.active {
+		background: var(--bg-lift);
+		color: var(--fg);
+		font-weight: 700;
 	}
 	.me-name {
 		overflow: hidden;
@@ -731,27 +737,29 @@
 			font-weight: 700;
 		}
 		/* Library sections on phones: a row of tabs above the page. */
+		/* Tabs, as on the artist page: a 2px paper-white underline over the hairline. */
 		.libtabs {
 			display: flex;
 			gap: 0.25rem;
 			overflow-x: auto;
-			padding: 0.75rem 1rem 0;
+			margin: 0.5rem 1rem 0;
+			border-bottom: 1px solid var(--border);
 			scrollbar-width: none;
 		}
 		.libtabs a {
 			flex: none;
 			display: grid;
 			place-items: center;
-			min-height: 40px;
+			min-height: 44px;
 			padding: 0 0.9rem;
 			font-weight: 600;
 			color: var(--fg-muted);
-			border: 1px solid var(--border);
+			border-bottom: 2px solid transparent;
+			margin-bottom: -1px;
 		}
 		.libtabs a.active {
-			background: var(--primary-bg);
-			color: var(--primary-fg);
-			border-color: var(--primary-bg);
+			color: var(--fg);
+			border-bottom-color: var(--fg);
 		}
 	}
 </style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { jobName, jobStatus } from '#lib/jobs.js';
+	import { jobName, jobResult, jobStatus } from '#lib/jobs.js';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { api, call, type Schemas } from '#lib/api/client.js';
 	import Icon from '#lib/components/Icon.svelte';
@@ -62,6 +62,26 @@
 	async function loadLibrary() {
 		library = await call(api.GET('/api/v1/admin/library'));
 	}
+
+	/** Finished runs that did the same thing in a row fold into one row: "Nothing new · 12 runs". */
+	const jobRows = $derived.by(() => {
+		const rows: { job: Schemas['Job']; summary: string; runs: number }[] = [];
+		for (const job of jobs) {
+			const summary = job.status === 'done' ? jobResult(job.kind, job.result) : '';
+			const last = rows.at(-1);
+			const quiet = job.status === 'done' || job.status === 'cancelled';
+			if (
+				quiet &&
+				last &&
+				last.job.kind === job.kind &&
+				last.job.status === job.status &&
+				last.summary === summary
+			)
+				last.runs++;
+			else rows.push({ job, summary, runs: 1 });
+		}
+		return rows;
+	});
 
 	async function loadJobs() {
 		jobs = await call(api.GET('/api/v1/jobs', { params: { query: { limit: 25 } } }));
@@ -368,10 +388,15 @@
 				<table class="list">
 					<thead><tr><th>Job</th><th>Status</th><th>When</th><th></th></tr></thead>
 					<tbody>
-						{#each jobs as j (j.id)}
+						{#each jobRows as { job: j, summary, runs } (j.id)}
 							<tr>
 								<td>
 									<div>{jobName(j.kind)}</div>
+									{#if summary || runs > 1}
+										<div class="small muted">
+											{[summary, runs > 1 ? `${runs} runs` : ''].filter(Boolean).join(' · ')}
+										</div>
+									{/if}
 									{#if j.error}<div class="small error">{j.error}</div>{/if}
 									{#if j.progress_message && j.status === 'running'}
 										<div class="small muted">
@@ -414,16 +439,19 @@
 									<div class="small muted">{u.username}</div>
 								</td>
 								<td>
-									<select
-										class="input role"
-										aria-label="Role for {u.display_name}"
-										value={u.role}
-										onchange={(e) => setRole(u, e.currentTarget.value)}
-										disabled={u.id === session.me?.id}
-									>
-										<option value="member">Member</option>
-										<option value="admin">Admin</option>
-									</select>
+									{#if u.id === session.me?.id}
+										<span class="you">{u.role === 'admin' ? 'Admin' : 'Member'} (you)</span>
+									{:else}
+										<select
+											class="input role"
+											aria-label="Role for {u.display_name}"
+											value={u.role}
+											onchange={(e) => setRole(u, e.currentTarget.value)}
+										>
+											<option value="member">Member</option>
+											<option value="admin">Admin</option>
+										</select>
+									{/if}
 								</td>
 								<td class="right">
 									{#if u.id !== session.me?.id}
@@ -604,6 +632,9 @@
 	.role {
 		width: auto;
 		padding: 0.3rem 0.5rem;
+	}
+	.you {
+		padding-left: 0.5rem;
 	}
 	.inline {
 		display: grid;

@@ -97,6 +97,28 @@ pub async fn visible(db: &Db, user_id: &str) -> Result<Vec<PlaylistRow>> {
     .await?)
 }
 
+/// Of the playlists a user sees, the ones that hold any of these tracks and how many of
+/// them each holds: by the track an entry plays now or the one it was added with, so the
+/// "Add to playlist" picker can mark where they are already.
+pub async fn holding(db: &Db, user_id: &str, track_ids: &[String]) -> Result<Vec<(String, i64)>> {
+    let ids = serde_json::to_string(track_ids)?;
+    let rows = sqlx::query!(
+        r#"SELECT i.playlist_id AS "playlist_id!", COUNT(DISTINCT t.value) AS "n!: i64"
+           FROM playlist p
+           JOIN playlist_item i ON i.playlist_id = p.id
+           LEFT JOIN audio_file f ON f.id = i.audio_file_id AND f.deleted_at IS NULL
+           LEFT JOIN file_track_link l ON l.audio_file_id = f.id
+           JOIN json_each(?2) t ON t.value = i.track_id OR t.value = l.track_id
+           WHERE p.owner_id = ?1 OR p.sharing <> 'private'
+           GROUP BY i.playlist_id"#,
+        user_id,
+        ids
+    )
+    .fetch_all(&db.pool)
+    .await?;
+    Ok(rows.into_iter().map(|r| (r.playlist_id, r.n)).collect())
+}
+
 /// Totals of a playlist as it plays now.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PlaylistStats {

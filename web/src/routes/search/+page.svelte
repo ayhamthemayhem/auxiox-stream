@@ -1,5 +1,6 @@
 <script lang="ts">
-	// Search page (§6.10): everything grouped by type, best group first. Field filters
+	// Search page (§6.10): the best hit on top, then everything grouped by type in one
+	// fixed order. Field filters
 	// (`artist:`, `year:1970..1979`, `role:producer`, …) are parsed by the server.
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { tick, untrack } from 'svelte';
@@ -9,7 +10,7 @@
 	import Cover from '#lib/components/Cover.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { canPlayHit, playHit } from '#lib/play.js';
-	import { groupLabel, hitHref } from '#lib/search.js';
+	import { groupLabel, hitHref, hitKind, inOrder, topHit } from '#lib/search.js';
 
 	const urlQuery = $derived(page.url.searchParams.get('q') ?? '');
 	let q = $state(untrack(() => urlQuery));
@@ -71,6 +72,8 @@
 	}
 
 	const total = $derived(groups.reduce((n, g) => n + g.hits.length, 0));
+	const ordered = $derived(inOrder(groups));
+	const top = $derived(topHit(groups));
 
 	// Filter chips put their token at the end of the query. An open one (`artist:`) waits
 	// for its value; a complete one searches right away. The range in `year:` comes selected,
@@ -155,37 +158,48 @@
 		</div>
 	{/if}
 
-	{#each groups as g (g.type)}
+	{#snippet row(type: string, hit: Schemas['SearchHit'], kind: string | null = null)}
+		<li class:playable={canPlayHit(type, hit)}>
+			<a class="hit" href={hitHref(type, hit)}>
+				<span class="pic">
+					<Cover
+						id={hit.image_id}
+						title={hit.name}
+						size={64}
+						person={type === 'artist' || type === 'person'}
+					/>
+				</span>
+				<span class="txt">
+					<span class="name">{hit.name}</span>
+					{#if kind || hit.subtitle}
+						<span class="small muted">{[kind, hit.subtitle].filter(Boolean).join(' · ')}</span>
+					{/if}
+				</span>
+			</a>
+			{#if canPlayHit(type, hit)}
+				<button
+					class="play-sq"
+					onclick={() => void playHit(type, hit)}
+					aria-label="Play {hit.name}"
+				>
+					<Icon name="playSolid" size={14} />
+				</button>
+			{/if}
+		</li>
+	{/snippet}
+
+	{#if top}
+		<section class="section" aria-labelledby="g-top">
+			<h2 id="g-top">Top result</h2>
+			<ul class="hits top">{@render row(top.type, top.hit, hitKind(top.type))}</ul>
+		</section>
+	{/if}
+
+	{#each ordered as g (g.type)}
 		<section class="section" aria-labelledby="g-{g.type}">
 			<h2 id="g-{g.type}">{groupLabel(g.type)}</h2>
 			<ul class="hits">
-				{#each g.hits as hit (hit.id)}
-					<li class:playable={canPlayHit(g.type, hit)}>
-						<a class="hit" href={hitHref(g.type, hit)}>
-							<span class="pic">
-								<Cover
-									id={hit.image_id}
-									title={hit.name}
-									size={64}
-									person={g.type === 'artist' || g.type === 'person'}
-								/>
-							</span>
-							<span class="txt">
-								<span class="name">{hit.name}</span>
-								{#if hit.subtitle}<span class="small muted">{hit.subtitle}</span>{/if}
-							</span>
-						</a>
-						{#if canPlayHit(g.type, hit)}
-							<button
-								class="play-sq"
-								onclick={() => void playHit(g.type, hit)}
-								aria-label="Play {hit.name}"
-							>
-								<Icon name="playSolid" size={14} />
-							</button>
-						{/if}
-					</li>
-				{/each}
+				{#each g.hits as hit (hit.id)}{@render row(g.type, hit)}{/each}
 			</ul>
 		</section>
 	{/each}
@@ -304,6 +318,12 @@
 	.pic {
 		width: 44px;
 		flex-shrink: 0;
+	}
+	.top .pic {
+		width: 64px;
+	}
+	.top .name {
+		font-size: 1.1rem;
 	}
 	.txt {
 		display: grid;

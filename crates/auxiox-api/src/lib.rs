@@ -36,7 +36,7 @@ use routes::{admin, auth as auth_routes, images, library, pages, playlists, revi
         auth_routes::status, auth_routes::setup, auth_routes::login, auth_routes::logout, auth_routes::get_me, auth_routes::change_password,
         auth_routes::list_users, auth_routes::create_user, auth_routes::update_user, auth_routes::delete_user,
         auth_routes::list_devices, auth_routes::rename_device, auth_routes::delete_device,
-        library::stats, library::albums, library::album, library::release, library::artists, library::artist,
+        library::stats, library::albums, library::album, library::release, library::artists, library::artist_letters, library::artist,
         library::tracks, library::artist_tracks,
         pages::artist_credits, pages::artist_credit_tracks, pages::artist_works, pages::label, pages::place, pages::work,
         pages::set_override, pages::delete_override, pages::patch_credit, pages::set_preferred_edition,
@@ -45,7 +45,7 @@ use routes::{admin, auth as auth_routes, images, library, pages, playlists, revi
         search::search,
         playlists::list_playlists, playlists::create_playlist, playlists::get_playlist, playlists::update_playlist,
         playlists::delete_playlist, playlists::add_playlist_items, playlists::remove_playlist_items,
-        playlists::reorder_playlist,
+        playlists::reorder_playlist, playlists::playlists_containing,
         sources::get, sources::set_secret, sources::set_source, sources::run, sources::rematch_all, sources::refresh_all,
         images::image,
         stream::stream,
@@ -116,6 +116,7 @@ pub fn router(state: AppState) -> Router {
         .route("/library/release-groups/{id}", get(library::album))
         .route("/library/releases/{id}", get(library::release))
         .route("/library/artists", get(library::artists))
+        .route("/library/artists/letters", get(library::artist_letters))
         .route("/library/artists/{id}", get(library::artist))
         .route("/library/tracks", get(library::tracks))
         .route("/library/artists/{id}/tracks", get(library::artist_tracks))
@@ -131,6 +132,7 @@ pub fn router(state: AppState) -> Router {
         .route("/library/releases/{id}/refresh", post(review::refresh_release))
         .route("/search", get(search::search))
         .route("/playlists", get(playlists::list_playlists).post(playlists::create_playlist))
+        .route("/playlists/containing", post(playlists::playlists_containing))
         .route(
             "/playlists/{id}",
             get(playlists::get_playlist).patch(playlists::update_playlist).delete(playlists::delete_playlist),

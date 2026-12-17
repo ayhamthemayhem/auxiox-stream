@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Liner notes (§6.7 section 4): by role or by person, track ranges, studios with dates,
-	// sources on hover or focus. Admins can hide and show credits.
+	// sources when asked ("Show sources"). Admins can hide and show credits after turning on
+	// "Hide or show credits": switches, not hover, so no line moves under the pointer.
 	import { api, call, type Schemas } from '#lib/api/client.js';
 	import {
 		creditDetails,
@@ -22,6 +23,10 @@
 	}: { credits: Credit[]; admin?: boolean; onchange?: () => void } = $props();
 
 	let mode = $state<'role' | 'person'>('role');
+	/** Where each credit comes from (MusicBrainz, Discogs, tags): one switch for all. */
+	let showSources = $state(false);
+	/** Admins: the hide and show buttons on every credit. */
+	let editing = $state(false);
 	let busy = $state<string | null>(null);
 	let error = $state<string | null>(null);
 
@@ -49,16 +54,18 @@
 </script>
 
 {#snippet sources(c: Credit)}
-	<span class="src">
-		<span class="sr-only">Sources:</span>
-		{#each c.sources as s (s)}<span class="srcb" title={sourceName(s)}>
-				{sourceShort(s)}
-			</span>{/each}
-	</span>
+	{#if showSources}
+		<span class="src">
+			<span class="sr-only">Sources:</span>
+			{#each c.sources as s (s)}<span class="srcb" title={sourceName(s)}>
+					{sourceShort(s)}
+				</span>{/each}
+		</span>
+	{/if}
 {/snippet}
 
 {#snippet adminButton(c: Credit, label: string)}
-	{#if admin}
+	{#if admin && editing}
 		<button
 			class="hide"
 			disabled={busy === c.id}
@@ -101,6 +108,16 @@
 			By person
 		</button>
 	</div>
+	<label class="check small">
+		<input type="checkbox" bind:checked={showSources} />
+		<span>Show sources</span>
+	</label>
+	{#if admin}
+		<label class="check small">
+			<input type="checkbox" bind:checked={editing} />
+			<span>Hide or show credits</span>
+		</label>
+	{/if}
 	{#if admin && hiddenCount}
 		<span class="small muted">{hiddenCount} hidden (only admins see them)</span>
 	{/if}
@@ -235,10 +252,15 @@
 	.badge {
 		margin-left: 0.35em;
 	}
-	/* Sources and the hide button take no room until the line is hovered or focused. */
 	.src {
-		display: none;
 		margin-left: 0.4rem;
+	}
+	.check {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		color: var(--fg-muted);
+		cursor: pointer;
 	}
 	.srcb {
 		display: inline-block;
@@ -255,10 +277,10 @@
 	.hide {
 		display: inline-grid;
 		place-items: center;
-		width: 0;
+		width: 1.6rem;
+		margin-left: 0.15rem;
 		height: 1.4rem;
 		overflow: hidden;
-		opacity: 0;
 		border: 0;
 		background: none;
 		color: var(--fg-muted);
@@ -269,28 +291,8 @@
 	.hide:hover {
 		color: var(--fg);
 	}
-	.who:hover .src,
-	.who:focus-within .src {
-		display: inline;
-	}
-	.who:hover .hide,
-	.who:focus-within .hide {
-		width: 1.6rem;
-		margin-left: 0.15rem;
-		opacity: 1;
-	}
 	.hide:focus-visible {
 		outline: 2px solid var(--focus);
 		border-radius: 0;
-	}
-	@media (hover: none) {
-		.src {
-			display: inline;
-		}
-		.hide {
-			width: 1.6rem;
-			margin-left: 0.15rem;
-			opacity: 1;
-		}
 	}
 </style>

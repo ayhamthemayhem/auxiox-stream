@@ -46,6 +46,19 @@
 		void stats.refresh(live.libraryVersion);
 	});
 
+	/** Letters some name starts with; the rest of the strip is dimmed (null: not known yet). */
+	let filled = $state<string[] | null>(null);
+	$effect(() => {
+		void live.libraryVersion;
+		const w = who;
+		call(api.GET('/api/v1/library/artists/letters', { params: { query: { who: w } } }))
+			.then((l) => {
+				if (w === who) filled = l;
+			})
+			// Without the answer every letter stays a link.
+			.catch(() => (filled = null));
+	});
+
 	$effect(() => {
 		void live.libraryVersion;
 		void who;
@@ -87,13 +100,19 @@
 	<nav class="letters" aria-label="Names starting with">
 		<a href={href({ letter: '' })} aria-current={letter ? undefined : 'page'}>All</a>
 		{#each LETTERS as l (l)}
-			<a
-				href={href({ letter: l })}
-				aria-current={letter === l ? 'page' : undefined}
-				aria-label={l === '#' ? 'Other characters' : undefined}
-			>
-				{l}
-			</a>
+			{#if filled && !filled.includes(l) && letter !== l}
+				<span class="empty" title={l === '#' ? 'No other names' : `No names start with ${l}`}>
+					{l}
+				</span>
+			{:else}
+				<a
+					href={href({ letter: l })}
+					aria-current={letter === l ? 'page' : undefined}
+					aria-label={l === '#' ? 'Other characters' : undefined}
+				>
+					{l}
+				</a>
+			{/if}
 		{/each}
 	</nav>
 	{#if list.error}<p class="error">{list.error}</p>{/if}
@@ -156,7 +175,8 @@
 		gap: 0.125rem;
 		margin: 0 0 1.25rem;
 	}
-	.letters a {
+	.letters a,
+	.letters .empty {
 		display: grid;
 		place-items: center;
 		min-width: 1.9rem;
@@ -164,8 +184,13 @@
 		padding: 0 0.35rem;
 		font-size: 0.78rem;
 		font-weight: 600;
-		color: var(--fg-muted);
+		color: var(--fg);
 		font-variant-numeric: tabular-nums;
+	}
+	.letters .empty {
+		color: var(--fg-faint);
+		font-weight: 400;
+		cursor: default;
 	}
 	.letters a:hover {
 		color: var(--fg);
@@ -177,14 +202,17 @@
 		box-shadow: inset 0 -2px 0 var(--fg);
 	}
 	@media (max-width: 760px) {
+		/* One scrolling row; the right edge fades to say there is more. */
 		.letters {
 			flex-wrap: nowrap;
 			overflow-x: auto;
 			scrollbar-width: none;
 			margin-inline: -1rem;
-			padding-inline: 1rem;
+			padding-inline: 1rem 2.5rem;
+			mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
 		}
-		.letters a {
+		.letters a,
+		.letters .empty {
 			flex: none;
 			min-width: 2.75rem;
 			height: 2.75rem;

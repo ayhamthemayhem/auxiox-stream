@@ -19,8 +19,8 @@ test('make, fill, reorder and share a playlist', async ({ page, browser }) => {
 	await page.getByRole('button', { name: 'Add to playlist' }).click();
 	const picker = page.getByRole('dialog', { name: 'Add to playlist' });
 	await picker.getByLabel('Name of a new playlist').fill(name);
-	await picker.getByRole('button', { name: 'Make', exact: true }).click();
-	await expect(toast).toContainText(`Made “${name}” with 8 tracks`);
+	await picker.getByRole('button', { name: 'Create', exact: true }).click();
+	await expect(toast).toContainText(`Created “${name}” with 8 tracks`);
 
 	// Tidewater is in it already: the picker says so and offers to add it again.
 	await page
@@ -29,7 +29,9 @@ test('make, fill, reorder and share a playlist', async ({ page, browser }) => {
 		.getByRole('button', { name: /^More for / })
 		.click();
 	await page.getByRole('menuitem', { name: 'Add to playlist…' }).click();
-	await picker.getByRole('button', { name: new RegExp(`^${name}`) }).click();
+	const mine = picker.getByRole('button', { name: new RegExp(`^${name}`) });
+	await expect(mine).toContainText('Has it');
+	await mine.click();
 	await expect(toast).toContainText(`“Tidewater” is already in “${name}”`);
 	await expect(toast.getByRole('button', { name: 'Add again' })).toBeVisible();
 

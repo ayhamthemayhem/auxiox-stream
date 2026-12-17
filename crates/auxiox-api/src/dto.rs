@@ -144,6 +144,13 @@ pub struct ArtistsQuery {
     pub letter: Option<String>,
 }
 
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct ArtistLettersQuery {
+    /// As for the artist list: `own` or `all` (default).
+    pub who: Option<ArtistsWho>,
+}
+
 #[derive(Debug, Clone, Copy, Deserialize, ToSchema, Default, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum ArtistsWho {
@@ -685,6 +692,20 @@ pub struct PlaylistItemsAdded {
     /// Entries whose `item_id` the playlist already has (a retried request, OFF-004).
     pub already_present: i64,
     pub playlist: PlaylistSummary,
+}
+
+/// Tracks to look for in the caller's playlists.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct TrackIds {
+    pub track_ids: Vec<String>,
+}
+
+/// A playlist that already holds some of the tracks asked about.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct PlaylistHolding {
+    pub playlist_id: String,
+    /// How many of the tracks asked about it holds.
+    pub tracks: i64,
 }
 
 /// Entry IDs: the ones to remove, or every entry in its new order.

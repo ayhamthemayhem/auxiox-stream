@@ -1,0 +1,33 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT i.playlist_id AS \"playlist_id!\", COUNT(DISTINCT t.value) AS \"n!: i64\"\n           FROM playlist p\n           JOIN playlist_item i ON i.playlist_id = p.id\n           LEFT JOIN audio_file f ON f.id = i.audio_file_id AND f.deleted_at IS NULL\n           LEFT JOIN file_track_link l ON l.audio_file_id = f.id\n           JOIN json_each(?2) t ON t.value = i.track_id OR t.value = l.track_id\n           WHERE p.owner_id = ?1 OR p.sharing <> 'private'\n           GROUP BY i.playlist_id",
+  "describe": {
+    "columns": [
+      {
+        "name": "playlist_id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "playlist_item",
+            "name": "playlist_id"
+          }
+        }
+      },
+      {
+        "name": "n!: i64",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "d95c81880fd414057618c684048f2bab429502f2635989d24df27511eef3dde6"
+}

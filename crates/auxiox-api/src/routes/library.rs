@@ -368,6 +368,18 @@ pub async fn release(
     Ok(json_etag(&headers, &detail))
 }
 
+/// The letters artist names start with (A–Z, `#` for anything else): the A–Z strip dims
+/// the others.
+#[utoipa::path(get, path = "/api/v1/library/artists/letters", tag = "library", params(ArtistLettersQuery),
+    responses((status = 200, body = Vec<String>)))]
+pub async fn artist_letters(
+    State(state): State<AppState>,
+    _a: Auth,
+    Query(q): Query<ArtistLettersQuery>,
+) -> ApiResult<Json<Vec<String>>> {
+    Ok(Json(browse::artist_letters(&state.db, q.who.unwrap_or_default() == ArtistsWho::Own).await?))
+}
+
 #[utoipa::path(get, path = "/api/v1/library/artists", tag = "library", params(ArtistsQuery),
     responses((status = 200, body = ArtistPage), (status = 400, body = crate::error::Problem)))]
 pub async fn artists(

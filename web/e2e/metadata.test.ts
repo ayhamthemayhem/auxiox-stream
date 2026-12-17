@@ -83,7 +83,9 @@ test('album page shows every section of §6.7', async ({ page }) => {
 	const bass = credits.locator('li', { hasText: 'Bass guitar' });
 	await expect(bass).toContainText('Mae Lund');
 	await expect(bass).toContainText('(tracks 1–3)');
-	await bass.locator('.who').hover();
+	// Sources show for every credit when asked.
+	await expect(bass.getByText('Discogs')).toHaveCount(0);
+	await credits.getByLabel('Show sources').check();
 	await expect(bass.getByText('Discogs')).toBeVisible();
 	const recorded = credits.locator('li', { hasText: 'Recorded at' });
 	await expect(recorded.getByRole('link', { name: 'Saltmarsh Studio' })).toBeVisible();
@@ -91,10 +93,9 @@ test('album page shows every section of §6.7', async ({ page }) => {
 
 	// Admins can hide a credit and show it again.
 	const vocals = credits.locator('li', { hasText: 'Background vocals' });
-	await vocals.locator('.who').hover();
+	await credits.getByLabel('Hide or show credits').check();
 	await vocals.getByRole('button', { name: 'Hide credit: Background vocals, June Hale' }).click();
 	await expect(vocals.getByText('hidden', { exact: true })).toBeVisible();
-	await vocals.locator('.who').hover();
 	await vocals.getByRole('button', { name: 'Show credit: Background vocals, June Hale' }).click();
 	await expect(vocals.getByText('hidden', { exact: true })).toBeHidden();
 
@@ -421,6 +422,7 @@ test('members get no admin tools', async ({ page }) => {
 	await expect(page.getByRole('region', { name: 'Credits' })).toBeVisible();
 	await expect(page.getByRole('region', { name: 'Admin' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: /^Hide credit/ })).toHaveCount(0);
+	await expect(page.getByLabel('Hide or show credits')).toHaveCount(0);
 
 	// 403s from the review API are expected for members; nothing else should fail.
 	expect(errors.filter((e) => !e.includes('403'))).toEqual([]);

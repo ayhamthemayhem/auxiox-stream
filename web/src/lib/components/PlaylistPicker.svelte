@@ -2,11 +2,14 @@
 	// "Add to playlist": opened from any track menu, album page or the player with
 	// `picker.open(tracks, label)`. Name a new playlist, or pick one of yours (or one shared
 	// as editable); the latest changed come first. Tracks already in it are not added twice
-	// unless asked ("Add again"), and every addition can be undone from the toast.
+	// unless asked ("Add again"), each playlist says if it has them already, and every
+	// addition can be undone from the toast.
 	import { goto } from '$app/navigation';
+	import { api, call } from '#lib/api/client.js';
 	import { count } from '#lib/format.js';
 	import { picker, playlists } from '#lib/stores/playlists.svelte.js';
 	import { toast } from '#lib/stores/toast.svelte.js';
+	import Icon from './Icon.svelte';
 	import PlaylistCover from './PlaylistCover.svelte';
 	import Sheet from './Sheet.svelte';
 
@@ -24,6 +27,36 @@
 	const what = $derived(
 		picker.tracks.length === 1 ? `“${picker.label}”` : count(picker.tracks.length, 'track')
 	);
+	/** The sheet's line: what is being added, by name ("Half Light · 3 tracks"). */
+	const named = $derived(
+		picker.tracks.length > 1 && picker.label && picker.label !== what
+			? `${picker.label} · ${what}`
+			: what
+	);
+
+	/** How many of the tracks each playlist holds already, for its mark. */
+	let holds = $state<Record<string, number>>({});
+	$effect(() => {
+		if (!picker.isOpen) return;
+		const ids = Array.from(new Set(picker.tracks.map((t) => t.track_id)));
+		const total = ids.length;
+		const c = new AbortController();
+		holds = {};
+		call(api.POST('/api/v1/playlists/containing', { body: { track_ids: ids }, signal: c.signal }))
+			.then((rows) => {
+				holds = Object.fromEntries(rows.map((r) => [r.playlist_id, Math.min(r.tracks, total)]));
+			})
+			// The mark is a help, not a step: without it adding still works.
+			.catch(() => {});
+		return () => c.abort();
+	});
+	const unique = $derived(new Set(picker.tracks.map((t) => t.track_id)).size);
+
+	function hasLine(n: number | undefined) {
+		if (!n) return '';
+		if (unique === 1) return 'Has it';
+		return n >= unique ? 'Has them all' : `Has ${n} of ${unique}`;
+	}
 
 	function undo(id: string, itemIds: string[], to: string) {
 		return {
@@ -99,7 +132,7 @@
 		try {
 			const p = await playlists.create(title, picker.tracks);
 			picker.close();
-			toast.show(`Made “${p.name}” with ${label}`, {
+			toast.show(`Created “${p.name}” with ${label}`, {
 				label: 'Open',
 				run: () => void goto(`/playlists/${p.id}`)
 			});
@@ -112,7 +145,7 @@
 </script>
 
 <Sheet bind:open={picker.isOpen} label="Add to playlist">
-	<p class="what small muted">{what}</p>
+	<p class="what small muted">{named}</p>
 
 	<form class="new" onsubmit={create}>
 		<label class="sr-only" for="new-playlist">Name of a new playlist</label>
@@ -125,7 +158,7 @@
 			bind:value={name}
 		/>
 		<button class="btn primary" disabled={!name.trim() || !!busy}>
-			{busy === 'new' ? 'Making…' : 'Make'}
+			{busy === 'new' ? 'Creating…' : 'Create'}
 		</button>
 	</form>
 
@@ -143,7 +176,11 @@
 							<span class="name">{p.name}</span>
 							<span class="spec small muted tabular">{specOf(p)}</span>
 						</span>
-						{#if busy === p.id}<span class="small muted">Adding…</span>{/if}
+						{#if busy === p.id}
+							<span class="small muted">Adding…</span>
+						{:else if holds[p.id]}
+							<span class="has small"><Icon name="check" size={16} />{hasLine(holds[p.id])}</span>
+						{/if}
 					</button>
 				</li>
 			{/each}
@@ -220,6 +257,13 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+	.has {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		color: var(--fg-muted);
 	}
 	.link {
 		background: none;

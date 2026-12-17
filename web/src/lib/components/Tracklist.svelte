@@ -41,6 +41,15 @@
 		release.media.some((m) => m.tracks.some((t) => t.files[0]?.key || t.files[0]?.tempo))
 	);
 
+	/** A Format column only when the files differ: one shared format is the hero's badge. */
+	const hasFmt = $derived(
+		new Set(
+			release.media.flatMap((m) =>
+				m.tracks.flatMap((t) => (t.files[0] ? [formatLine(t.files[0])] : []))
+			)
+		).size > 1
+	);
+
 	/** A tap on a touch screen or a double click plays; clicks on links and buttons are theirs. */
 	function rowPlay(e: MouseEvent, trackId: string) {
 		if ((e.target as Element).closest('a, button, input, select, [popover]')) return;
@@ -49,12 +58,13 @@
 	}
 </script>
 
-<div class="cols small" class:nomix={!hasMix} aria-hidden="true">
+<div class="cols small" class:nomix={!hasMix} class:nofmt={!hasFmt} aria-hidden="true">
 	<span class="c-no">#</span><span>Title</span>{#if hasMix}<span class="mix">Key</span><span
 			class="mix bpm"
 		>
 			BPM
-		</span>{/if}<span class="fmt">Format</span><span class="len">Time</span><span class="more-space"
+		</span>{/if}{#if hasFmt}<span class="fmt">Format</span>{/if}<span class="len">Time</span><span
+		class="more-space"
 	></span><span></span>
 </div>
 <!-- One Tab stop for the whole list: arrows move between tracks and across a track's
@@ -87,6 +97,7 @@
 					<div
 						class="row"
 						class:nomix={!hasMix}
+						class:nofmt={!hasFmt}
 						class:can-play={playable}
 						onclick={(e) => playable && rowPlay(e, t.id)}
 						ondblclick={(e) => playable && rowPlay(e, t.id)}
@@ -131,7 +142,9 @@
 								{#if t.files[0]?.tempo?.bpm}<span class="sr-only">BPM</span>{/if}
 							</span>
 						{/if}
-						<span class="fmt small faint">{t.files[0] ? formatLine(t.files[0]) : ''}</span>
+						{#if hasFmt}
+							<span class="fmt small faint">{t.files[0] ? formatLine(t.files[0]) : ''}</span>
+						{/if}
 						<span class="len tabular muted">
 							<span class="sr-only">Length</span>
 							{duration(t.length_ms)}
@@ -229,6 +242,14 @@
 	.cols.nomix,
 	.row.nomix {
 		grid-template-columns: 2.5rem minmax(0, 1fr) 11.5rem 3.5rem 2rem var(--menu-col);
+	}
+	.cols.nofmt,
+	.row.nofmt {
+		grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem 3rem 3.5rem 2rem var(--menu-col);
+	}
+	.cols.nomix.nofmt,
+	.row.nomix.nofmt {
+		grid-template-columns: 2.5rem minmax(0, 1fr) 3.5rem 2rem var(--menu-col);
 	}
 	.bpm {
 		text-align: right;
@@ -400,7 +421,11 @@
 		.cols,
 		.row,
 		.cols.nomix,
-		.row.nomix {
+		.row.nomix,
+		.cols.nofmt,
+		.row.nofmt,
+		.cols.nomix.nofmt,
+		.row.nomix.nofmt {
 			grid-template-columns: 2rem minmax(0, 1fr) 3rem var(--menu-col);
 			gap: 0.5rem;
 		}

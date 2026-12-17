@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupLabel, hitHref } from './search';
+import { groupLabel, hitHref, inOrder, topHit } from './search';
 
 const hit = (id: string, extra: object = {}) => ({ id, name: 'x', score: 1, ...extra });
 
@@ -24,5 +24,24 @@ describe('search hits', () => {
 	it('have group headings', () => {
 		expect(groupLabel('release_group')).toBe('Albums');
 		expect(groupLabel('place')).toBe('Studios');
+	});
+});
+
+describe('search page order', () => {
+	const hit = (id: string, score: number) => ({ id, name: id, score });
+	const groups = [
+		{ type: 'track', hits: [hit('Tidewater', 9)] },
+		{ type: 'release_group', hits: [hit('Hollow Coast', 5)] },
+		{ type: 'artist', hits: [hit('The Lanterns', 4)] }
+	];
+
+	it('keeps one group order whatever scored best', () => {
+		expect(inOrder(groups).map((g) => g.type)).toEqual(['artist', 'release_group', 'track']);
+	});
+
+	it('puts the best hit on top when the order would bury it', () => {
+		expect(topHit(groups)).toEqual({ type: 'track', hit: groups[0].hits[0] });
+		const artistFirst = [{ type: 'artist', hits: [hit('Mae Lund', 9)] }, ...groups.slice(1)];
+		expect(topHit(artistFirst)).toBeNull();
 	});
 });

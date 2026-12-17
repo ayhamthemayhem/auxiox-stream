@@ -309,7 +309,8 @@
 									? `${release.local_track_count} of ${count(release.track_count, 'track')}`
 									: count(release.local_track_count, 'track')
 								: '',
-							release ? longDuration(release.duration_ms) : ''
+							release ? longDuration(release.duration_ms) : '',
+							release?.source === 'tags' && !admin ? 'From file tags' : ''
 						]
 							.filter(Boolean)
 							.join(' · ')}
@@ -417,10 +418,10 @@
 
 		{#if message}<p class="note small" role="status">{message}</p>{/if}
 
-		{#if release?.source === 'tags'}
+		{#if release?.source === 'tags' && admin}
 			<p class="card small muted notice">
 				This album is not matched to MusicBrainz yet, so its details come from the file tags.
-				{#if admin && release.matches[0]}
+				{#if release.matches[0]}
 					<a class="link" href="/review/{release.matches[0].local_album_id}">Fix match</a>
 				{/if}
 			</p>
@@ -758,8 +759,10 @@
 		font-weight: 650;
 		font-size: 0.9rem;
 	}
+	/* A chosen card: lifted ground, as the sharing choices and the theme switch. */
 	.edition.selected {
-		border-color: var(--fg);
+		border-color: var(--fg-muted);
+		background: var(--bg-lift);
 	}
 	.edition:focus-visible {
 		outline: 2px solid var(--focus);

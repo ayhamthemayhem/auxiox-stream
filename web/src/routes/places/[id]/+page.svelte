@@ -41,6 +41,13 @@
 				)
 			: []
 	);
+
+	/** "lat,lon" from MusicBrainz as a map link, never as bare numbers. */
+	const map = $derived.by(() => {
+		const [lat, lon] = (place?.coordinates ?? '').split(',').map(Number);
+		if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+		return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}`;
+	});
 </script>
 
 <PageTitle value={place?.name} />
@@ -59,8 +66,14 @@
 			<h1>{place.name}</h1>
 			{#if place.disambiguation}<p class="muted">{place.disambiguation}</p>{/if}
 			<p class="spec">{facts.join(' · ')}</p>
-			{#if place.address}<p class="small muted">{place.address}</p>{/if}
-			{#if place.coordinates}<p class="small faint">{place.coordinates}</p>{/if}
+			{#if place.address || map}
+				<p class="small muted where">
+					{#if place.address}<span>{place.address}</span>{/if}
+					{#if map}<a class="link" href={map} target="_blank" rel="noopener noreferrer">
+							Show on map
+						</a>{/if}
+				</p>
+			{/if}
 			<ReleasesPlay
 				releases={place.releases}
 				context={{ label: place.name, href: `/places/${place.id}` }}
@@ -91,5 +104,11 @@
 <style>
 	header p {
 		margin: 0.4rem 0 0;
+	}
+	.where span + a::before {
+		content: '·';
+		margin: 0 0.3em;
+		color: var(--fg-muted);
+		display: inline-block;
 	}
 </style>

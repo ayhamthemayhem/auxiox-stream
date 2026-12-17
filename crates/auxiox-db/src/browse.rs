@@ -480,6 +480,20 @@ pub async fn artists(
     .await?)
 }
 
+/// The letters names start with (by sort name; `#` for anything but A–Z), for the A–Z strip.
+pub async fn artist_letters(db: &Db, own_only: bool) -> Result<Vec<String>> {
+    Ok(sqlx::query_scalar!(
+        r#"SELECT DISTINCT CASE WHEN upper(substr(sort_name, 1, 1)) BETWEEN 'A' AND 'Z'
+                                THEN upper(substr(sort_name, 1, 1)) ELSE '#' END AS "letter!: String"
+           FROM artist
+           WHERE in_library = 1 AND (NOT ?1 OR album_count > 0 OR track_count > 0)
+           ORDER BY 1"#,
+        own_only
+    )
+    .fetch_all(&db.pool)
+    .await?)
+}
+
 #[derive(Debug, Clone)]
 pub struct ArtistRow {
     pub id: String,

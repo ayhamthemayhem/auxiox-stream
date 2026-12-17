@@ -245,9 +245,11 @@
 			<p class="spec">{spec}</p>
 		</div>
 		<div class="actions">
-			<button class="btn play" onclick={() => play()} disabled={!list.items.length || starting}>
-				<Icon name="playSolid" size={16} /> Play
-			</button>
+			{#if !selecting}
+				<button class="btn play" onclick={() => play()} disabled={!list.items.length || starting}>
+					<Icon name="playSolid" size={16} /> Play
+				</button>
+			{/if}
 			<button class="btn" onclick={saveAll} disabled={!list.items.length || saving}>
 				<Icon name="playlistAdd" size={18} /><span class="wide-only">Save as playlist</span>
 			</button>

@@ -1,0 +1,21 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT DISTINCT CASE WHEN upper(substr(sort_name, 1, 1)) BETWEEN 'A' AND 'Z'\n                                THEN upper(substr(sort_name, 1, 1)) ELSE '#' END AS \"letter!: String\"\n           FROM artist\n           WHERE in_library = 1 AND (NOT ?1 OR album_count > 0 OR track_count > 0)\n           ORDER BY 1",
+  "describe": {
+    "columns": [
+      {
+        "name": "letter!: String",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "363f1db0a6494d66e60428300aa7a7f78c70038c88fa0ae459a74724b4d387fa"
+}

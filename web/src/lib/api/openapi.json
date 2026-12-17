@@ -815,6 +815,40 @@
         }
       }
     },
+    "/api/v1/library/artists/letters": {
+      "get": {
+        "tags": [
+          "library"
+        ],
+        "summary": "The letters artist names start with (A–Z, `#` for anything else): the A–Z strip dims\nthe others.",
+        "operationId": "artist_letters",
+        "parameters": [
+          {
+            "name": "who",
+            "in": "query",
+            "description": "As for the artist list: `own` or `all` (default).",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ArtistsWho"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/library/artists/{id}": {
       "get": {
         "tags": [
@@ -1637,6 +1671,48 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PlaylistSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/playlists/containing": {
+      "post": {
+        "tags": [
+          "playlists"
+        ],
+        "summary": "Of the playlists the caller sees, the ones that already hold some of these tracks (for\nthe \"Add to playlist\" picker). Playlists that hold none are left out.",
+        "operationId": "playlists_containing",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrackIds"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlaylistHolding"
+                  }
                 }
               }
             }
@@ -5582,6 +5658,24 @@
           }
         }
       },
+      "PlaylistHolding": {
+        "type": "object",
+        "description": "A playlist that already holds some of the tracks asked about.",
+        "required": [
+          "playlist_id",
+          "tracks"
+        ],
+        "properties": {
+          "playlist_id": {
+            "type": "string"
+          },
+          "tracks": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many of the tracks asked about it holds."
+          }
+        }
+      },
       "PlaylistItemIds": {
         "type": "object",
         "description": "Entry IDs: the ones to remove, or every entry in its new order.",
@@ -6608,6 +6702,21 @@
           },
           "title": {
             "type": "string"
+          }
+        }
+      },
+      "TrackIds": {
+        "type": "object",
+        "description": "Tracks to look for in the caller's playlists.",
+        "required": [
+          "track_ids"
+        ],
+        "properties": {
+          "track_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

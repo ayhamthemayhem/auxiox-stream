@@ -165,7 +165,6 @@
 	}
 	.sub {
 		display: flex;
-		gap: 0.4rem;
 		align-items: center;
 		min-width: 0;
 	}
@@ -175,9 +174,10 @@
 		text-overflow: ellipsis;
 		min-width: 0;
 	}
+	/* The same join as every other spec line: a dot with a word space each side. */
 	.year::before {
 		content: '·';
-		margin-right: 0.4rem;
+		margin: 0 0.3em;
 	}
 	.artist + .year::before {
 		display: inline;

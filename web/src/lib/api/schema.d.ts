@@ -430,6 +430,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/library/artists/letters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The letters artist names start with (A–Z, `#` for anything else): the A–Z strip dims
+         *     the others.
+         */
+        get: operations["artist_letters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/library/artists/{id}": {
         parameters: {
             query?: never;
@@ -736,6 +756,26 @@ export interface paths {
         put?: never;
         /** Creates a playlist, optionally with its first entries ("save these tracks as a playlist"). */
         post: operations["create_playlist"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/playlists/containing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Of the playlists the caller sees, the ones that already hold some of these tracks (for
+         *     the "Add to playlist" picker). Playlists that hold none are left out.
+         */
+        post: operations["playlists_containing"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1871,6 +1911,15 @@ export interface components {
             title: string;
             track?: components["schemas"]["PlayableTrack"] | null;
         };
+        /** @description A playlist that already holds some of the tracks asked about. */
+        PlaylistHolding: {
+            playlist_id: string;
+            /**
+             * Format: int64
+             * @description How many of the tracks asked about it holds.
+             */
+            tracks: number;
+        };
         /** @description Entry IDs: the ones to remove, or every entry in its new order. */
         PlaylistItemIds: {
             item_ids: string[];
@@ -2179,6 +2228,10 @@ export interface components {
             position: number;
             recording_id?: string | null;
             title: string;
+        };
+        /** @description Tracks to look for in the caller's playlists. */
+        TrackIds: {
+            track_ids: string[];
         };
         TrackItem: {
             album_id: string;
@@ -2968,6 +3021,28 @@ export interface operations {
             };
         };
     };
+    artist_letters: {
+        parameters: {
+            query?: {
+                /** @description As for the artist list: `own` or `all` (default). */
+                who?: components["schemas"]["ArtistsWho"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
     artist: {
         parameters: {
             query?: never;
@@ -3509,6 +3584,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlaylistSummary"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    playlists_containing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrackIds"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistHolding"][];
                 };
             };
             400: {

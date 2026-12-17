@@ -40,7 +40,8 @@
 		sources: 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4',
 		image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
 		moreSolid: 'M4 10.75h2.5v2.5H4zM10.75 10.75h2.5v2.5h-2.5zM17.5 10.75H20v2.5h-2.5z',
-		queue: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+		// The track now (a box) and what comes after it: not three lines like the playlists.
+		queue: 'M4 4h16v6H4zM4 15h16M4 20h11',
 		playlist: 'M4 6h14M4 11h14M4 16h8M16 14.5v6l5-3z',
 		playlistAdd: 'M4 6h14M4 11h14M4 16h8M18 14v7M14.5 17.5h7',
 		playNext: 'M4 6h10M4 11h10M4 16h6M15 13.5v7l6-3.5z',

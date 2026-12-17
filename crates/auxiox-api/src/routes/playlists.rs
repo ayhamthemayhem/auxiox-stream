@@ -212,6 +212,22 @@ pub async fn list_playlists(State(state): State<AppState>, a: Auth, headers: Hea
     Ok(json_etag(&headers, &summaries(&state, rows, &a.user_id).await?))
 }
 
+/// Of the playlists the caller sees, the ones that already hold some of these tracks (for
+/// the "Add to playlist" picker). Playlists that hold none are left out.
+#[utoipa::path(post, path = "/api/v1/playlists/containing", tag = "playlists", request_body = TrackIds,
+    responses((status = 200, body = Vec<PlaylistHolding>), (status = 400, body = crate::error::Problem)))]
+pub async fn playlists_containing(
+    State(state): State<AppState>,
+    a: Auth,
+    Json(b): Json<TrackIds>,
+) -> ApiResult<Json<Vec<PlaylistHolding>>> {
+    if b.track_ids.len() as i64 > playlists::MAX_ITEMS {
+        return Err(ApiError::bad_request("too many tracks to look for"));
+    }
+    let rows = playlists::holding(&state.db, &a.user_id, &b.track_ids).await?;
+    Ok(Json(rows.into_iter().map(|(playlist_id, tracks)| PlaylistHolding { playlist_id, tracks }).collect()))
+}
+
 /// Creates a playlist, optionally with its first entries ("save these tracks as a playlist").
 #[utoipa::path(post, path = "/api/v1/playlists", tag = "playlists", request_body = CreatePlaylist,
     responses((status = 201, body = PlaylistSummary), (status = 400, body = crate::error::Problem)))]

@@ -105,6 +105,7 @@
 		{ value: 'light', label: 'Light' },
 		{ value: 'system', label: 'Match system' }
 	];
+	const role = $derived(session.me?.role === 'admin' ? 'Admin' : 'Member');
 </script>
 
 <PageTitle value="Settings" />
@@ -113,7 +114,9 @@
 	<div class="page-head">
 		<div>
 			<h1>Settings</h1>
-			<p class="spec">Signed in as {session.me?.display_name} ({session.me?.username})</p>
+			<p class="spec">
+				Signed in as {session.me?.display_name} ({session.me?.username}) · {role}
+			</p>
 		</div>
 	</div>
 
@@ -251,7 +254,7 @@
 	<section class="section">
 		<h2>About</h2>
 		<p class="muted small">
-			Auxiox {live.serverVersion ?? ''} · signed in as {session.me?.username} ({session.me?.role})
+			{live.serverVersion ? `Auxiox ${live.serverVersion}` : 'Auxiox'}
 		</p>
 	</section>
 

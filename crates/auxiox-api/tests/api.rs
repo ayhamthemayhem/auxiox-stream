@@ -742,6 +742,13 @@ async fn playlist_items_are_added_removed_and_reordered() {
     let uri = format!("/api/v1/playlists/{}", created["id"].as_str().unwrap());
     let items = format!("{uri}/items");
 
+    // Where tracks are already: only playlists that hold some, with how many.
+    let holding =
+        api.ok(Method::POST, "/api/v1/playlists/containing", json!({ "track_ids": [&t[0], &t[1], &t[2]] })).await;
+    assert_eq!(holding, json!([{ "playlist_id": created["id"], "tracks": 2 }]));
+    let none = api.ok(Method::POST, "/api/v1/playlists/containing", json!({ "track_ids": [&t[4]] })).await;
+    assert_eq!(none, json!([]));
+
     // At the end, then at a position.
     let r = api.ok(Method::POST, &items, json!({ "items": refs(&[&t[2]]) })).await;
     assert_eq!((r["added"].as_i64(), r["skipped_duplicates"].as_i64()), (Some(1), Some(0)));
@@ -855,6 +862,8 @@ async fn playlists_are_private_unless_shared() {
 
     // Private: the guest cannot tell that it exists.
     assert_eq!(guest.status(Method::GET, &uri, None).await.0, StatusCode::NOT_FOUND);
+    let holding = guest.ok(Method::POST, "/api/v1/playlists/containing", json!({ "track_ids": [&tide] })).await;
+    assert_eq!(holding, json!([]));
     assert_eq!(guest.get("/api/v1/playlists").await, json!([]));
     let groups = guest.get("/api/v1/search?q=lighthouse").await;
     assert!(!groups.to_string().contains(&id), "{groups}");
@@ -1087,6 +1096,14 @@ async fn artists_list_filters_by_kind_and_letter() {
     assert_eq!(h, ["June Hale", "Harbor Lights", "星野アカリ"]);
     // Every name in the fixtures starts with a letter.
     assert_eq!(names_of(&api.get("/api/v1/library/artists?letter=%23").await), Vec::<String>::new());
+    // The A–Z strip: the letters that have names, by sort name, for each kind of list.
+    let letters = |v: Value| -> Vec<String> { serde_json::from_value(v).unwrap() };
+    let all_letters = letters(api.get("/api/v1/library/artists/letters").await);
+    let own_letters = letters(api.get("/api/v1/library/artists/letters?who=own").await);
+    assert!(all_letters.contains(&"H".to_owned()) && all_letters.contains(&"L".to_owned()), "{all_letters:?}");
+    assert!(!all_letters.contains(&"#".to_owned()), "{all_letters:?}");
+    assert!(own_letters.iter().all(|l| all_letters.contains(l)), "{own_letters:?}");
+    assert!(all_letters.windows(2).all(|w| w[0] < w[1]), "{all_letters:?}");
     // Two people named June Hale: search tells them apart by what they have in the library.
     let res = api.get("/api/v1/search?q=june%20hale").await;
     let artists = res["groups"].as_array().unwrap().iter().find(|g| g["type"] == "artist").unwrap();
