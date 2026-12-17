@@ -74,7 +74,8 @@
 	.sleeve > a {
 		display: block;
 	}
-	/* The play square: spot violet, bottom right of the sleeve. */
+	/* The play square, bottom right of the sleeve: neutral ink, so the spot violet stays
+	   with what is playing; the playing album's square is printed in it. */
 	.play {
 		position: absolute;
 		right: 0.5rem;
@@ -84,9 +85,11 @@
 		width: 44px;
 		height: 44px;
 		border: 0;
-		background: var(--accent);
-		color: var(--accent-fg);
-		box-shadow: var(--shadow);
+		background: var(--rail);
+		color: var(--fg);
+		box-shadow:
+			var(--shadow),
+			inset 0 0 0 1px var(--border);
 		cursor: pointer;
 		opacity: 0;
 		transform: translateY(4px);
@@ -96,9 +99,17 @@
 			background-color 0.15s;
 	}
 	.play:hover {
+		background: var(--primary-bg);
+		color: var(--primary-fg);
+	}
+	.album.here .play {
+		background: var(--accent);
+		color: var(--accent-fg);
+	}
+	.album.here .play:hover {
 		background: var(--accent-hover);
 	}
-	.play:active {
+	.album.here .play:active {
 		background: var(--accent-pressed);
 	}
 	.album:hover .play,

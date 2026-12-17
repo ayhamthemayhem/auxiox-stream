@@ -7,10 +7,13 @@
 	import { player } from '#lib/stores/player.svelte.js';
 	import { toast } from '#lib/stores/toast.svelte.js';
 	import Icon from './Icon.svelte';
+	import Playing from './Playing.svelte';
 	import PlaylistCover from './PlaylistCover.svelte';
 
 	let { playlist: p }: { playlist: Schemas['PlaylistSummary'] } = $props();
 	let loading = $state(false);
+	const here = $derived(player.inContext(`/playlists/${p.id}`));
+	const pause = $derived(here && player.playing);
 	const playable = $derived(p.track_count > p.missing_count);
 	const spec = $derived(
 		[
@@ -34,14 +37,20 @@
 	}
 </script>
 
-<div class="playlist">
+<div class="playlist" class:here>
 	<div class="sleeve">
 		<a href="/playlists/{p.id}" tabindex="-1" aria-hidden="true">
 			<PlaylistCover ids={p.cover_image_ids} title={p.name} />
 		</a>
 		{#if playable}
-			<button class="play" onclick={play} disabled={loading} aria-label="Play {p.name}">
-				<Icon name="playSolid" size={18} />
+			{#if here}<span class="now"><Playing /></span>{/if}
+			<button
+				class="play"
+				onclick={() => (here ? player.toggle() : play())}
+				disabled={loading}
+				aria-label="{pause ? 'Pause' : here ? 'Resume' : 'Play'} {p.name}"
+			>
+				<Icon name={pause ? 'pauseSolid' : 'playSolid'} size={18} />
 			</button>
 		{/if}
 	</div>
@@ -77,9 +86,11 @@
 		width: 44px;
 		height: 44px;
 		border: 0;
-		background: var(--accent);
-		color: var(--accent-fg);
-		box-shadow: var(--shadow);
+		background: var(--rail);
+		color: var(--fg);
+		box-shadow:
+			var(--shadow),
+			inset 0 0 0 1px var(--border);
 		cursor: pointer;
 		opacity: 0;
 		transform: translateY(4px);
@@ -89,15 +100,32 @@
 			background-color 0.15s;
 	}
 	.play:hover {
+		background: var(--primary-bg);
+		color: var(--primary-fg);
+	}
+	.playlist.here .play {
+		background: var(--accent);
+		color: var(--accent-fg);
+	}
+	.playlist.here .play:hover {
 		background: var(--accent-hover);
 	}
-	.play:active {
-		background: var(--accent-pressed);
-	}
 	.playlist:hover .play,
+	.playlist.here .play,
 	.play:focus-visible {
 		opacity: 1;
 		transform: none;
+	}
+	/* The playing playlist: the level bars on the sleeve's corner. */
+	.now {
+		position: absolute;
+		left: 0.5rem;
+		bottom: 0.5rem;
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		background: var(--rail);
 	}
 	@media (hover: none) {
 		.play {

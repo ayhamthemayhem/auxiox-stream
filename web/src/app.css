@@ -309,9 +309,12 @@ textarea {
 	border-color: var(--accent-pressed);
 }
 
+/* A Play that cannot start anything is not lit: neutral ink, said in words beside it. */
+.btn.play:disabled,
 .btn.play:disabled:hover {
-	background: var(--accent);
-	border-color: var(--accent);
+	background: var(--bg-lift);
+	border-color: var(--bg-lift);
+	color: var(--fg-muted);
 }
 
 .btn.danger {

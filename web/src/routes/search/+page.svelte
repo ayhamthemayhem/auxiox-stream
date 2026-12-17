@@ -223,7 +223,8 @@
 	.hits li .hit {
 		flex: 1;
 	}
-	/* Starts playback: the spot violet, beside albums and tracks. */
+	/* Starts playback without opening the hit: neutral ink, so violet stays with what is
+	   playing. */
 	.play-sq {
 		flex: none;
 		display: grid;
@@ -231,8 +232,8 @@
 		width: 36px;
 		height: 36px;
 		border: 0;
-		background: var(--accent);
-		color: var(--accent-fg);
+		background: var(--bg-lift);
+		color: var(--fg);
 		cursor: pointer;
 		opacity: 0;
 		transition: opacity 0.15s;
@@ -242,7 +243,8 @@
 		opacity: 1;
 	}
 	.play-sq:hover {
-		background: var(--accent-hover);
+		background: var(--primary-bg);
+		color: var(--primary-fg);
 	}
 	@media (hover: none) {
 		.play-sq {

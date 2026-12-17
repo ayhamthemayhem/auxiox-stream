@@ -301,14 +301,18 @@
 		width: 28px;
 		height: 28px;
 		margin-left: auto;
-		background: var(--accent);
-		color: var(--accent-fg);
+		background: var(--bg-lift);
+		color: var(--fg);
 		opacity: 0;
 		cursor: pointer;
 	}
 	.opt:hover .play-sq,
 	.opt.active .play-sq {
 		opacity: 1;
+	}
+	.play-sq:hover {
+		background: var(--primary-bg);
+		color: var(--primary-fg);
 	}
 	@media (hover: none) {
 		.play-sq {
