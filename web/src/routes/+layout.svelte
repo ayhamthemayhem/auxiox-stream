@@ -11,6 +11,7 @@
 	import PlaylistPicker from '#lib/components/PlaylistPicker.svelte';
 	import SearchBox from '#lib/components/SearchBox.svelte';
 	import Toast from '#lib/components/Toast.svelte';
+	import ConfirmSheet from '#lib/components/ConfirmSheet.svelte';
 	import UpdateBanner from '#lib/components/UpdateBanner.svelte';
 	import { live } from '#lib/stores/live.svelte.js';
 	import { player } from '#lib/stores/player.svelte.js';
@@ -369,6 +370,7 @@
 		<NowPlaying />
 		<Toast />
 		<PlaylistPicker />
+		<ConfirmSheet />
 		<NewPlaylist bind:open={makingPlaylist} />
 
 		<nav class="tabbar" aria-label="Sections">

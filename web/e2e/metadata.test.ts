@@ -352,7 +352,6 @@ test('review queue: fix a match by hand and accept it', async ({ page }) => {
 
 test('admin metadata panel: sources, write-only keys and unmapped roles', async ({ page }) => {
 	const errors = collectErrors(page);
-	page.on('dialog', (d) => void d.accept());
 	await signIn(page);
 	await page.goto('/admin');
 	await page.getByRole('link', { name: 'Metadata sources' }).click();
@@ -384,6 +383,13 @@ test('admin metadata panel: sources, write-only keys and unmapped roles', async 
 	await expect(lastfm.getByLabel('Last.fm API key')).toHaveValue('');
 	await expect(page.locator('body')).not.toContainText('not-a-real-key');
 	await lastfm.getByRole('button', { name: 'Remove' }).click();
+	// The house sheet says what removing it does; backing out keeps it.
+	const sheet = page.getByRole('dialog', { name: 'Remove the Last.fm API key?' });
+	await expect(sheet).toContainText('Sources that need it stop');
+	await sheet.getByRole('button', { name: 'Cancel' }).click();
+	await expect(lastfm).toContainText('Set here');
+	await lastfm.getByRole('button', { name: 'Remove' }).click();
+	await sheet.getByRole('button', { name: 'Remove key' }).click();
 	await expect(lastfm).toContainText('Not set');
 
 	// Roles the sources use that Auxiox does not know.
@@ -406,6 +412,10 @@ test('members get no admin tools', async ({ page }) => {
 
 	await page.goto('/review');
 	await expect(page.getByRole('heading', { name: 'Only admins can review matches' })).toBeVisible();
+	await page.goto('/admin');
+	await expect(
+		page.getByRole('heading', { name: 'Only admins can open Administration' })
+	).toBeVisible();
 
 	await openAlbum(page, 'Hollow Coast');
 	await expect(page.getByRole('region', { name: 'Credits' })).toBeVisible();

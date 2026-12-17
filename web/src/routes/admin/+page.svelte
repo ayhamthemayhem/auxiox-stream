@@ -7,6 +7,7 @@
 	import { relativeTime, shortPath } from '#lib/format.js';
 	import { live } from '#lib/stores/live.svelte.js';
 	import { session } from '#lib/stores/session.svelte.js';
+	import { ask } from '#lib/stores/confirm.svelte.js';
 
 	let library = $state<Schemas['LibrarySettings'] | null>(null);
 	let jobs = $state<Schemas['Job'][]>([]);
@@ -16,6 +17,13 @@
 	let busy = $state<string | null>(null);
 	let message = $state<string | null>(null);
 	const failed = $derived(library?.analysis_failures.reduce((n, f) => n + f.files, 0) ?? 0);
+	/** The formats a failure's files are in, from their extensions: "DSF, DFF". */
+	function formats(paths: string[]) {
+		const exts = paths
+			.map((p) => /\.([a-z0-9]{2,5})$/i.exec(p)?.[1]?.toUpperCase())
+			.filter((x): x is string => !!x);
+		return [...new Set(exts)].join(', ');
+	}
 
 	let newUser = $state({ username: '', password: '', display_name: '', role: 'member' });
 	let newName = $state('');
@@ -84,7 +92,12 @@
 
 	const installUpdate = () =>
 		run('install', async () => {
-			if (!confirm(`Install Auxiox ${update?.latest_version} and restart the server?`)) return;
+			const go = await ask({
+				title: `Install Auxiox ${update?.latest_version}?`,
+				body: 'The server restarts to finish, so playback stops for everyone for a moment. Settings, users and the library stay as they are.',
+				confirm: 'Install and restart'
+			});
+			if (!go) return;
 			update = await call(api.POST('/api/v1/admin/update/install'));
 		});
 
@@ -117,7 +130,13 @@
 
 	const deleteUser = (u: Schemas['User']) =>
 		run('delete', async () => {
-			if (!confirm(`Delete ${u.username}? Their devices are signed out.`)) return;
+			const go = await ask({
+				title: `Delete ${u.username}?`,
+				body: 'Their playlists go too, also the ones they share, along with their own corrections, and every device they use is signed out. The library stays as it is. This can’t be undone.',
+				confirm: 'Delete user',
+				danger: true
+			});
+			if (!go) return;
 			await call(api.DELETE('/api/v1/users/{id}', { params: { path: { id: u.id } } }));
 			users = await call(api.GET('/api/v1/users'));
 		});
@@ -316,8 +335,10 @@
 										<details>
 											<summary>
 												<span class="tabular">{f.files.toLocaleString()}</span>
-												<code>{f.error}</code>
+												{formats(f.paths) || 'Audio'}
+												{f.files === 1 ? 'file' : 'files'} the decoder couldn’t read
 											</summary>
+											<p class="raw">The decoder said: <code>{f.error}</code></p>
 											<ul class="paths">
 												{#each f.paths as path (path)}<li title={path}>{shortPath(path)}</li>{/each}
 												{#if f.files > f.paths.length}
@@ -547,6 +568,11 @@
 	}
 	.failures summary {
 		cursor: pointer;
+	}
+	.raw {
+		margin: 0.35rem 0 0 3.1rem;
+		color: var(--fg-muted);
+		overflow-wrap: anywhere;
 	}
 	.paths {
 		list-style: none;

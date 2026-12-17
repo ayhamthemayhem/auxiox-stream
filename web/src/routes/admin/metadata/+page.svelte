@@ -9,6 +9,7 @@
 	import { percent, relativeTime, sourceName } from '#lib/format.js';
 	import { live } from '#lib/stores/live.svelte.js';
 	import { session } from '#lib/stores/session.svelte.js';
+	import { ask } from '#lib/stores/confirm.svelte.js';
 
 	let data = $state<Schemas['MetadataAdmin'] | null>(null);
 	let error = $state<string | null>(null);
@@ -71,7 +72,13 @@
 
 	const clearSecret = (s: Schemas['SecretInfo']) =>
 		run(`secret:${s.name}`, async () => {
-			if (!confirm(`Remove the ${label(s.name)} stored here?`)) return;
+			const go = await ask({
+				title: `Remove the ${label(s.name)}?`,
+				body: 'Sources that need it stop until a key is added again. Metadata already fetched stays.',
+				confirm: 'Remove key',
+				danger: true
+			});
+			if (!go) return;
 			data = await call(
 				api.PUT('/api/v1/admin/metadata/secrets/{name}', {
 					params: { path: { name: s.name } },
@@ -89,8 +96,14 @@
 
 	const rematch = (onlyUnmatched: boolean) =>
 		run('rematch', async () => {
-			const what = onlyUnmatched ? 'every album that is not matched yet' : 'every album';
-			if (!confirm(`Match ${what} again? Decisions made by users are kept.`)) return;
+			const go = await ask({
+				title: onlyUnmatched ? 'Match the unmatched albums again?' : 'Match every album again?',
+				body: onlyUnmatched
+					? 'Every album without a match goes back to the matcher. Decisions people made stay.'
+					: 'Every album goes back to the matcher, which can change what it is matched to. Decisions people made stay. This can take a while.',
+				confirm: onlyUnmatched ? 'Match unmatched' : 'Match everything'
+			});
+			if (!go) return;
 			const r = await call(
 				api.POST('/api/v1/admin/metadata/rematch', { body: { only_unmatched: onlyUnmatched } })
 			);
@@ -99,8 +112,12 @@
 
 	const refreshAll = () =>
 		run('refresh', async () => {
-			if (!confirm('Fetch every matched album again from the sources? This can take a while.'))
-				return;
+			const go = await ask({
+				title: 'Refresh every matched album?',
+				body: 'Every matched album is fetched again from the sources. Fields edited here are kept. This can take a while and uses the sources’ request limits.',
+				confirm: 'Refresh all'
+			});
+			if (!go) return;
 			await call(api.POST('/api/v1/admin/metadata/refresh'));
 			return 'Refresh started.';
 		});

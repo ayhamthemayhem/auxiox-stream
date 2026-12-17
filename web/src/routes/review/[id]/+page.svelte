@@ -35,6 +35,10 @@
 	let assign = $state<(number | null)[]>([]);
 	let manual = $state({ title: '', artist: '', barcode: '' });
 	let url = $state('');
+	/** What went wrong with a manual search or lookup, shown under that form. */
+	let searchError = $state<{ form: 'search' | 'url'; text: string } | null>(null);
+	/** Offline mode: the sources can't be searched, so the forms say so and stay off. */
+	let offline = $state(false);
 	let showNotOnMb = $state(false);
 	let discogsId = $state('');
 
@@ -42,6 +46,12 @@
 
 	$effect(() => {
 		void load(id);
+	});
+	$effect(() => {
+		void call(api.GET('/api/v1/admin/metadata')).then(
+			(m) => (offline = m.offline),
+			() => {}
+		);
 	});
 
 	async function load(itemId: string) {
@@ -148,20 +158,52 @@
 		select(added[0] ?? candidate ?? detail.candidates[0] ?? null);
 	}
 
+	/** The search's failure in words a person can act on, not the server's. */
+	function searchFailure(e: unknown) {
+		const raw = String((e as Error).message ?? e);
+		if (/offline/i.test(raw))
+			return 'The server is in offline mode, so the sources can’t be searched.';
+		if (/rate|limit|timed? ?out|network|connect|unreachable/i.test(raw))
+			return 'Couldn’t reach MusicBrainz or Discogs. Try again in a minute.';
+		return `The search didn’t work: ${raw}`;
+	}
+
+	async function runSearch(form: 'search' | 'url', body: Schemas['ReviewSearch']) {
+		busy = form;
+		message = null;
+		searchError = null;
+		try {
+			await search(body);
+		} catch (e) {
+			searchError = { form, text: searchFailure(e) };
+		} finally {
+			busy = null;
+		}
+	}
+
 	const searchText = (e: SubmitEvent) => {
 		e.preventDefault();
-		return act('search', () =>
-			search({
-				title: manual.title.trim() || null,
-				artist: manual.artist.trim() || null,
-				barcode: manual.barcode.trim() || null
-			})
-		);
+		return runSearch('search', {
+			title: manual.title.trim() || null,
+			artist: manual.artist.trim() || null,
+			barcode: manual.barcode.trim() || null
+		});
 	};
+
+	/** A release page on MusicBrainz or Discogs; anything else is caught here, in words. */
+	const LOOKUP = /^https?:\/\/(www\.)?(musicbrainz\.org|discogs\.com)\/.+/i;
 
 	const searchUrl = (e: SubmitEvent) => {
 		e.preventDefault();
-		return act('url', () => search({ url: url.trim() }));
+		const link = url.trim();
+		if (!LOOKUP.test(link)) {
+			searchError = {
+				form: 'url',
+				text: 'Paste the address of a release page on musicbrainz.org or discogs.com.'
+			};
+			return;
+		}
+		return runSearch('url', { url: link });
 	};
 
 	function folderName(p: string) {
@@ -389,6 +431,12 @@
 
 				<div class="card search">
 					<h3>Find another release</h3>
+					{#if offline}
+						<p class="small muted off">
+							The server is in offline mode, so it can’t search the sources. Candidates already
+							found are above.
+						</p>
+					{/if}
 					<form class="sform" onsubmit={searchText}>
 						<label class="field">Title <input class="input" bind:value={manual.title} /></label>
 						<label class="field">Artist <input class="input" bind:value={manual.artist} /></label>
@@ -398,13 +446,18 @@
 						<button
 							class="btn"
 							type="submit"
-							disabled={!!busy ||
+							disabled={offline ||
+								!!busy ||
 								!(manual.title.trim() || manual.artist.trim() || manual.barcode.trim())}
 						>
-							<Icon name="search" size={16} /> Search
+							<Icon name="search" size={16} />
+							{busy === 'search' ? 'Searching…' : 'Search'}
 						</button>
 					</form>
-					<form class="uform" onsubmit={searchUrl}>
+					{#if searchError?.form === 'search'}
+						<p class="error small" role="alert">{searchError.text}</p>
+					{/if}
+					<form class="uform" novalidate onsubmit={searchUrl}>
 						<label class="field">
 							Paste a MusicBrainz or Discogs URL
 							<input
@@ -412,10 +465,18 @@
 								type="url"
 								bind:value={url}
 								placeholder="https://musicbrainz.org/release/…"
+								aria-invalid={searchError?.form === 'url'}
+								aria-describedby={searchError?.form === 'url' ? 'url-error' : undefined}
+								oninput={() => searchError?.form === 'url' && (searchError = null)}
 							/>
 						</label>
-						<button class="btn" type="submit" disabled={!!busy || !url.trim()}>Look up</button>
+						<button class="btn" type="submit" disabled={offline || !!busy || !url.trim()}>
+							{busy === 'url' ? 'Looking up…' : 'Look up'}
+						</button>
 					</form>
+					{#if searchError?.form === 'url'}
+						<p class="error small" id="url-error" role="alert">{searchError.text}</p>
+					{/if}
 				</div>
 			</section>
 		</div>
@@ -704,6 +765,10 @@
 	}
 	.search h3 {
 		font-size: 1rem;
+	}
+	.search .error,
+	.search .off {
+		margin: -0.4rem 0 0;
 	}
 	.sform {
 		display: grid;

@@ -10,6 +10,7 @@
 	import { percent, relativeTime, shortPath } from '#lib/format.js';
 	import { live } from '#lib/stores/live.svelte.js';
 	import { session } from '#lib/stores/session.svelte.js';
+	import { ask } from '#lib/stores/confirm.svelte.js';
 
 	const SORTS = [
 		{ value: 'score', label: 'Score' },
@@ -76,10 +77,12 @@
 	);
 
 	async function bulkAccept() {
-		if (
-			!confirm(`Accept the best candidate of ${above} albums that score ${percent(BULK)} or more?`)
-		)
-			return;
+		const go = await ask({
+			title: `Accept ${above} ${above === 1 ? 'match' : 'matches'}?`,
+			body: `Each album that scores ${percent(BULK)} or more takes its best candidate, and its metadata is fetched from it. You can fix any of them later from the album.`,
+			confirm: `Accept ${above}`
+		});
+		if (!go) return;
 		busy = true;
 		message = null;
 		try {
@@ -202,9 +205,16 @@
 				</li>
 			{:else}
 				<li class="muted empty">
-					{status === 'review'
-						? 'Nothing to review. Every album was matched or set aside.'
-						: 'No albums.'}
+					{#if status === 'review'}
+						Nothing waiting for a decision.
+						{#if data.progress.unmatched}
+							{data.progress.unmatched}
+							{data.progress.unmatched === 1 ? 'album' : 'albums'} couldn’t be matched:
+							<a class="link" href="?status=unmatched">look them up by hand</a>.
+						{/if}
+					{:else}
+						No albums here.
+					{/if}
 				</li>
 			{/each}
 		</ul>
