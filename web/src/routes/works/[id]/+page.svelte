@@ -9,7 +9,10 @@
 	import { api, call, type Schemas } from '#lib/api/client.js';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import { count, duration } from '#lib/format.js';
+	import LinerList from '#lib/components/LinerList.svelte';
+	import TrackRows from '#lib/components/TrackRows.svelte';
+	import type { LinerRow } from '#lib/credits.js';
+	import { count } from '#lib/format.js';
 	import { live } from '#lib/stores/live.svelte.js';
 	import { player } from '#lib/stores/player.svelte.js';
 
@@ -51,6 +54,22 @@
 	/** Without a page to return to, the back link opens the first writer's page. */
 	const writer = $derived(work?.writers.find((w) => w.artist_id));
 	const playable = $derived(work?.tracks.some((t) => t.file_id) ?? false);
+	/** The writers as liner-note lines: "Composer — Rhys Calder (as R. Calder)". */
+	const writerRows = $derived.by<LinerRow[]>(() => {
+		const rows: LinerRow[] = [];
+		for (const [i, w] of (work?.writers ?? []).entries()) {
+			let row = rows.find((r) => r.label === w.role_label);
+			if (!row) rows.push((row = { key: w.role_label, label: w.role_label, entries: [] }));
+			row.entries.push({
+				key: `${w.artist_id ?? w.name}:${i}`,
+				name: w.name,
+				href: w.artist_id ? `/artists/${w.artist_id}` : null,
+				detail: w.credited_as ? `as ${w.credited_as}` : ''
+			});
+		}
+		return rows;
+	});
+	const context = $derived(work ? { label: work.title, href: `/works/${work.id}` } : null);
 </script>
 
 <PageTitle value={work?.title} />
@@ -74,64 +93,42 @@
 			{#if work.disambiguation}<p class="muted">{work.disambiguation}</p>{/if}
 			<p class="spec">{['Work', ...facts].join(' · ')}</p>
 			{#if work.iswcs.length}<p class="small muted">ISWC {work.iswcs.join(', ')}</p>{/if}
+			{#if work.tracks.length}
+				<div class="actions">
+					<PlayButton
+						href="/works/{work.id}"
+						disabled={!playable}
+						onplay={() => player.play(work!.tracks, 0, context)}
+					/>
+					<button
+						class="btn"
+						onclick={() => player.shuffle(work!.tracks, context)}
+						disabled={!playable}
+					>
+						<Icon name="shuffle" size={18} /> Shuffle
+					</button>
+				</div>
+			{/if}
 		</header>
 
 		{#if work.writers.length}
 			<section class="section" aria-labelledby="h-writers">
 				<h2 id="h-writers">Written by</h2>
-				<ul class="writers">
-					{#each work.writers as w, i (i)}
-						<li>
-							<span class="role">{w.role_label}</span>
-							<span class="faint">—</span>
-							<a class="link" href="/artists/{w.artist_id}">{w.name}</a>
-							{#if w.credited_as}<span class="muted small">(as {w.credited_as})</span>{/if}
-						</li>
-					{/each}
-				</ul>
+				<LinerList rows={writerRows} />
 			</section>
 		{/if}
 
 		<section class="section" aria-labelledby="h-recordings">
-			<div class="head">
-				<h2 id="h-recordings">
-					Recordings in the library <span class="muted small">
-						{count(work.tracks.length, 'track')}
-					</span>
-				</h2>
-				<PlayButton
-					href="/works/{work.id}"
-					label="Play all"
-					disabled={!playable}
-					onplay={() =>
-						player.play(work!.tracks, 0, { label: work!.title, href: `/works/${work!.id}` })}
-				/>
-			</div>
-			<ol class="recs">
-				{#each work.tracks as t, i (t.track_id)}
-					<li>
-						<button
-							class="btn ghost small"
-							disabled={!t.file_id}
-							onclick={() =>
-								player.playOrToggle(work!.tracks, i, {
-									label: work!.title,
-									href: `/works/${work!.id}`
-								})}
-							aria-label="Play {t.title}"
-						>
-							<Icon name="playSolid" size={13} />
-						</button>
-						<span class="t">
-							<a class="link" href="/releases/{t.release_id}#track-{t.track_id}">{t.title}</a>
-							<span class="small muted">{t.artist_credit ?? ''}</span>
-						</span>
-						<span class="small muted tabular">{duration(t.length_ms)}</span>
-					</li>
-				{:else}
-					<li class="muted">No recordings of this work in the library.</li>
-				{/each}
-			</ol>
+			<h2 id="h-recordings">
+				Recordings in the library <span class="muted small">
+					{count(work.tracks.length, 'track')}
+				</span>
+			</h2>
+			{#if work.tracks.length}
+				<TrackRows tracks={work.tracks} {context} label="Recordings of {work.title}" />
+			{:else}
+				<p class="muted">No recordings of this work in the library.</p>
+			{/if}
 		</section>
 	{:else}
 		<PageLoading label="Loading the work" sleeve={false} />
@@ -142,33 +139,14 @@
 	header p {
 		margin: 0.4rem 0 0;
 	}
-	.writers,
-	.recs {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: 0.3rem;
-	}
-	.role {
-		font-weight: 650;
-	}
-	.head {
+	.actions {
 		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 1rem;
 		flex-wrap: wrap;
-		margin-bottom: 0.9rem;
+		gap: 0.5rem;
+		margin-top: 1rem;
 	}
-	.recs li {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-	}
-	.t {
-		display: grid;
-		flex: 1;
-		min-width: 0;
+	h2 .small {
+		font-weight: 600;
+		margin-left: 0.3rem;
 	}
 </style>

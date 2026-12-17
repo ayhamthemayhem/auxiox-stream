@@ -6,6 +6,7 @@
 	import { goto } from '$app/navigation';
 	import type { Schemas } from '#lib/api/client.js';
 	import { linerNote, type LinerRow } from '#lib/credits.js';
+	import LinerList from './LinerList.svelte';
 	import { duration, formatLine, keyTitle, mixLine } from '#lib/format.js';
 	import type { MenuItem } from '#lib/menu.js';
 	import { releaseDetail } from '#lib/releases.js';
@@ -243,25 +244,7 @@
 							{#each [70, 55, 62, 40] as w (w)}<span style:width="{w}%"></span>{/each}
 						</div>
 					{:else if rows.length}
-						<dl>
-							{#each rows as row (row.key)}
-								<div class="row">
-									<dt>{row.label}</dt>
-									<dd>
-										<ul>
-											{#each row.entries as e (e.key)}
-												<li>
-													{#if e.href}<a class="name" href={e.href} onclick={onclose}>
-															{e.name}
-														</a>{:else}<span class="name">{e.name}</span>{/if}
-													{#if e.detail}<span class="muted detail">{e.detail}</span>{/if}
-												</li>
-											{/each}
-										</ul>
-									</dd>
-								</div>
-							{/each}
-						</dl>
+						<LinerList {rows} large onnavigate={onclose} />
 						{#if albumHref}
 							<a class="link small all" href="{albumHref}#credits" onclick={onclose}>
 								All credits for {t.release_title}
@@ -374,8 +357,7 @@
 	/* Links in the note carry the house rule: a faint underline at rest, full on hover. */
 	.title a,
 	.artist a,
-	.spec a,
-	a.name {
+	.spec a {
 		color: inherit;
 		text-decoration: underline;
 		text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
@@ -385,8 +367,7 @@
 	}
 	.title a:hover,
 	.artist a:hover,
-	.spec a:hover,
-	a.name:hover {
+	.spec a:hover {
 		text-decoration-color: currentColor;
 	}
 	.artist {
@@ -558,44 +539,6 @@
 	.liner {
 		border-top: 1px solid var(--rule);
 	}
-	dl {
-		margin: 0;
-	}
-	.row {
-		display: grid;
-		grid-template-columns: 7.5rem minmax(0, 1fr);
-		gap: 0.75rem;
-		padding: 0.7rem 0;
-		border-bottom: 1px solid var(--rule);
-	}
-	dt {
-		padding-top: 0.1rem;
-		font-size: 0.78rem;
-		font-weight: 600;
-		color: var(--fg-muted);
-	}
-	dd {
-		margin: 0;
-	}
-	ul {
-		display: grid;
-		gap: 0.3rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	li {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		column-gap: 0.5rem;
-	}
-	.name {
-		font-weight: 550;
-	}
-	.detail {
-		font-size: 0.85rem;
-	}
 	.all {
 		display: inline-block;
 		margin-top: 0.9rem;
@@ -668,18 +611,6 @@
 		}
 		.artist {
 			font-size: 1.1rem;
-		}
-		.row {
-			grid-template-columns: 10rem minmax(0, 1fr);
-			gap: 1.5rem;
-			padding: 0.95rem 0;
-		}
-		dt {
-			padding-top: 0.3rem;
-		}
-		.name {
-			font-size: 1.1rem;
-			font-weight: 600;
 		}
 		.queue {
 			grid-area: auto;

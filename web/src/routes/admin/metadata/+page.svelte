@@ -196,7 +196,7 @@
 							disabled={!!busy || data.offline}
 							aria-describedby={data.offline ? 'offline-why' : undefined}
 						>
-							<Icon name="play" size={16} /> Match new albums now
+							<Icon name="search" size={16} /> Match new albums now
 						</button>
 						<button
 							class="btn"

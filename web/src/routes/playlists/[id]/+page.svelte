@@ -556,6 +556,9 @@
 						<span class="c-label">{s.label}</span>
 						<span class="small muted">{s.hint}</span>
 					</span>
+					<span class="tick" aria-hidden="true">
+						{#if p.sharing === s.value}<Icon name="check" size={18} />{/if}
+					</span>
 				</label>
 			{/each}
 		</fieldset>
@@ -808,21 +811,39 @@
 		display: grid;
 		gap: 0.5rem;
 	}
+	/* A choice is the whole card: lifted ink and a ✓ when chosen, no box inside to read as a
+	   half-ticked checkbox. The radio stays for keyboards and screen readers. */
 	.choice {
+		position: relative;
 		display: grid;
-		grid-template-columns: auto auto 1fr;
+		grid-template-columns: auto 1fr 18px;
 		gap: 0.75rem;
 		align-items: start;
 		padding: 0.75rem 0.85rem;
 		border: 1px solid var(--border);
 		cursor: pointer;
 	}
+	.choice:hover {
+		border-color: var(--fg-faint);
+	}
 	.choice.on {
 		border-color: var(--fg-muted);
 		background: var(--bg-lift);
 	}
 	.choice input {
-		margin: 0.2rem 0 0;
+		position: absolute;
+		opacity: 0;
+		width: 1px;
+		height: 1px;
+		margin: 0;
+		pointer-events: none;
+	}
+	.choice:has(:focus-visible) {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+	.tick {
+		display: grid;
 	}
 	.choice > span {
 		display: grid;

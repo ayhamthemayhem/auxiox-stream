@@ -251,7 +251,28 @@ export function linerNote(
 	release: Pick<Schemas['ReleaseDetail'], 'credits' | 'labels' | 'date'>,
 	trackId: string
 ): LinerRow[] {
-	const visible = release.credits.filter((c) => !c.hidden);
+	const rows = trackLiner(release.credits, trackId);
+	const year = release.date?.slice(0, 4) ?? '';
+	const labels = release.labels.filter((l) => l.name);
+	if (labels.length) {
+		rows.push({
+			key: 'label',
+			label: labels.length > 1 ? 'Labels' : 'Label',
+			entries: labels.map((l, i) => ({
+				key: l.id ?? `label:${i}`,
+				name: l.name!,
+				href: l.id ? `/labels/${l.id}` : null,
+				detail: [l.catalog_number, year].filter(Boolean).join(' · ')
+			}))
+		});
+	}
+	return rows;
+}
+
+/** The people and studios of one track's liner note (no label line): what a tracklist row
+ *  shows when its credits are opened. */
+export function trackLiner(credits: Credit[], trackId: string): LinerRow[] {
+	const visible = credits.filter((c) => !c.hidden);
 	const rows: LinerRow[] = [];
 
 	const people = fullTrackCredits(visible, trackId).filter(
@@ -297,19 +318,5 @@ export function linerNote(
 		});
 	}
 
-	const year = release.date?.slice(0, 4) ?? '';
-	const labels = release.labels.filter((l) => l.name);
-	if (labels.length) {
-		rows.push({
-			key: 'label',
-			label: labels.length > 1 ? 'Labels' : 'Label',
-			entries: labels.map((l, i) => ({
-				key: l.id ?? `label:${i}`,
-				name: l.name!,
-				href: l.id ? `/labels/${l.id}` : null,
-				detail: [l.catalog_number, year].filter(Boolean).join(' · ')
-			}))
-		});
-	}
 	return rows;
 }

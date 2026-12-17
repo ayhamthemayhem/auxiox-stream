@@ -6,7 +6,7 @@
 	// glyph, which is also the play button for keyboards; "⋯" holds Play next, Add to queue
 	// and Add to playlist.
 	import type { Schemas } from '#lib/api/client.js';
-	import { creditDetails, creditHref, fullTrackCredits, groupByRole } from '#lib/credits.js';
+	import { trackLiner } from '#lib/credits.js';
 	import { duration, formatLine, listBpm } from '#lib/format.js';
 	import { canPlay } from '#lib/playable.js';
 	import { roving } from '#lib/roving.js';
@@ -14,6 +14,7 @@
 	import Credits from './Credits.svelte';
 	import Icon from './Icon.svelte';
 	import KeyCell from './KeyCell.svelte';
+	import LinerList from './LinerList.svelte';
 	import Playing from './Playing.svelte';
 	import TrackMenu from './TrackMenu.svelte';
 
@@ -85,7 +86,7 @@
 			{#each medium.tracks as t (t.id)}
 				{@const playing = player.isCurrent(t.id)}
 				{@const playable = canPlay(t.files[0])}
-				{@const tc = fullTrackCredits(credits, t.id)}
+				{@const tc = trackLiner(credits, t.id)}
 				{@const p = byId.get(t.id)}
 				<li
 					id="track-{t.id}"
@@ -182,27 +183,8 @@
 						{/if}
 					</div>
 					{#if open[t.id]}
-						<div class="tc small" id="tc-{t.id}">
-							{#each groupByRole(tc) as g (g.category)}
-								{#each g.roles as r (r.key)}
-									<div>
-										<span class="role">{r.name}</span>
-										<span class="faint">—</span>
-										<!-- Under one track "all tracks" says nothing, so it is left out here. -->
-										{#each r.credits as c (c.id)}
-											{@const href = creditHref(c)}
-											{@const d = creditDetails({ ...c, track_numbers: [] })}
-											<span class="who">
-												{#if href}<a class="link" {href}>
-														{c.name}
-													</a>{:else}{c.name}{/if}{#if d.length}<span class="muted extra">
-														({d.join(', ')})
-													</span>{/if}
-											</span>
-										{/each}
-									</div>
-								{/each}
-							{/each}
+						<div class="tc" id="tc-{t.id}">
+							<LinerList rows={tc} compact />
 						</div>
 					{/if}
 				</li>
@@ -379,22 +361,10 @@
 	.more-space {
 		width: 2rem;
 	}
-	.extra {
-		margin-left: 0.25em;
-	}
-	/* People in a role, comma separated: the comma and its space come from here. */
-	.who:not(:last-child)::after {
-		content: ',';
-		margin-right: 0.3em;
-	}
+	/* A track's credits: the liner note's lines, indented to the title. */
 	.tc {
-		display: grid;
-		gap: 0.2rem;
-		padding: 0.1rem 0.5rem 0.7rem calc(2.5rem + 1.25rem);
-		line-height: 1.55;
-	}
-	.role {
-		font-weight: 650;
+		padding: 0 0.5rem 0.4rem calc(2.5rem + 1.25rem);
+		max-width: 52rem;
 	}
 	@media (max-width: 1100px) {
 		.cols,
