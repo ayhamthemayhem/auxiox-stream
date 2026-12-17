@@ -367,7 +367,11 @@
 						<Icon name="shuffle" size={18} /> Shuffle
 					</button>
 					{#if canEdit && mixable}
-						<button class="btn" onclick={orderForMixing}>
+						<button
+							class="btn"
+							onclick={orderForMixing}
+							title="Puts keys that mix next to each other (neighbours on the Camelot wheel) with small tempo steps. Undo from the message that follows."
+						>
 							<Icon name="sparkle" size={18} /><span class="wide-only">Order for mixing</span>
 						</button>
 					{/if}

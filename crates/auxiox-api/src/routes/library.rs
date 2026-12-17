@@ -67,6 +67,7 @@ pub async fn stats(State(state): State<AppState>, _a: Auth) -> ApiResult<Json<Li
         tracks: s.tracks,
         albums: s.albums,
         artists: s.artists,
+        own_artists: s.own_artists,
         total_duration_ms: s.total_duration_ms,
         total_size_bytes: s.total_size,
         pending_analysis: s.pending_analysis,

@@ -173,6 +173,12 @@
 				</button>
 			{/if}
 		</div>
+		{#if status === 'review'}
+			<p class="small muted why">
+				The matcher accepts from {percent(AUTO)} on its own and holds back the close calls below that;
+				the button accepts those scoring {percent(BULK)} or more in one go.
+			</p>
+		{/if}
 		{#if message}<p class="note" role="status">{message}</p>{/if}
 
 		<ul class="items">
@@ -226,6 +232,10 @@
 <style>
 	.narrow {
 		max-width: 1000px;
+	}
+	.why {
+		max-width: 40rem;
+		margin: -0.25rem 0 1rem;
 	}
 	.progress {
 		display: grid;

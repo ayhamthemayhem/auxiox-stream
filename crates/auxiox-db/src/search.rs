@@ -79,20 +79,31 @@ pub async fn rebuild(db: &Db) -> Result<u64> {
         // Always something that tells two people of the same name apart: the disambiguation
         // (or the kind of artist) and what of theirs is in the library.
         let count = |n: i64, one: &str| format!("{n} {one}{}", if n == 1 { "" } else { "s" });
+        // People only in the credits: the releases they are credited on and in how many roles.
+        let roles = a.roles.as_deref().map_or(0, |r| r.split(',').filter(|r| !r.is_empty()).count() as i64);
         let holdings = if a.album_count > 0 {
             Some(count(a.album_count, "album"))
         } else if a.track_count > 0 {
             Some(count(a.track_count, "track"))
         } else if a.credit_count > 0 {
-            Some(count(a.credit_count, "credit"))
+            Some(match roles {
+                0 => count(a.credit_count, "release"),
+                n => format!("{} · {}", count(a.credit_count, "release"), count(n, "role")),
+            })
         } else {
             None
         };
-        let about = a.disambiguation.clone().filter(|d| !d.is_empty()).or(a.kind.clone());
-        let subtitle = match (about, holdings) {
-            (Some(a), Some(h)) => Some(format!("{a} · {h}")),
-            (a, h) => a.or(h),
-        };
+        // The kind always leads ("Person", "Group"; "Artist" or "Credited" when unknown).
+        let kind = a.kind.clone().filter(|k| !k.is_empty()).unwrap_or_else(|| {
+            if a.album_count > 0 || a.track_count > 0 { "Artist" } else { "Credited" }.to_owned()
+        });
+        let subtitle = Some(
+            std::iter::once(kind)
+                .chain(a.disambiguation.clone().filter(|d| !d.is_empty()))
+                .chain(holdings)
+                .collect::<Vec<_>>()
+                .join(" · "),
+        );
         docs.push(Doc {
             entity_type: "artist",
             entity_id: a.id,

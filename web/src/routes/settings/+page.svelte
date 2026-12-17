@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ShortcutList from '#lib/components/ShortcutList.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { goto } from '$app/navigation';
 	import { api, call, type Schemas } from '#lib/api/client.js';
@@ -7,14 +8,6 @@
 	import { live } from '#lib/stores/live.svelte.js';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { theme, type ThemeChoice } from '#lib/stores/theme.svelte.js';
-
-	const SHORTCUTS: [string[], string][] = [
-		[['Space'], 'Play or pause'],
-		[['←', '→'], 'Back or forward 10 seconds'],
-		[['Shift ←', 'Shift →'], 'Previous or next track'],
-		[['M'], 'Mute or unmute'],
-		[['/'], 'Search']
-	];
 
 	let devices = $state<Schemas['Device'][]>([]);
 	let current = $state('');
@@ -252,14 +245,7 @@
 	<section class="section">
 		<h2 id="shortcuts">Keyboard shortcuts</h2>
 		<p class="muted small">They work anywhere except while you're typing in a field.</p>
-		<dl class="card keys">
-			{#each SHORTCUTS as [keys, what] (what)}
-				<dt>
-					{#each keys as k, i (k)}{#if i}<span class="faint or">or</span>{/if}<kbd>{k}</kbd>{/each}
-				</dt>
-				<dd>{what}</dd>
-			{/each}
-		</dl>
+		<div class="card keys"><ShortcutList /></div>
 	</section>
 
 	<section class="section">
@@ -279,29 +265,7 @@
 		max-width: 760px;
 	}
 	.keys {
-		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: 0.6rem 1.5rem;
 		margin: 0.75rem 0 0;
-	}
-	.keys dt {
-		white-space: nowrap;
-	}
-	.keys dd {
-		margin: 0;
-	}
-	.or {
-		margin: 0 0.4rem;
-	}
-	kbd {
-		display: inline-block;
-		min-width: 1.6rem;
-		padding: 0.05rem 0.4rem;
-		border: 1px solid var(--fg-faint);
-		font: inherit;
-		font-size: 0.85rem;
-		font-weight: 600;
-		text-align: center;
 	}
 	.strong {
 		font-weight: 650;

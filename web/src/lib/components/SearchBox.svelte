@@ -127,7 +127,9 @@
 
 <div class="search" role="search">
 	<label for={id} class="sr-only">Search the library</label>
-	<span id="{id}-hint" class="sr-only">Shift and Enter plays an album or a track.</span>
+	<span id="{id}-hint" class="sr-only">
+		Enter opens a result; Shift and Enter plays an album or a track.
+	</span>
 	<span class="icon" aria-hidden="true"><Icon name="search" size={16} /></span>
 	<input
 		{id}
@@ -231,6 +233,14 @@
 				All results for “{q.trim()}”
 			</a>
 		{/if}
+		<!-- The keys, in sight: screen readers get them from the input's description. -->
+		{#if groups.length}
+			<div class="keys small muted" aria-hidden="true">
+				<span><kbd>↑</kbd><kbd>↓</kbd> choose</span>
+				<span><kbd>Enter</kbd> open</span>
+				<span><kbd>Shift</kbd><kbd>Enter</kbd> play</span>
+			</div>
+		{/if}
 	</div>
 </div>
 
@@ -267,6 +277,28 @@
 	}
 	.results[hidden] {
 		display: none;
+	}
+	.keys {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.9rem;
+		margin-top: 0.35rem;
+		padding: 0.5rem 0.5rem 0.2rem;
+		border-top: 1px solid var(--rule);
+	}
+	kbd {
+		margin-right: 0.25rem;
+		padding: 0 0.3rem;
+		border: 1px solid var(--fg-faint);
+		font: inherit;
+		font-size: 0.75rem;
+		font-weight: 600;
+	}
+	/* Touch screens have no keys to press. */
+	@media (hover: none) {
+		.keys {
+			display: none;
+		}
 	}
 	.note {
 		padding: 0.5rem 0.6rem;

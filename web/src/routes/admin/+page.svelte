@@ -296,16 +296,15 @@
 							<button class="btn" onclick={() => scan(false)} disabled={!!busy}>
 								<Icon name="refresh" size={18} /> Rescan
 							</button>
-							<button
-								class="btn ghost"
-								onclick={() => scan(true)}
-								disabled={!!busy}
-								title="Re-read every file"
-							>
+							<button class="btn ghost" onclick={() => scan(true)} disabled={!!busy}>
 								Full rescan
 							</button>
 						</div>
 					</div>
+					<p class="small muted">
+						Rescan picks up files added, changed or removed since the last scan. A full rescan reads
+						every file again, for tags edited without changing the file’s date.
+					</p>
 					{#if !library.paths.length}
 						<p class="small muted">
 							Set <code>library.paths</code> in the config file (or

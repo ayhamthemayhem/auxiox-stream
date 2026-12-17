@@ -778,6 +778,7 @@ pub struct Stats {
     pub tracks: i64,
     pub albums: i64,
     pub artists: i64,
+    pub own_artists: i64,
     pub total_duration_ms: i64,
     pub total_size: i64,
     pub pending_analysis: i64,
@@ -795,6 +796,8 @@ pub async fn stats(db: &Db, analysis_revision: i64) -> Result<Stats> {
               WHERE f.deleted_at IS NULL) AS "tracks!: i64",
              (SELECT COUNT(*) FROM release_group WHERE in_library = 1) AS "albums!: i64",
              (SELECT COUNT(*) FROM artist WHERE in_library = 1) AS "artists!: i64",
+             (SELECT COUNT(*) FROM artist WHERE in_library = 1 AND (album_count > 0 OR track_count > 0))
+               AS "own_artists!: i64",
              (SELECT COALESCE(SUM(duration_ms), 0) FROM audio_file WHERE deleted_at IS NULL) AS "total_duration_ms!: i64",
              (SELECT COALESCE(SUM(size), 0) FROM audio_file WHERE deleted_at IS NULL) AS "total_size!: i64",
              (SELECT COUNT(*) FROM audio_file WHERE deleted_at IS NULL AND analysis_revision < ?1) AS "pending_analysis!: i64",

@@ -111,7 +111,10 @@ pub struct LibraryStats {
     pub files: i64,
     pub tracks: i64,
     pub albums: i64,
+    /// Everyone in the library, people only credited on tracks included.
     pub artists: i64,
+    /// Artists with albums or tracks of their own: the Artists list as it opens.
+    pub own_artists: i64,
     pub total_duration_ms: i64,
     pub total_size_bytes: i64,
     pub pending_analysis: i64,

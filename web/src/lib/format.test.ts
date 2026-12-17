@@ -12,6 +12,7 @@ import {
 	longDuration,
 	partialDate,
 	percent,
+	qualityWords,
 	relativeTime,
 	shortPath,
 	sourceName,
@@ -89,8 +90,8 @@ describe('format', () => {
 	});
 
 	it('keeps percentages on one line', () => {
-		expect(percent(0.856)).toBe('86\u00a0%');
-		expect(percent(1)).toBe('100\u00a0%');
+		expect(percent(0.856)).toBe('86%');
+		expect(percent(1)).toBe('100%');
 	});
 });
 
@@ -180,5 +181,18 @@ describe('shortPath', () => {
 		expect(shortPath('/music/Artist/2011 - Album')).toBe('…/Artist/2011 - Album');
 		expect(shortPath('D:\\Music\\Artist\\Album\\')).toBe('…/Artist/Album');
 		expect(shortPath('Artist/Album')).toBe('Artist/Album');
+	});
+});
+
+describe('qualityWords', () => {
+	it('says a PCM badge the way the player does', () => {
+		expect(qualityWords('Lossless 16/44.1')).toBe('16 bit · 44.1 kHz');
+		expect(qualityWords('Hi-Res 24/352.8')).toBe('24 bit · 352.8 kHz');
+	});
+	it('keeps DSD and lossy as they are and names a mix', () => {
+		expect(qualityWords('DSD128')).toBe('DSD128');
+		expect(qualityWords('Lossy')).toBe('Lossy');
+		expect(qualityWords('Mixed')).toBe('Mixed formats');
+		expect(qualityWords(null)).toBe('');
 	});
 });

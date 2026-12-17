@@ -134,7 +134,25 @@
 		{searched ? `${total} results for ${searched}` : ''}
 	</p>
 	{#if searched && !total && !error}
-		<p class="muted">Nothing found for “{searched}”.</p>
+		<div class="none">
+			<p>Nothing found for “{searched}”.</p>
+			<p class="small muted">
+				Check the spelling, or try fewer words: a surname, or one word of the title. A filter like
+				<code>artist:</code> or <code>year:</code> narrows a search that finds too much, not too little.
+			</p>
+		</div>
+	{:else if !urlQuery && !error}
+		<div class="none">
+			<p class="small muted">
+				Type a name, a title or a credit: a producer finds what they produced, a studio what was
+				recorded there. <kbd>/</kbd> comes back here from anywhere.
+			</p>
+			<p class="small browse">
+				Or browse <a class="link" href="/albums">albums</a>,
+				<a class="link" href="/artists">artists</a>, <a class="link" href="/tracks">tracks</a> and
+				<a class="link" href="/playlists">playlists</a>.
+			</p>
+		</div>
 	{/if}
 
 	{#each groups as g (g.type)}
@@ -206,6 +224,21 @@
 			min-height: 2.75rem;
 			padding-inline: 0.7rem;
 		}
+	}
+	.none {
+		display: grid;
+		gap: 0.5rem;
+		max-width: 40rem;
+		margin-top: 1.5rem;
+	}
+	.none p {
+		margin: 0;
+	}
+	.none kbd {
+		padding: 0 0.3rem;
+		border: 1px solid var(--fg-faint);
+		font: inherit;
+		font-weight: 600;
 	}
 	.hits {
 		list-style: none;

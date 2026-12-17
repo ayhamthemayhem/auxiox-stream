@@ -2,7 +2,8 @@
 	// A square sleeve. Album art shows as it is; a person's photo is printed in the house
 	// duotone (ink and violet) through a halftone screen, the way a label prints every artist
 	// the same. Small, in lists, it prints in plain grey: a column of violet squares would
-	// shout over the names. Without art the label prints its own sleeve: the title in bold.
+	// shout over the names. Without art the label prints its own sleeve: the title in bold,
+	// or, too small for a title, its initials (works, labels and studios as well as people).
 	import { imageUrl } from '#lib/api/client.js';
 
 	let {
@@ -51,7 +52,7 @@
 	{:else}
 		<span class="sleeve" aria-hidden="true">
 			<span class="t">{title}</span>
-			{#if person}<span class="i">{initials}</span>{/if}
+			<span class="i">{initials}</span>
 		</span>
 	{/if}
 </div>

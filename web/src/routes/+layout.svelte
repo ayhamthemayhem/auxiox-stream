@@ -12,6 +12,8 @@
 	import SearchBox from '#lib/components/SearchBox.svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import ConfirmSheet from '#lib/components/ConfirmSheet.svelte';
+	import Sheet from '#lib/components/Sheet.svelte';
+	import ShortcutList from '#lib/components/ShortcutList.svelte';
 	import UpdateBanner from '#lib/components/UpdateBanner.svelte';
 	import { live } from '#lib/stores/live.svelte.js';
 	import { player } from '#lib/stores/player.svelte.js';
@@ -123,9 +125,12 @@
 		document.getElementById('search-page-input')?.focus();
 	}
 
+	let showKeys = $state(false);
+
 	/**
 	 * Keyboard control everywhere except while typing: Space plays and pauses, ← and → seek
-	 * ten seconds, Shift+← and Shift+→ change track, M mutes, / searches. Listed in Settings.
+	 * ten seconds, Shift+← and Shift+→ change track, M mutes, / searches, ? lists them all
+	 * (lib/shortcuts.ts; also in Settings).
 	 */
 	function onKey(e: KeyboardEvent) {
 		if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || !session.me) return;
@@ -138,6 +143,11 @@
 		if (e.key === '/') {
 			e.preventDefault();
 			void focusSearch();
+			return;
+		}
+		if (e.key === '?') {
+			e.preventDefault();
+			showKeys = true;
 			return;
 		}
 		if (!player.current) return;
@@ -371,6 +381,10 @@
 		<Toast />
 		<PlaylistPicker />
 		<ConfirmSheet />
+		<Sheet bind:open={showKeys} label="Keyboard shortcuts">
+			<p class="small muted keys-note">They work anywhere except while you’re typing in a field.</p>
+			<ShortcutList />
+		</Sheet>
 		<NewPlaylist bind:open={makingPlaylist} />
 
 		<nav class="tabbar" aria-label="Sections">
@@ -639,6 +653,9 @@
 	}
 	.find {
 		padding: 0 0.1rem 0.75rem;
+	}
+	.keys-note {
+		margin: 0 0 1rem;
 	}
 	/* Same footprint as the box (40px, 1px border), lit like the current nav item. */
 	.here {

@@ -1616,11 +1616,19 @@ export interface components {
         LibraryStats: {
             /** Format: int64 */
             albums: number;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description Everyone in the library, people only credited on tracks included.
+             */
             artists: number;
             /** Format: int64 */
             files: number;
             last_scan_at?: string | null;
+            /**
+             * Format: int64
+             * @description Artists with albums or tracks of their own: the Artists list as it opens.
+             */
+            own_artists: number;
             /** Format: int64 */
             pending_analysis: number;
             /** Format: int64 */

@@ -30,6 +30,7 @@
 		longDuration,
 		partialDate,
 		percent,
+		qualityWords,
 		relativeTime,
 		sourceName,
 		typeLabel,
@@ -179,7 +180,7 @@
 			)
 		);
 		if (lines.size === 1) return [...lines][0];
-		return release?.quality ?? album?.quality ?? '';
+		return qualityWords(release?.quality ?? album?.quality);
 	});
 
 	// Header
@@ -226,26 +227,27 @@
 			return code;
 		}
 	}
-	const copyrights = $derived(
+	/** © and ℗ holders, each under its own name: "Copyright", "Phonographic copyright". */
+	const rights = (role: string, sign: string) =>
 		(release?.credits ?? [])
-			.filter((c) => !c.hidden && (c.role === 'copyright' || c.role === 'phonographic_copyright'))
-			.map((c) => `${c.role === 'copyright' ? '©' : '℗'} ${c.name}`)
-	);
+			.filter((c) => !c.hidden && c.role === role)
+			.map((c) => `${sign} ${c.name}`);
 	const facts = $derived.by(() => {
 		if (!release) return [] as [string, string][];
 		const released = [partialDate(release.date), release.country].filter(Boolean).join(' · ');
 		const format = [release.format, release.packaging].filter(Boolean).join(' · ');
-		const lang = [displayName(release.language, 'language'), displayName(release.script, 'script')]
-			.filter(Boolean)
-			.join(' · ');
+		// The script only when it is not the Latin one most releases are in.
+		const script = release.script && release.script !== 'Latn' ? release.script : null;
 		return (
 			[
 				['Released', released],
 				['Format', format],
 				['Barcode', release.barcode],
 				['Status', release.status ? capitalize(release.status) : null],
-				['Language', lang],
-				['Copyright', [release.copyright, ...copyrights].filter(Boolean).join(' · ')]
+				['Language', displayName(release.language, 'language')],
+				['Script', script ? displayName(script, 'script') : null],
+				['Copyright', [release.copyright, ...rights('copyright', '©')].filter(Boolean).join(' · ')],
+				['Phonographic copyright', rights('phonographic_copyright', '℗').join(' · ')]
 			] as [string, string | null | undefined][]
 		).filter((f): f is [string, string] => !!f[1]);
 	});
@@ -302,7 +304,11 @@
 						{[
 							...types,
 							years,
-							release ? count(release.local_track_count, 'track') : '',
+							release
+								? release.local_track_count < release.track_count
+									? `${release.local_track_count} of ${count(release.track_count, 'track')}`
+									: count(release.local_track_count, 'track')
+								: '',
 							release ? longDuration(release.duration_ms) : ''
 						]
 							.filter(Boolean)
@@ -364,7 +370,7 @@
 						<span class="small muted">
 							{count(e.local_track_count, 'track')}{e.local_track_count < e.track_count
 								? ` of ${e.track_count}`
-								: ''}{e.quality ? ' · ' + e.quality : ''}
+								: ''}{e.quality ? ' · ' + qualityWords(e.quality) : ''}
 						</span>
 					</button>
 				{/each}
@@ -402,6 +408,10 @@
 						</select>
 					</label>
 				{/if}
+				<p class="muted hint">
+					The edition this page opens on and that plays from album cards, search and artist pages.
+					Picking one above only changes what this page shows.
+				</p>
 			</div>
 		{/if}
 
@@ -494,7 +504,7 @@
 										{#each d.formats as f, i (i)}
 											<div>
 												{f.qty && f.qty !== '1' ? `${f.qty} × ` : ''}{f.name}{f.descriptions.length
-													? ` — ${f.descriptions.join(', ')}`
+													? ` · ${f.descriptions.join(', ')}`
 													: ''}{f.text ? ` (${f.text})` : ''}
 											</div>
 										{/each}
@@ -632,11 +642,15 @@
 								{/each}
 							</div>
 							<div class="buttons">
-								{#each release.matches as m, i (m.local_album_id)}
-									<a class="btn" href="/review/{m.local_album_id}">
-										<Icon name="review" size={16} /> Fix match{release.matches.length > 1
-											? ` (${i + 1})`
-											: ''}
+								<!-- One per local folder; with several, each says which folder it fixes. -->
+								{#each release.matches as m (m.local_album_id)}
+									<a class="btn fix" href="/review/{m.local_album_id}">
+										<Icon name="review" size={16} />
+										{#if release.matches.length > 1}
+											<span class="folder">Fix match: {folderName(m.folder)}</span>
+										{:else}
+											Fix match
+										{/if}
 									</a>
 								{/each}
 								<button class="btn" onclick={refresh} disabled={!!busy || !release.matches.length}>
@@ -760,6 +774,10 @@
 		gap: 0.6rem;
 		min-width: 0;
 	}
+	.pref .hint {
+		flex-basis: 100%;
+		margin: 0;
+	}
 	.pref select {
 		width: auto;
 		max-width: min(26rem, 100%);
@@ -881,6 +899,12 @@
 	}
 	.strong {
 		font-weight: 650;
+	}
+	.fix .folder {
+		max-width: 18rem;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
 	}
 	.sub p {
 		margin: 0.2rem 0 0.75rem;

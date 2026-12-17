@@ -334,6 +334,10 @@
 			/>
 			<span>Include keys that mix</span>
 		</label>
+		<p class="hint small muted">
+			Key and tempo come from analysing the files. Keys that mix sit next to each other on the
+			Camelot wheel; Match what’s playing finds those within 6% of the playing track’s tempo.
+		</p>
 		<div class="buttons">
 			<button
 				class="btn"
@@ -503,6 +507,12 @@
 		flex-wrap: wrap;
 		gap: 0.5rem;
 		margin-left: auto;
+	}
+	.hint {
+		order: 1;
+		flex-basis: 100%;
+		max-width: 46rem;
+		margin: 0;
 	}
 	.note {
 		margin: 0 0 0.75rem;

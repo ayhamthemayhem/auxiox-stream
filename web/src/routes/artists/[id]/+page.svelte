@@ -640,6 +640,10 @@
 							{playing === 'save' ? 'Loading…' : 'Save as playlist'}
 						</button>
 					</div>
+					<p class="small muted hint">
+						Play and Save as playlist take the tracks behind the credits shown here, from every
+						release.
+					</p>
 					{#if groupBy === 'release'}
 						<ul class="credit-list by-release" aria-label="Credits by release">
 							{#each releaseGroups as g (g.key)}
@@ -1047,6 +1051,10 @@
 	}
 	.by-release {
 		margin-top: 1.5rem;
+	}
+	.hint {
+		max-width: 40rem;
+		margin: 0.25rem 0 0;
 	}
 	.works {
 		list-style: none;

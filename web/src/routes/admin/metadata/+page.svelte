@@ -192,7 +192,7 @@
 					</div>
 					<div class="actions">
 						<button class="btn primary" onclick={runNow} disabled={!!busy}>
-							<Icon name="play" size={16} /> Run now
+							<Icon name="play" size={16} /> Match new albums now
 						</button>
 						<button class="btn" onclick={() => rematch(true)} disabled={!!busy}>
 							<Icon name="review" size={16} /> Rematch unmatched

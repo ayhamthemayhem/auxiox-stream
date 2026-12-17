@@ -63,7 +63,9 @@
 			<h1>Artists</h1>
 			<p class="spec">
 				{who === 'own'
-					? 'With albums or tracks of their own'
+					? stats.value
+						? `${count(stats.value.own_artists, 'artist')} with albums or tracks of their own`
+						: 'With albums or tracks of their own'
 					: stats.value
 						? `${count(stats.value.artists, 'name')}, credited people included`
 						: ''}

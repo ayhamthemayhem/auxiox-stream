@@ -156,17 +156,17 @@
 								<div>
 									<span class="role">{r.name}</span>
 									<span class="faint">—</span>
-									{#each r.credits as c, i (c.id)}
+									<!-- Under one track "all tracks" says nothing, so it is left out here. -->
+									{#each r.credits as c (c.id)}
 										{@const href = creditHref(c)}
 										{@const d = creditDetails({ ...c, track_numbers: [] })}
-										{#if href}<a class="link" {href}>
-												{c.name}
-											</a>{:else}{c.name}{/if}{#if d.length}<span class="muted extra">
-												({d.join(', ')})
-											</span>{/if}{#if !c.track_ids.length}<span class="faint extra">
-												(all tracks)
-											</span>{/if}{#if i < r.credits.length - 1},
-										{/if}
+										<span class="who">
+											{#if href}<a class="link" {href}>
+													{c.name}
+												</a>{:else}{c.name}{/if}{#if d.length}<span class="muted extra">
+													({d.join(', ')})
+												</span>{/if}
+										</span>
 									{/each}
 								</div>
 							{/each}
@@ -338,6 +338,11 @@
 	}
 	.extra {
 		margin-left: 0.25em;
+	}
+	/* People in a role, comma separated: the comma and its space come from here. */
+	.who:not(:last-child)::after {
+		content: ',';
+		margin-right: 0.3em;
 	}
 	.tc {
 		display: grid;

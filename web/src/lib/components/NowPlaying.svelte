@@ -3,6 +3,7 @@
 	// the file's real format, key and tempo. The spot ink marks only the play button and
 	// the progress. Wide screens open the queue in a drawer and now playing (the track's
 	// liner note) from the cover; on a phone the whole mini player opens now playing.
+	import { withKey } from '#lib/shortcuts.js';
 	import { duration, formatLine, keyTitle, mixLine } from '#lib/format.js';
 	import { player } from '#lib/stores/player.svelte.js';
 	import { picker } from '#lib/stores/playlists.svelte.js';
@@ -103,13 +104,19 @@
 				>
 					<Icon name="shuffle" size={18} />
 				</button>
-				<button class="icon-btn prev" onclick={() => player.prev()} aria-label="Previous track">
+				<button
+					class="icon-btn prev"
+					onclick={() => player.prev()}
+					aria-label="Previous track"
+					title={withKey('Previous track', 'Shift ←')}
+				>
 					<Icon name="prev" size={18} />
 				</button>
 				<button
 					class="play"
 					onclick={() => player.toggle()}
 					aria-label={player.playing ? 'Pause' : 'Play'}
+					title={withKey(player.playing ? 'Pause' : 'Play', 'Space')}
 				>
 					<Icon name={player.playing ? 'pauseSolid' : 'playSolid'} size={18} />
 				</button>
@@ -118,6 +125,7 @@
 					onclick={() => player.next()}
 					disabled={!player.hasNext}
 					aria-label="Next track"
+					title={withKey('Next track', 'Shift →')}
 				>
 					<Icon name="next" size={18} />
 				</button>
@@ -186,6 +194,7 @@
 					class="icon-btn"
 					onclick={() => player.toggleMute()}
 					aria-label={player.muted ? 'Unmute' : 'Mute'}
+					title={withKey(player.muted ? 'Unmute' : 'Mute', 'M')}
 				>
 					<Icon name={loud === 0 ? 'mute' : 'volume'} size={18} />
 				</button>

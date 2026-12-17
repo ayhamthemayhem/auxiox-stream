@@ -87,7 +87,7 @@
 			<h1>{greeting}, {session.me?.display_name}</h1>
 			{#if stats}
 				<p class="spec tabular">
-					{count(stats.albums, 'album')} · {count(stats.artists, 'artist')} · {count(
+					{count(stats.albums, 'album')} · {count(stats.own_artists, 'artist')} · {count(
 						stats.tracks,
 						'track'
 					)} · {longDuration(stats.total_duration_ms)}
@@ -172,7 +172,11 @@
 
 	{#if session.isAdmin && stats && stats.files > 0}
 		<p class="facts small muted tabular">
-			<span>{stats.files.toLocaleString()} files · {bytes(stats.total_size_bytes)}</span>
+			<span>
+				{stats.files.toLocaleString()} files{stats.files !== stats.tracks
+					? ` for ${count(stats.tracks, 'track')}`
+					: ''} · {bytes(stats.total_size_bytes)}
+			</span>
 			<span>last full scan {relativeTime(stats.last_scan_at)}</span>
 			{#if stats.pending_analysis > 0}
 				<span>{count(stats.pending_analysis, 'file')} waiting for analysis</span>

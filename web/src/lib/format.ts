@@ -151,8 +151,8 @@ export function sourceName(source: string): string {
 
 /** "98 %" */
 export function percent(x: number): string {
-	// A no-break space keeps the number and the sign on one line.
-	return `${Math.round(x * 100)}\u00a0%`;
+	// English sets the sign tight: "85%".
+	return `${Math.round(x * 100)}%`;
 }
 
 const CODECS: Record<string, string> = {
@@ -194,6 +194,16 @@ export function keyTitle(file: Schemas['FileInfo'] | null | undefined): string {
 	const key = file?.key;
 	if (!key) return '';
 	return `${key.name} (${key.short_name}, Open Key ${key.open_key}), ${key.source === 'tags' ? 'from the file’s tags' : 'detected'}`;
+}
+
+/** The server's quality badge for a group of files ("Lossless 16/44.1", "Hi-Res 24/96",
+ *  "DSD128", "Lossy", "Mixed") in the player's words: "16 bit · 44.1 kHz". */
+export function qualityWords(label: string | null | undefined): string {
+	if (!label) return '';
+	const pcm = /^(?:Lossless|Hi-Res) (\d+)\/([\d.]+)$/.exec(label);
+	if (pcm) return `${pcm[1]} bit · ${pcm[2]} kHz`;
+	if (label === 'Mixed') return 'Mixed formats';
+	return label;
 }
 
 /** What a file really is, for the player's quality line: "FLAC · 24 bit · 96 kHz",

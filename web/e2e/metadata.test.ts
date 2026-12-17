@@ -357,7 +357,7 @@ test('admin metadata panel: sources, write-only keys and unmapped roles', async 
 	await page.getByRole('link', { name: 'Metadata sources' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Metadata sources' })).toBeVisible();
 	await expect(page.getByText(/^Matched \d+ of \d+ albums$/)).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Run now' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Match new albums now' })).toBeVisible();
 
 	// Sources with switches and status.
 	const sources = page.getByRole('region', { name: 'Sources' });

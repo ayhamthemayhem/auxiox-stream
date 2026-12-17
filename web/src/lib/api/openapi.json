@@ -4739,6 +4739,7 @@
           "tracks",
           "albums",
           "artists",
+          "own_artists",
           "total_duration_ms",
           "total_size_bytes",
           "pending_analysis"
@@ -4750,7 +4751,8 @@
           },
           "artists": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "description": "Everyone in the library, people only credited on tracks included."
           },
           "files": {
             "type": "integer",
@@ -4761,6 +4763,11 @@
               "string",
               "null"
             ]
+          },
+          "own_artists": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Artists with albums or tracks of their own: the Artists list as it opens."
           },
           "pending_analysis": {
             "type": "integer",
