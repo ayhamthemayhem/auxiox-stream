@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE OR IGNORE provenance SET entity_id = ?2 WHERE entity_type = 'artist' AND entity_id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "a9cd9b2d1e4786ee49be058b19c39d03e44187312c6e97c364c3bf96feb4ebd0"
+}

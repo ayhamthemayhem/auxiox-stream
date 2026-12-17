@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM field_override WHERE entity_type = 'artist' AND entity_id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "f18d8f3bf9678d6bcc0ad0c975b2ee96aba974990ffb362f81a95433e7b763d0"
+}

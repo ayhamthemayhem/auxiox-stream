@@ -19,6 +19,7 @@
 	import Menu from '#lib/components/Menu.svelte';
 	import PlaylistCover from '#lib/components/PlaylistCover.svelte';
 	import Playing from '#lib/components/Playing.svelte';
+	import SelectionBar from '#lib/components/SelectionBar.svelte';
 	import Sheet from '#lib/components/Sheet.svelte';
 	import TrackMenu from '#lib/components/TrackMenu.svelte';
 	import {
@@ -30,10 +31,11 @@
 		mixLine,
 		relativeTime
 	} from '#lib/format.js';
-	import { harmonicOrder, mixCost, type MixPoint } from '#lib/harmonic.js';
+	import { harmonicOrder, mixCost, transitionNote, type MixPoint } from '#lib/harmonic.js';
 	import type { MenuItem } from '#lib/menu.js';
 	import { canPlayTrack } from '#lib/playable.js';
 	import { entryTracks, playlistSpec } from '#lib/playlists.js';
+	import { Selection } from '#lib/selection.svelte.js';
 	import { keyMove, sortable } from '#lib/sortable.js';
 	import { live } from '#lib/stores/live.svelte.js';
 	import { player } from '#lib/stores/player.svelte.js';
@@ -92,6 +94,29 @@
 		items.filter((e) => e.track?.file?.key || e.track?.file?.tempo).length >= 3
 	);
 
+	// Transitions: the step from each track to the next, in words between the rows. On after
+	// Order for mixing, so the new order explains itself; remembered on this device.
+	const STEPS_KEY = 'auxiox.playlist.transitions';
+	let steps = $state(
+		typeof localStorage !== 'undefined' && localStorage.getItem(STEPS_KEY) === '1'
+	);
+	function setSteps(on: boolean) {
+		steps = on;
+		try {
+			localStorage.setItem(STEPS_KEY, on ? '1' : '0');
+		} catch {
+			// Private windows may refuse; the choice still holds for this visit.
+		}
+	}
+	const notes = $derived(
+		items.map((e, i) => (i ? transitionNote(point(items[i - 1]), point(e)) : null))
+	);
+
+	// Select: entries to play, add or take out together.
+	const sel = new Selection();
+	const order = $derived(items.map((e) => e.item_id));
+	const chosen = $derived(entryTracks(items.filter((e) => sel.has(e.item_id))));
+
 	const SHARING: { value: Sharing; label: string; hint: string; icon: 'lock' | 'users' }[] = [
 		{ value: 'private', label: 'Private', hint: 'Only you see it.', icon: 'lock' },
 		{
@@ -121,12 +146,18 @@
 		else player.play(queue, start, context);
 	}
 
-	/** A tap on a touch screen or a double click plays; clicks on links and buttons are theirs. */
 	/** The row last clicked: marked, so a double click is seen to be next. */
 	let marked = $state<number | null>(null);
 
-	function rowPlay(e: MouseEvent, i: number) {
-		if ((e.target as Element).closest('a, button, input, select, [popover]')) return;
+	/** A tap on a touch screen or a double click plays (or, while selecting, a click picks);
+	 *  clicks on links and buttons are theirs. */
+	function rowPlay(e: MouseEvent, i: number, playable: boolean) {
+		if ((e.target as Element).closest('a, button, input, label, select, [popover]')) return;
+		if (sel.on) {
+			if (e.type === 'click') sel.pick(order, i, e.shiftKey);
+			return;
+		}
+		if (!playable) return;
 		if (e.type === 'dblclick' || matchMedia('(pointer: coarse)').matches) playFrom(i);
 		else marked = i;
 	}
@@ -216,6 +247,53 @@
 		}
 	}
 
+	/** Takes the picked entries out together; Undo puts back the ones still in the library. */
+	async function removeChosen() {
+		if (!p) return;
+		const pid = p.id;
+		const name = p.name;
+		const gone = p.items.flatMap((e, i) => (sel.has(e.item_id) ? [{ e, i }] : []));
+		if (!gone.length) return;
+		const n = count(gone.length, 'track');
+		p.items = p.items.filter((e) => !sel.has(e.item_id)).map((x, position) => ({ ...x, position }));
+		sel.clear();
+		announce = `Took ${n} out of the playlist.`;
+		try {
+			await chain;
+			apply(
+				await playlists.remove(
+					pid,
+					gone.map(({ e }) => e.item_id)
+				)
+			);
+			const back = gone.filter(({ e }) => e.track && !e.missing);
+			toast.show(
+				`Took ${n} out of “${name}”`,
+				back.length ? { label: 'Undo', run: () => void putBack(pid, back) } : undefined
+			);
+		} catch (err) {
+			await load(pid);
+			toast.show(`Couldn't take them out: ${message(err)}`);
+		}
+	}
+
+	/** Back where they were, the earliest first so each lands in its old place. */
+	async function putBack(pid: string, back: { e: Entry; i: number }[]) {
+		try {
+			for (const { e, i } of back) {
+				const t = e.track!;
+				await playlists.add(
+					pid,
+					[{ track_id: t.track_id, file_id: t.file_id, item_id: e.item_id }],
+					{ allowDuplicates: true, position: i }
+				);
+			}
+		} catch (err) {
+			toast.show(`Couldn't put them all back: ${message(err)}`);
+		}
+		await load(pid);
+	}
+
 	function point(e: Entry): MixPoint | null {
 		const f = e.track?.file;
 		return f ? { key: f.key?.camelot, bpm: f.tempo?.bpm } : null;
@@ -234,6 +312,7 @@
 			next.map((e) => e.item_id),
 			before
 		);
+		setSteps(true);
 	}
 
 	function startEdit() {
@@ -406,6 +485,21 @@
 					</p>
 				</div>
 			{:else}
+				<div class="listbar">
+					{#if hasMix && items.length > 1}
+						<label class="check small">
+							<input
+								type="checkbox"
+								checked={steps}
+								onchange={(ev) => setSteps(ev.currentTarget.checked)}
+							/>
+							<span>Show transitions</span>
+						</label>
+					{/if}
+					<button class="btn ghost" aria-pressed={sel.on} onclick={() => sel.toggle()}>
+						{sel.on ? 'Done' : 'Select'}
+					</button>
+				</div>
 				<div
 					class="cols small"
 					class:edit={canEdit}
@@ -432,7 +526,21 @@
 						{@const t = e.track}
 						{@const playing = !!t && player.isCurrent(t.track_id)}
 						{@const playable = !!t && canPlayTrack(t)}
-						<li data-index={i} class:missing={e.missing} class:playing class:marked={marked === i}>
+						{@const note = steps ? notes[i] : null}
+						<li
+							data-index={i}
+							class:missing={e.missing}
+							class:playing
+							class:marked={marked === i && !sel.on}
+							class:chosen={sel.has(e.item_id)}
+						>
+							{#if note}
+								<p class="step small" class:edit={canEdit} class:rough={note.rough}>
+									<span class="sr-only">From the track before:</span>
+									<Icon name="arrowDown" size={12} />
+									{note.text}
+								</p>
+							{/if}
 							<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 							<div
 								class="row"
@@ -440,8 +548,9 @@
 								class:nomix={!hasMix}
 								class:nofmt={!hasFmt}
 								class:can-play={playable}
-								onclick={(ev) => playable && rowPlay(ev, i)}
-								ondblclick={(ev) => playable && rowPlay(ev, i)}
+								class:picking={sel.on}
+								onclick={(ev) => rowPlay(ev, i, playable)}
+								ondblclick={(ev) => rowPlay(ev, i, playable)}
 							>
 								{#if canEdit}
 									<button
@@ -453,7 +562,16 @@
 										<Icon name="grip" size={18} stroke={2.6} />
 									</button>
 								{/if}
-								{#if playable}
+								{#if sel.on}
+									<label class="no tick">
+										<input
+											type="checkbox"
+											checked={sel.has(e.item_id)}
+											onclick={(ev) => sel.pick(order, i, ev.shiftKey)}
+										/>
+										<span class="sr-only">Select {e.title}</span>
+									</label>
+								{:else if playable}
 									<button
 										class="no tabular"
 										onclick={() => playFrom(i)}
@@ -513,6 +631,15 @@
 					{/each}
 				</ol>
 				<p class="sr-only" role="status">{announce}</p>
+				<SelectionBar selection={sel} tracks={chosen}>
+					{#snippet extra()}
+						{#if canEdit}
+							<button class="btn" onclick={() => void removeChosen()}>
+								<Icon name="x" size={18} /> Take out
+							</button>
+						{/if}
+					{/snippet}
+				</SelectionBar>
 			{/if}
 		</section>
 	{:else}
@@ -641,6 +768,50 @@
 		list-style: none;
 		margin: 0;
 		padding: 0;
+	}
+	/* View and select controls for the list, on the line above its column heads. */
+	.listbar {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 0.5rem 1.25rem;
+		margin-bottom: 0.5rem;
+	}
+	.check {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		color: var(--fg-muted);
+		cursor: pointer;
+	}
+	/* The step from the track before, set at the title's edge: words, then the row. */
+	.step {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		margin: 0;
+		padding: 0.4rem 0.5rem 0 3.75rem;
+		color: var(--fg-faint);
+	}
+	.step.edit {
+		padding-left: 6.5rem;
+	}
+	.step.rough {
+		color: var(--fg-muted);
+		font-weight: 600;
+	}
+	/* While selecting, the number's place holds the checkbox (.no sets the cell). */
+	.tick input {
+		width: 18px;
+		height: 18px;
+		margin: 0;
+	}
+	.row.picking {
+		cursor: pointer;
+	}
+	.tracklist li.chosen {
+		background: var(--bg-elev);
+		box-shadow: inset 2px 0 0 var(--fg);
 	}
 	.tracklist li {
 		border-bottom: 1px solid var(--border);
@@ -926,6 +1097,15 @@
 		}
 		.phone-only {
 			display: block;
+		}
+		.step {
+			padding-left: 3rem;
+		}
+		.step.edit {
+			padding-left: 5.5rem;
+		}
+		.listbar .btn {
+			min-height: 44px;
 		}
 	}
 

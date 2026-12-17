@@ -38,11 +38,6 @@
 		)
 	);
 
-	/** Names that more than one artist goes by: each says where it comes from. */
-	const shared = $derived(
-		list.items.map((a) => a.name).filter((name, i, names) => names.indexOf(name) !== i)
-	);
-
 	$effect(() => {
 		void stats.refresh(live.libraryVersion);
 	});
@@ -150,7 +145,9 @@
 					</div>
 					{#if a.disambiguation}
 						<div class="small faint dis">{a.disambiguation}</div>
-					{:else if shared.includes(a.name) && a.from_tags}
+					{:else if a.from_tags}
+						<!-- Every tag-only artist says so, so a name listed twice reads as two
+						     sources; admins fold one into the other with "Same person as…". -->
 						<div class="small faint dis">From file tags</div>
 					{/if}
 				</div>

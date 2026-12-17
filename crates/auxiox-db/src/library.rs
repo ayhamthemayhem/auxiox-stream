@@ -84,15 +84,34 @@ pub async fn resolve_artist(
                 .await?;
             return Ok(id);
         }
-    } else if let Some(id) = sqlx::query_scalar!(
-        // Prefer a name-only artist; otherwise the oldest artist with this name.
-        "SELECT id FROM artist WHERE name_key = ?1 ORDER BY (mbid IS NOT NULL), created_at LIMIT 1",
-        name_key
-    )
-    .fetch_optional(&mut **tx)
-    .await?
-    {
-        return Ok(id);
+    } else {
+        // Prefer a name-only artist; then the one an admin merged this name into ("Same
+        // person as…", merge.rs); otherwise the oldest artist with this name.
+        if let Some(id) = sqlx::query_scalar!(
+            "SELECT id FROM artist WHERE name_key = ?1 AND mbid IS NULL ORDER BY created_at LIMIT 1",
+            name_key
+        )
+        .fetch_optional(&mut **tx)
+        .await?
+        {
+            return Ok(id);
+        }
+        if let Some(id) = sqlx::query_scalar!(
+            "SELECT artist_id FROM artist_alias WHERE name_key = ?1 AND source = 'merge' ORDER BY id LIMIT 1",
+            name_key
+        )
+        .fetch_optional(&mut **tx)
+        .await?
+        {
+            return Ok(id);
+        }
+        if let Some(id) =
+            sqlx::query_scalar!("SELECT id FROM artist WHERE name_key = ?1 ORDER BY created_at LIMIT 1", name_key)
+                .fetch_optional(&mut **tx)
+                .await?
+        {
+            return Ok(id);
+        }
     }
 
     let id = new_id();

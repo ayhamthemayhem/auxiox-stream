@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT artist_id FROM artist_alias WHERE name_key = ?1 AND source = 'merge' ORDER BY id LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "name": "artist_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_alias",
+            "name": "artist_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2c450bcda1ec2a6a5d54454f91dd58c75eba8ac0b7c04cddc23115a16cea8d35"
+}

@@ -189,6 +189,12 @@ pub struct PreferredEditionBody {
     pub global: bool,
 }
 
+/// "Same person as…": the artist a tag-only artist is folded into.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct MergeArtistBody {
+    pub into: String,
+}
+
 // ---------------------------------------------------------------------------------------
 // Person page (§6.8)
 // ---------------------------------------------------------------------------------------

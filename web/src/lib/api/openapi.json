@@ -1001,6 +1001,56 @@
         }
       }
     },
+    "/api/v1/library/artists/{id}/merge": {
+      "post": {
+        "tags": [
+          "library"
+        ],
+        "summary": "\"Same person as…\" (admin): folds an artist known only from file tags into another, and\nlater scans of its name land there too (auxiox_db::merge).",
+        "operationId": "merge_artist",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeArtistBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/library/artists/{id}/tracks": {
       "get": {
         "tags": [
@@ -3296,7 +3346,7 @@
           },
           "from_tags": {
             "type": "boolean",
-            "description": "Known only from file tags (no MusicBrainz identity): how the list tells two people\nwith the same name apart."
+            "description": "Known only from file tags (no MusicBrainz identity): the list says so, which tells two\npeople with the same name apart; admins can fold one into the other (merge)."
           },
           "id": {
             "type": "string"
@@ -5177,6 +5227,18 @@
               "type": "string"
             },
             "description": "Instruments and roles, e.g. \"bass guitar, vocals\"."
+          }
+        }
+      },
+      "MergeArtistBody": {
+        "type": "object",
+        "description": "\"Same person as…\": the artist a tag-only artist is folded into.",
+        "required": [
+          "into"
+        ],
+        "properties": {
+          "into": {
+            "type": "string"
           }
         }
       },

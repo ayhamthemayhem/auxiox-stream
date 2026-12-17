@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE OR IGNORE image SET entity_id = ?2 WHERE entity_type = 'artist' AND entity_id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "5cfd1d44543ee07b162023eab6472e8f653590107a68ac0250293beb86a8b2f0"
+}

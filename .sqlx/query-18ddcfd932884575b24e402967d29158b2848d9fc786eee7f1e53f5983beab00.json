@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE OR IGNORE work_credit SET artist_id = ?2 WHERE artist_id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "18ddcfd932884575b24e402967d29158b2848d9fc786eee7f1e53f5983beab00"
+}

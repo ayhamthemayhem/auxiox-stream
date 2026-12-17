@@ -5,6 +5,7 @@ import {
 	mixCost,
 	tempoDistance,
 	transitionCost,
+	transitionNote,
 	type MixPoint
 } from './harmonic';
 
@@ -88,8 +89,50 @@ describe('harmonicOrder', () => {
 		expect(out[0]).toBe('a');
 	});
 
+	it('puts tracks with a tempo and no key after the keyed ones, by tempo', () => {
+		const tracks = [
+			t('a', '8A', 124),
+			t('k1', null, 90),
+			t('b', '9A', 124),
+			t('k2', null, 126),
+			t('c', '10A', 125),
+			t('n', null, null)
+		];
+		expect(ids(harmonicOrder(tracks, point))).toEqual(['a', 'b', 'c', 'k2', 'k1', 'n']);
+	});
+
 	it('leaves short lists alone', () => {
 		const tracks = [t('a', '8A', 124), t('b', '1B', 90)];
 		expect(ids(harmonicOrder(tracks, point))).toEqual(['a', 'b']);
+	});
+});
+
+describe('transitionNote', () => {
+	it('names the step in words', () => {
+		expect(transitionNote({ key: '8A', bpm: 124 }, { key: '8A', bpm: 124 })).toEqual({
+			text: 'Same key · same tempo',
+			rough: false
+		});
+		expect(transitionNote({ key: '8A', bpm: 120 }, { key: '9A', bpm: 123 })?.text).toBe(
+			'Neighbour key · tempo +3 %'
+		);
+		expect(transitionNote({ key: '8A' }, { key: '8B' })?.text).toBe('Relative major');
+		expect(transitionNote({ key: '8B' }, { key: '8A' })?.text).toBe('Relative minor');
+		expect(transitionNote({ key: '8A' }, { key: '9B' })?.text).toBe('Two steps round the wheel');
+		expect(transitionNote({ bpm: 70 }, { bpm: 140 })?.text).toBe('Same tempo (double time)');
+		expect(transitionNote({ key: '8A', bpm: 124 }, { bpm: 120 })?.text).toBe(
+			'No key to match · tempo −3 %'
+		);
+	});
+	it('says when a step is rough', () => {
+		expect(transitionNote({ key: '8A' }, { key: '2B' })).toEqual({
+			text: 'Keys clash, 7 steps apart',
+			rough: true
+		});
+		expect(transitionNote({ bpm: 100 }, { bpm: 112 })?.rough).toBe(true);
+	});
+	it('says nothing when nothing is known', () => {
+		expect(transitionNote(null, { key: '8A' })).toBeNull();
+		expect(transitionNote({}, {})).toBeNull();
 	});
 });

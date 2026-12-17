@@ -503,6 +503,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/library/artists/{id}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * "Same person as…" (admin): folds an artist known only from file tags into another, and
+         *     later scans of its name land there too (auxiox_db::merge).
+         */
+        post: operations["merge_artist"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/library/artists/{id}/tracks": {
         parameters: {
             query?: never;
@@ -1260,8 +1280,8 @@ export interface components {
             credited_album_count: number;
             disambiguation?: string | null;
             /**
-             * @description Known only from file tags (no MusicBrainz identity): how the list tells two people
-             *     with the same name apart.
+             * @description Known only from file tags (no MusicBrainz identity): the list says so, which tells two
+             *     people with the same name apart; admins can fold one into the other (merge).
              */
             from_tags: boolean;
             id: string;
@@ -1778,6 +1798,10 @@ export interface components {
             original: boolean;
             /** @description Instruments and roles, e.g. "bass guitar, vocals". */
             roles: string[];
+        };
+        /** @description "Same person as…": the artist a tag-only artist is folded into. */
+        MergeArtistBody: {
+            into: string;
         };
         MetadataAdmin: {
             /** Format: double */
@@ -3122,6 +3146,45 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlayableTrack"][];
+                };
+            };
+        };
+    };
+    merge_artist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergeArtistBody"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
         };

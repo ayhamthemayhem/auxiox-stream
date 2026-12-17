@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT OR IGNORE INTO artist_alias (id, artist_id, name, sort_name, name_key, is_primary, source)\n         VALUES (?1, ?2, ?3, ?4, ?5, 0, 'merge')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "ae07fde6536812979fda7e430072e3a122095a50381cdf190ffb83cf5469b0de"
+}

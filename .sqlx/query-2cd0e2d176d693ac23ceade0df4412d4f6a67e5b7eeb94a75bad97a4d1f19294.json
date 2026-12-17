@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE OR IGNORE artist_member SET member_id = ?2 WHERE member_id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "2cd0e2d176d693ac23ceade0df4412d4f6a67e5b7eeb94a75bad97a4d1f19294"
+}

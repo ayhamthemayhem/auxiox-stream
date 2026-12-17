@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE OR IGNORE entity_tag SET entity_id = ?2 WHERE entity_type = 'artist' AND entity_id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "4a094216b6bc8c69fd38f124a409707958f80ea204ba6e463ae18d40beb0a1b9"
+}

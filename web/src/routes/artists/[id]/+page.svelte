@@ -9,7 +9,7 @@
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { api, call, imageUrl, type Schemas } from '#lib/api/client.js';
+	import { api, call, imageUrl, searchLibrary, type Schemas } from '#lib/api/client.js';
 	import About from '#lib/components/About.svelte';
 	import AlbumCard from '#lib/components/AlbumCard.svelte';
 	import Cover from '#lib/components/Cover.svelte';
@@ -17,6 +17,9 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import ListenerStats from '#lib/components/ListenerStats.svelte';
 	import Menu from '#lib/components/Menu.svelte';
+	import Sheet from '#lib/components/Sheet.svelte';
+	import type { MenuItem } from '#lib/menu.js';
+	import { MediaQuery } from 'svelte/reactivity';
 	import WeightedTags from '#lib/components/WeightedTags.svelte';
 	import { roleName } from '#lib/credits.js';
 	import { groupDiscography } from '#lib/discography.js';
@@ -35,6 +38,7 @@
 	import { live } from '#lib/stores/live.svelte.js';
 	import { player } from '#lib/stores/player.svelte.js';
 	import { picker } from '#lib/stores/playlists.svelte.js';
+	import { session } from '#lib/stores/session.svelte.js';
 	import { toast } from '#lib/stores/toast.svelte.js';
 
 	type Tab = 'discography' | 'credits' | 'writing';
@@ -377,6 +381,79 @@
 	);
 	const narrowed = $derived(!!roleFilter || !!decadeFilter);
 
+	// The hero's ⋯: on phones it holds Add to playlist; for admins, an artist known only from
+	// file tags also gets "Same person as…", which folds it into the artist it really is.
+	const phone = new MediaQuery('max-width: 760px');
+	const canMerge = $derived(session.isAdmin && !!artist && !artist.mbid);
+	function heroMenu(add?: () => unknown): MenuItem[] {
+		return [
+			...(phone.current && add
+				? [{ label: 'Add to playlist…', icon: 'playlistAdd' as const, run: () => void add() }]
+				: []),
+			...(canMerge
+				? [{ label: 'Same person as…', icon: 'users' as const, run: () => openMerge() }]
+				: [])
+		];
+	}
+
+	let mergeOpen = $state(false);
+	let mergeQuery = $state('');
+	let mergeHits = $state<Schemas['SearchHit'][]>([]);
+	let mergeInto = $state<Schemas['SearchHit'] | null>(null);
+	let mergeBusy = $state(false);
+	let mergeError = $state<string | null>(null);
+	let mergeSearch: AbortController | null = null;
+
+	function openMerge() {
+		mergeQuery = artist?.name ?? '';
+		mergeInto = null;
+		mergeError = null;
+		mergeOpen = true;
+		void findMerge();
+	}
+
+	/** Artists by name, this one left out: the same name first, as search ranks it. */
+	async function findMerge() {
+		mergeSearch?.abort();
+		const q = mergeQuery.trim();
+		if (!q) {
+			mergeHits = [];
+			return;
+		}
+		const ctl = (mergeSearch = new AbortController());
+		try {
+			const r = await searchLibrary(q, 12, ctl.signal);
+			mergeHits = (r.groups.find((g) => g.type === 'artist')?.hits ?? []).filter(
+				(h) => h.id !== artist?.id
+			);
+			mergeError = null;
+		} catch (e) {
+			if (!ctl.signal.aborted) mergeError = `Couldn’t search: ${(e as Error).message ?? e}`;
+		}
+	}
+
+	async function merge() {
+		if (!artist || !mergeInto) return;
+		const into = mergeInto;
+		mergeBusy = true;
+		mergeError = null;
+		try {
+			await call(
+				api.POST('/api/v1/library/artists/{id}/merge', {
+					params: { path: { id: artist.id } },
+					body: { into: into.id }
+				})
+			);
+			mergeOpen = false;
+			toast.show(`Merged “${artist.name}” from file tags into ${into.name}.`);
+			void goto(`/artists/${into.id}`);
+		} catch (e) {
+			mergeError = `Couldn’t merge: ${(e as Error).message ?? e}`;
+		} finally {
+			mergeBusy = false;
+		}
+	}
+
 	// Writing (PER-003): works with their recordings in the library.
 	async function toggleWork(w: Schemas['WrittenWork']) {
 		if (openWorks[w.work_id]) {
@@ -472,13 +549,13 @@
 						<button class="btn hero-extra" disabled={ownBusy} onclick={saveOwn}>
 							<Icon name="playlistAdd" size={18} /> Add to playlist
 						</button>
-						<span class="phone-only">
+						{#if heroMenu(saveOwn).length}
 							<Menu
-								items={[{ label: 'Add to playlist…', icon: 'playlistAdd', run: saveOwn }]}
+								items={heroMenu(saveOwn)}
 								label="More for {artist?.name ?? 'this artist'}"
 								title={artist?.name ?? ''}
 							/>
-						</span>
+						{/if}
 					</div>
 				{:else if creditsOnly}
 					<div class="actions">
@@ -498,13 +575,21 @@
 						<button class="btn hero-extra" disabled={!!playing} onclick={saveCredits}>
 							<Icon name="playlistAdd" size={18} /> Add to playlist
 						</button>
-						<span class="phone-only">
+						{#if heroMenu(saveCredits).length}
 							<Menu
-								items={[{ label: 'Add to playlist…', icon: 'playlistAdd', run: saveCredits }]}
+								items={heroMenu(saveCredits)}
 								label="More for {artist?.name ?? 'this person'}"
 								title={artist?.name ?? ''}
 							/>
-						</span>
+						{/if}
+					</div>
+				{:else if canMerge}
+					<div class="actions">
+						<Menu
+							items={heroMenu()}
+							label="More for {artist?.name ?? 'this artist'}"
+							title={artist?.name ?? ''}
+						/>
 					</div>
 				{/if}
 			</div>
@@ -838,6 +923,52 @@
 	{/if}
 </div>
 
+{#if artist}
+	<Sheet bind:open={mergeOpen} label="Same person as…">
+		<div class="merge">
+			<p class="small muted">
+				“{artist.name}” is known only from file tags. Pick the artist it really is: its albums and
+				credits move there, and later scans of this name land there too. There’s no undo.
+			</p>
+			<label class="field">
+				<span class="small">Find the artist</span>
+				<input
+					class="input"
+					type="search"
+					bind:value={mergeQuery}
+					oninput={() => void findMerge()}
+					autocomplete="off"
+				/>
+			</label>
+			{#if mergeHits.length}
+				<ul class="picks" aria-label="Artists">
+					{#each mergeHits as h (h.id)}
+						<li>
+							<button
+								class="pick"
+								aria-pressed={mergeInto?.id === h.id}
+								onclick={() => (mergeInto = h)}
+							>
+								<span class="pick-name">{h.name}</span>
+								{#if h.subtitle}<span class="small muted">{h.subtitle}</span>{/if}
+							</button>
+						</li>
+					{/each}
+				</ul>
+			{:else if mergeQuery.trim()}
+				<p class="small muted">No other artist by that name.</p>
+			{/if}
+			{#if mergeError}<p class="error" role="alert">{mergeError}</p>{/if}
+			<div class="merge-actions">
+				<button class="btn ghost" onclick={() => (mergeOpen = false)}>Cancel</button>
+				<button class="btn primary" disabled={!mergeInto || mergeBusy} onclick={() => void merge()}>
+					{mergeInto ? `Make it part of ${mergeInto.name}` : 'Pick an artist'}
+				</button>
+			</div>
+		</div>
+	</Sheet>
+{/if}
+
 <style>
 	.head {
 		display: flex;
@@ -893,15 +1024,9 @@
 		margin-top: 1rem;
 	}
 	/* Phones: Play, Shuffle and ⋯; Add to playlist is in ⋯, never a bare icon. */
-	.phone-only {
-		display: none;
-	}
 	@media (max-width: 760px) {
 		.actions .hero-extra {
 			display: none;
-		}
-		.phone-only {
-			display: contents;
 		}
 		.actions .btn {
 			min-height: 44px;
@@ -1140,5 +1265,58 @@
 			text-align: left;
 			padding-left: calc(44px + 0.75rem);
 		}
+	}
+	.merge {
+		display: grid;
+		gap: 0.9rem;
+	}
+	.merge p {
+		margin: 0;
+	}
+	.field {
+		display: grid;
+		gap: 0.35rem;
+	}
+	.picks {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid var(--border);
+		max-height: 18rem;
+		overflow-y: auto;
+	}
+	.picks li {
+		border-bottom: 1px solid var(--border);
+	}
+	/* The chosen artist: lifted ink and a paper-white edge, as a selected row. */
+	.pick {
+		display: grid;
+		gap: 0.1rem;
+		width: 100%;
+		padding: 0.55rem 0.6rem;
+		border: 0;
+		background: none;
+		color: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+	.pick:hover {
+		background: var(--bg-hover);
+	}
+	.pick[aria-pressed='true'] {
+		background: var(--bg-elev);
+		box-shadow: inset 2px 0 0 var(--fg);
+	}
+	.pick:focus-visible {
+		outline: 2px solid var(--focus);
+		outline-offset: -2px;
+	}
+	.pick-name {
+		font-weight: 600;
+	}
+	.merge-actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: 0.5rem;
 	}
 </style>

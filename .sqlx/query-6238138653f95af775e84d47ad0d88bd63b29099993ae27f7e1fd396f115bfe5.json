@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT id FROM artist WHERE name_key = ?1 ORDER BY (mbid IS NOT NULL), created_at LIMIT 1",
+  "query": "SELECT id FROM artist_credit WHERE credit_key = ?1 AND id <> ?2",
   "describe": {
     "columns": [
       {
@@ -9,18 +9,18 @@
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "artist",
+            "table": "artist_credit",
             "name": "id"
           }
         }
       }
     ],
     "parameters": {
-      "Right": 1
+      "Right": 2
     },
     "nullable": [
       false
     ]
   },
-  "hash": "b876d4921d4dc2b5c3c190fa70346ad55155e62e57bc1b40f797fb3e2afda9f3"
+  "hash": "6238138653f95af775e84d47ad0d88bd63b29099993ae27f7e1fd396f115bfe5"
 }

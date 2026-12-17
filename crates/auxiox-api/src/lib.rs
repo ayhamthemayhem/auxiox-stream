@@ -40,6 +40,7 @@ use routes::{admin, auth as auth_routes, images, library, pages, playlists, revi
         library::tracks, library::artist_tracks,
         pages::artist_credits, pages::artist_credit_tracks, pages::artist_works, pages::label, pages::place, pages::work,
         pages::set_override, pages::delete_override, pages::patch_credit, pages::set_preferred_edition,
+        pages::merge_artist,
         review::list, review::get_progress, review::get, review::search, review::accept, review::not_on_musicbrainz,
         review::rematch, review::bulk_accept, review::refresh_release, review::candidate_cover,
         search::search,
@@ -123,6 +124,7 @@ pub fn router(state: AppState) -> Router {
         .route("/library/artists/{id}/credits", get(pages::artist_credits))
         .route("/library/artists/{id}/credits/tracks", get(pages::artist_credit_tracks))
         .route("/library/artists/{id}/works", get(pages::artist_works))
+        .route("/library/artists/{id}/merge", post(pages::merge_artist))
         .route("/library/labels/{id}", get(pages::label))
         .route("/library/places/{id}", get(pages::place))
         .route("/library/works/{id}", get(pages::work))

@@ -273,6 +273,30 @@ pub async fn set_preferred_edition(
     Ok(StatusCode::NO_CONTENT)
 }
 
+/// "Same person as…" (admin): folds an artist known only from file tags into another, and
+/// later scans of its name land there too (auxiox_db::merge).
+#[utoipa::path(post, path = "/api/v1/library/artists/{id}/merge", tag = "library", params(("id" = String, Path)),
+    request_body = MergeArtistBody,
+    responses((status = 204), (status = 400, body = crate::error::Problem), (status = 404, body = crate::error::Problem)))]
+pub async fn merge_artist(
+    State(state): State<AppState>,
+    _a: Admin,
+    Path(id): Path<String>,
+    Json(b): Json<MergeArtistBody>,
+) -> ApiResult<StatusCode> {
+    use auxiox_db::merge::{self, Merge};
+    match merge::merge_artist(&state.db, &id, &b.into).await? {
+        Merge::Done => {}
+        Merge::Missing => return Err(ApiError::not_found("artist")),
+        Merge::Same => return Err(ApiError::bad_request("that is the same artist")),
+        Merge::NotFromTags => {
+            return Err(ApiError::bad_request("only an artist known from file tags alone can be folded into another"));
+        }
+    }
+    crate::routes::review::after_decision(&state).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
 // ---------------------------------------------------------------------------------------
 // SRC-003: what the user opens is matched and enriched first
 // ---------------------------------------------------------------------------------------

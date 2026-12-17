@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT name, sort_name, locale, is_primary AS \"is_primary: bool\", type AS kind FROM artist_alias\n           WHERE artist_id = ?1 ORDER BY is_primary DESC, locale IS NULL, name",
+  "query": "SELECT name, sort_name, name_key, mbid FROM artist WHERE id = ?1",
   "describe": {
     "columns": [
       {
@@ -9,7 +9,7 @@
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "artist_alias",
+            "table": "artist",
             "name": "name"
           }
         }
@@ -20,41 +20,30 @@
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "artist_alias",
+            "table": "artist",
             "name": "sort_name"
           }
         }
       },
       {
-        "name": "locale",
+        "name": "name_key",
         "ordinal": 2,
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "artist_alias",
-            "name": "locale"
+            "table": "artist",
+            "name": "name_key"
           }
         }
       },
       {
-        "name": "is_primary: bool",
+        "name": "mbid",
         "ordinal": 3,
-        "type_info": "Integer",
-        "origin": {
-          "Table": {
-            "table": "artist_alias",
-            "name": "is_primary"
-          }
-        }
-      },
-      {
-        "name": "kind",
-        "ordinal": 4,
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "artist_alias",
-            "name": "type"
+            "table": "artist",
+            "name": "mbid"
           }
         }
       }
@@ -64,11 +53,10 @@
     },
     "nullable": [
       false,
-      true,
-      true,
+      false,
       false,
       true
     ]
   },
-  "hash": "46b2b85652eb7e510d3d2cde94160e23cbc0c63d62ffcaf8fc45e30c4fc4a34b"
+  "hash": "bc079569622a601a25e8472da00b54c6de07743b5512f010739bc844c457bc51"
 }

@@ -5,6 +5,7 @@
 	// liner note) from the cover; on a phone the whole mini player opens now playing.
 	import { withKey } from '#lib/shortcuts.js';
 	import { duration, formatLine, keyTitle, mixLine } from '#lib/format.js';
+	import { panels } from '#lib/stores/panels.svelte.js';
 	import { toast } from '#lib/stores/toast.svelte.js';
 	import { player } from '#lib/stores/player.svelte.js';
 	import { picker } from '#lib/stores/playlists.svelte.js';
@@ -16,8 +17,6 @@
 	import Sheet from './Sheet.svelte';
 
 	let el: HTMLAudioElement | undefined = $state();
-	let queueOpen = $state(false);
-	let fullOpen = $state(false);
 
 	$effect(() => {
 		const user = session.me?.id;
@@ -27,8 +26,8 @@
 	// Nothing left to show: close the sheets with the player.
 	$effect(() => {
 		if (!player.current) {
-			queueOpen = false;
-			fullOpen = false;
+			panels.queue = false;
+			panels.credits = false;
 		}
 	});
 
@@ -57,7 +56,7 @@
 	{@const t = player.current}
 	<section class="bar" id="player" tabindex="-1" aria-label="Now playing">
 		<div class="meta">
-			<button class="art" onclick={() => (fullOpen = true)} aria-label="Credits and queue">
+			<button class="art" onclick={() => (panels.credits = true)} aria-label="Credits and queue">
 				<Cover id={t.cover_image_id} title={t.release_title} size={128} />
 				<!-- Says what the cover opens, on hover and on focus. -->
 				<span class="cap" aria-hidden="true">Credits</span>
@@ -85,7 +84,7 @@
 			<!-- Phones: the whole mini player opens now playing. -->
 			<button
 				class="open-full"
-				onclick={() => (fullOpen = true)}
+				onclick={() => (panels.credits = true)}
 				aria-label="Open now playing: {t.title}"
 			></button>
 		</div>
@@ -98,7 +97,7 @@
 					onclick={() => player.toggleShuffle()}
 					aria-pressed={player.shuffleOn}
 					aria-label="Shuffle"
-					title={player.shuffleOn ? 'Shuffle: on' : 'Shuffle: off'}
+					title={withKey(player.shuffleOn ? 'Shuffle: on' : 'Shuffle: off', 'S')}
 				>
 					<Icon name="shuffle" size={18} />
 				</button>
@@ -132,7 +131,7 @@
 					class:on={player.repeat !== 'off'}
 					onclick={() => player.cycleRepeat()}
 					aria-label={repeatLabel}
-					title={repeatLabel}
+					title={withKey(repeatLabel, 'R')}
 				>
 					<Icon name={player.repeat === 'one' ? 'repeatOne' : 'repeat'} size={18} />
 				</button>
@@ -171,21 +170,21 @@
 			<!-- The liner note: named in words, so the way to who made it is never a guess. -->
 			<button
 				class="credits"
-				onclick={() => (fullOpen = true)}
+				onclick={() => (panels.credits = true)}
 				aria-label="Credits and queue"
 				aria-haspopup="dialog"
-				title="Credits and queue"
+				title={withKey('Credits and queue', 'C')}
 			>
 				<Icon name="credits" size={18} />
 				<span class="word">Credits</span>
 			</button>
 			<button
 				class="icon-btn"
-				class:on={queueOpen}
-				onclick={() => (queueOpen = true)}
+				class:on={panels.queue}
+				onclick={() => (panels.queue = true)}
 				aria-label="Queue"
 				aria-haspopup="dialog"
-				title="Queue"
+				title={withKey('Queue', 'Q')}
 			>
 				<Icon name="queue" size={18} />
 			</button>
@@ -224,12 +223,12 @@
 		</div>
 	</section>
 
-	<Sheet bind:open={queueOpen} label="Queue" variant="drawer">
-		<QueuePanel onnavigate={() => (queueOpen = false)} />
+	<Sheet bind:open={panels.queue} label="Queue" variant="drawer">
+		<QueuePanel onnavigate={() => (panels.queue = false)} />
 	</Sheet>
-	<Sheet bind:open={fullOpen} label="Now playing" variant="full">
+	<Sheet bind:open={panels.credits} label="Now playing" variant="full">
 		{#snippet head()}{/snippet}
-		<NowPlayingFull onclose={() => (fullOpen = false)} />
+		<NowPlayingFull onclose={() => (panels.credits = false)} />
 	</Sheet>
 {/if}
 

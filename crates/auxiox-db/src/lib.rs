@@ -12,6 +12,7 @@ pub mod jobs;
 pub mod kv;
 pub mod library;
 pub mod matching;
+pub mod merge;
 pub mod metadata;
 pub mod pages;
 pub mod playlists;

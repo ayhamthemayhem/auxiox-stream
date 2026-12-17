@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE credit SET artist_id = ?2, credit_key = ?3 WHERE id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "b61f250629d952878d34105891a4181242c95df8254eefe8861b73ef95b4fab2"
+}

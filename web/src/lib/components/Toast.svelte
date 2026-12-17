@@ -41,13 +41,15 @@
 	.host {
 		position: fixed;
 		left: calc(var(--sidebar) + 1.5rem);
-		bottom: 1.25rem;
 		z-index: 30;
 		max-width: min(30rem, calc(100vw - var(--sidebar) - 3rem));
 		pointer-events: none;
+		/* Clear of a selection bar low on the screen (SelectionBar sets --selbar-top). */
+		bottom: max(var(--toast-bottom), calc(var(--selbar-top, 0px) + 0.5rem));
+		--toast-bottom: 1.25rem;
 	}
 	.host.above-player {
-		bottom: calc(var(--player) + 1rem);
+		--toast-bottom: calc(var(--player) + 1rem);
 	}
 	.toast {
 		pointer-events: auto;
@@ -112,10 +114,10 @@
 			left: 0.5rem;
 			right: 0.5rem;
 			max-width: none;
-			bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 0.5rem);
+			--toast-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 0.5rem);
 		}
 		.host.above-player {
-			bottom: calc(var(--tabbar) + var(--player) + env(safe-area-inset-bottom) + 0.5rem);
+			--toast-bottom: calc(var(--tabbar) + var(--player) + env(safe-area-inset-bottom) + 0.5rem);
 		}
 		.act,
 		.close {

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE release_group SET artist_credit_id = ?2 WHERE artist_credit_id = ?1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "6256bb91b09c6d2e3b39aa5deaeeb9c56a97a30cdb2e90860daecc9b7017c639"
+}

@@ -1,9 +1,9 @@
 // One Tab stop for a list of rows (a tracklist): the row controls take tabindex -1 except
 // the current one; ↑ and ↓ move between rows, ← and → across a row's controls, Home and
 // End to the first and last row. Rows are the elements matching `row`; their controls are
-// the buttons and links in them, menus excluded.
+// the buttons, links and checkboxes (select mode) in them, menus excluded.
 
-const CONTROLS = 'button, a[href]';
+const CONTROLS = 'button, a[href], input[type="checkbox"]';
 
 export function roving(node: HTMLElement, row = '.row') {
 	let current: HTMLElement | null = null;

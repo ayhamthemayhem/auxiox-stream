@@ -1,0 +1,38 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT acn.artist_id, ac.credit_key FROM artist_credit_name acn JOIN artist_credit ac ON ac.id = acn.artist_credit_id\n             WHERE acn.artist_credit_id = 'ac-duo' AND acn.position = 0",
+  "describe": {
+    "columns": [
+      {
+        "name": "artist_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit_name",
+            "name": "artist_id"
+          }
+        }
+      },
+      {
+        "name": "credit_key",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit",
+            "name": "credit_key"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "6235faf527ec6670c0b80342414ad6962a6971e92acb2d06061f16a8f90dfaac"
+}

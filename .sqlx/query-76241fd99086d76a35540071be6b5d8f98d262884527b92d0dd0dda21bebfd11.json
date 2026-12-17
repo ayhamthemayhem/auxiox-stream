@@ -1,0 +1,38 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT artist_id, credit_key FROM credit WHERE id = 'c1'",
+  "describe": {
+    "columns": [
+      {
+        "name": "artist_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "artist_id"
+          }
+        }
+      },
+      {
+        "name": "credit_key",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "credit",
+            "name": "credit_key"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      true,
+      false
+    ]
+  },
+  "hash": "76241fd99086d76a35540071be6b5d8f98d262884527b92d0dd0dda21bebfd11"
+}

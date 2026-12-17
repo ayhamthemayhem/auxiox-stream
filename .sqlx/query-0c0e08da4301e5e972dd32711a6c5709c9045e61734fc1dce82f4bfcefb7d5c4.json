@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE artist SET image_id = (SELECT image_id FROM artist WHERE id = ?1) WHERE id = ?2 AND image_id IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "0c0e08da4301e5e972dd32711a6c5709c9045e61734fc1dce82f4bfcefb7d5c4"
+}

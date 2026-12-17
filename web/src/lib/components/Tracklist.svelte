@@ -10,6 +10,7 @@
 	import { duration, formatLine, listBpm } from '#lib/format.js';
 	import { canPlay } from '#lib/playable.js';
 	import { roving } from '#lib/roving.js';
+	import type { Selection } from '#lib/selection.svelte.js';
 	import { player } from '#lib/stores/player.svelte.js';
 	import Credits from './Credits.svelte';
 	import Icon from './Icon.svelte';
@@ -22,7 +23,8 @@
 		release,
 		credits,
 		playables,
-		onplay
+		onplay,
+		selection
 	}: {
 		release: Schemas['ReleaseDetail'];
 		credits: Schemas['CreditEntry'][];
@@ -30,7 +32,13 @@
 		playables: Schemas['PlayableTrack'][];
 		/** Plays the release from this track (or pauses it when it is the one playing). */
 		onplay: (trackId: string) => void;
+		/** Select mode, when the page offers it: the number's place holds a checkbox. */
+		selection?: Selection;
 	} = $props();
+
+	const picking = $derived(!!selection?.on);
+	/** What can be picked: the tracks that can play, in album order. */
+	const order = $derived(playables.map((p) => p.track_id));
 
 	let open = $state<Record<string, boolean>>({});
 	/** The row last clicked: marked, so a double click is seen to be next. */
@@ -51,9 +59,16 @@
 		).size > 1
 	);
 
-	/** A tap on a touch screen or a double click plays; clicks on links and buttons are theirs. */
-	function rowPlay(e: MouseEvent, trackId: string) {
-		if ((e.target as Element).closest('a, button, input, select, [popover]')) return;
+	/** A tap on a touch screen or a double click plays (or, while selecting, a click picks);
+	 *  clicks on links and buttons are theirs. */
+	function rowPlay(e: MouseEvent, trackId: string, playable: boolean) {
+		if ((e.target as Element).closest('a, button, input, label, select, [popover]')) return;
+		if (picking) {
+			const i = order.indexOf(trackId);
+			if (e.type === 'click' && i >= 0) selection?.pick(order, i, e.shiftKey);
+			return;
+		}
+		if (!playable) return;
 		if (e.type === 'dblclick' || matchMedia('(pointer: coarse)').matches) onplay(trackId);
 		else selected = trackId;
 	}
@@ -92,7 +107,8 @@
 					id="track-{t.id}"
 					class:missing={!t.files.length}
 					class:playing
-					class:selected={selected === t.id}
+					class:selected={selected === t.id && !picking}
+					class:chosen={!!selection?.has(t.id)}
 				>
 					<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 					<div
@@ -100,10 +116,20 @@
 						class:nomix={!hasMix}
 						class:nofmt={!hasFmt}
 						class:can-play={playable}
-						onclick={(e) => playable && rowPlay(e, t.id)}
-						ondblclick={(e) => playable && rowPlay(e, t.id)}
+						class:picking={picking && !!p}
+						onclick={(e) => rowPlay(e, t.id, playable)}
+						ondblclick={(e) => rowPlay(e, t.id, playable)}
 					>
-						{#if playable}
+						{#if picking && p && selection}
+							<label class="no tick">
+								<input
+									type="checkbox"
+									checked={selection.has(t.id)}
+									onclick={(e) => selection.pick(order, order.indexOf(t.id), e.shiftKey)}
+								/>
+								<span class="sr-only">Select {t.title}</span>
+							</label>
+						{:else if playable && !picking}
 							<button
 								class="no tabular"
 								onclick={() => onplay(t.id)}
@@ -323,6 +349,19 @@
 	}
 	.tracklist li.selected {
 		background: var(--bg-lift);
+	}
+	/* Picked while selecting: lifted ink and a paper-white edge, never violet. */
+	.tracklist li.chosen {
+		background: var(--bg-elev);
+		box-shadow: inset 2px 0 0 var(--fg);
+	}
+	.row.picking {
+		cursor: pointer;
+	}
+	.tick input {
+		width: 18px;
+		height: 18px;
+		margin: 0;
 	}
 	.title {
 		display: grid;

@@ -5,7 +5,12 @@ export const SHORTCUTS: [string[], string][] = [
 	[['Space'], 'Play or pause'],
 	[['←', '→'], 'Back or forward 10 seconds'],
 	[['Shift ←', 'Shift →'], 'Previous or next track'],
+	[['+', '−'], 'Louder or quieter'],
 	[['M'], 'Mute or unmute'],
+	[['S'], 'Shuffle on or off'],
+	[['R'], 'Repeat: off, all, this track'],
+	[['Q'], 'The queue'],
+	[['C'], 'Credits of what is playing'],
 	[['Z'], 'Undo, while a message offers it'],
 	[['/'], 'Search'],
 	[['?'], 'This list']

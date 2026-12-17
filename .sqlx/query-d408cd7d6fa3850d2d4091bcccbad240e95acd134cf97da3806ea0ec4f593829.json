@@ -1,0 +1,50 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT artist_id, credited_as, join_phrase FROM artist_credit_name\n             WHERE artist_credit_id = ?1 ORDER BY position",
+  "describe": {
+    "columns": [
+      {
+        "name": "artist_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit_name",
+            "name": "artist_id"
+          }
+        }
+      },
+      {
+        "name": "credited_as",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit_name",
+            "name": "credited_as"
+          }
+        }
+      },
+      {
+        "name": "join_phrase",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit_name",
+            "name": "join_phrase"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d408cd7d6fa3850d2d4091bcccbad240e95acd134cf97da3806ea0ec4f593829"
+}

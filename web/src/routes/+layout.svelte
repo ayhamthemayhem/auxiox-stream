@@ -21,6 +21,7 @@
 	import { session } from '#lib/stores/session.svelte.js';
 	import { title } from '#lib/stores/title.svelte.js';
 	import { toast } from '#lib/stores/toast.svelte.js';
+	import { panels } from '#lib/stores/panels.svelte.js';
 	import { theme } from '#lib/stores/theme.svelte.js';
 	import type { LayoutProps } from './$types';
 
@@ -136,8 +137,9 @@
 
 	/**
 	 * Keyboard control everywhere except while typing: Space plays and pauses, ← and → seek
-	 * ten seconds, Shift+← and Shift+→ change track, M mutes, / searches, ? lists them all
-	 * (lib/shortcuts.ts; also in Settings).
+	 * ten seconds, Shift+← and Shift+→ change track, + and − change the volume, M mutes,
+	 * S shuffles, R repeats, Q and C open the queue and the credits, Z undoes, / searches,
+	 * ? lists them all (lib/shortcuts.ts; also in Settings).
 	 */
 	function onKey(e: KeyboardEvent) {
 		if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || !session.me) return;
@@ -176,6 +178,28 @@
 			} else player.seek(player.position + (forward ? 10 : -10));
 		} else if (e.key === 'm' || e.key === 'M') {
 			player.toggleMute();
+		} else if (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_') {
+			e.preventDefault();
+			const step = e.key === '-' || e.key === '_' ? -0.1 : 0.1;
+			player.setVolume(Math.round(((player.muted ? 0 : player.volume) + step) * 10) / 10);
+		} else if (e.key === 's' || e.key === 'S') {
+			player.toggleShuffle();
+			toast.show(player.shuffleOn ? 'Shuffle on.' : 'Shuffle off.');
+		} else if (e.key === 'r' || e.key === 'R') {
+			player.cycleRepeat();
+			toast.show(
+				player.repeat === 'one'
+					? 'Repeating this track.'
+					: player.repeat === 'all'
+						? 'Repeating the queue.'
+						: 'Repeat off.'
+			);
+		} else if (e.key === 'q' || e.key === 'Q') {
+			panels.credits = false;
+			panels.queue = !panels.queue;
+		} else if (e.key === 'c' || e.key === 'C') {
+			panels.queue = false;
+			panels.credits = !panels.credits;
 		}
 	}
 

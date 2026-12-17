@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT DISTINCT artist_credit_id FROM artist_credit_name WHERE artist_id = ?1",
+  "describe": {
+    "columns": [
+      {
+        "name": "artist_credit_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "artist_credit_name",
+            "name": "artist_credit_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ff5c0773a623a1777568c01c72b79229c0f43e1237259097bead9217f39a9169"
+}

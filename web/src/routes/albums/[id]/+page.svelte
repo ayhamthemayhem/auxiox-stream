@@ -7,7 +7,7 @@
 	import PlayButton from '#lib/components/PlayButton.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api, call, type Schemas } from '#lib/api/client.js';
@@ -23,6 +23,8 @@
 	import TrackMenu from '#lib/components/TrackMenu.svelte';
 	import Sheet from '#lib/components/Sheet.svelte';
 	import Tracklist from '#lib/components/Tracklist.svelte';
+	import SelectionBar from '#lib/components/SelectionBar.svelte';
+	import { Selection } from '#lib/selection.svelte.js';
 	import WeightedTags from '#lib/components/WeightedTags.svelte';
 	import {
 		capitalize,
@@ -198,6 +200,14 @@
 	const disambiguation = $derived(release?.disambiguation || album?.disambiguation);
 
 	const queue = $derived<Schemas['PlayableTrack'][]>(release ? releaseQueue(release, album) : []);
+
+	// Select: tracks of this edition to play or add together; another edition starts afresh.
+	const sel = new Selection();
+	const chosen = $derived(queue.filter((t) => sel.has(t.track_id)));
+	$effect(() => {
+		void release?.id;
+		untrack(() => sel.stop());
+	});
 	const canPlay = $derived(queue.some((t) => canPlayTrack(t)));
 	/** Files are here, but none in a format this browser plays (DSD, WavPack, APE…). */
 	const cantPlay = $derived(
@@ -409,8 +419,22 @@
 				aria-labelledby="h-tracks"
 				role={inLibrary.length > 1 ? 'tabpanel' : undefined}
 			>
-				<h2 id="h-tracks">Tracks</h2>
-				<Tracklist {release} credits={visibleCredits} playables={queue} onplay={playFrom} />
+				<div class="tracks-head">
+					<h2 id="h-tracks">Tracks</h2>
+					{#if queue.length > 1}
+						<button class="btn ghost" aria-pressed={sel.on} onclick={() => sel.toggle()}>
+							{sel.on ? 'Done' : 'Select'}
+						</button>
+					{/if}
+				</div>
+				<Tracklist
+					{release}
+					credits={visibleCredits}
+					playables={queue}
+					onplay={playFrom}
+					selection={sel}
+				/>
+				<SelectionBar selection={sel} tracks={chosen} />
 				{#if release.local_track_count < release.track_count}
 					<p class="small muted">
 						{release.local_track_count} of {release.track_count} tracks are in your library.
@@ -811,6 +835,17 @@
 	}
 	.notice {
 		margin: 1.5rem 0 0;
+	}
+	/* The section's heading with Select at its right; .section > h2 no longer reaches it. */
+	.tracks-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 0.9rem;
+	}
+	.tracks-head h2 {
+		margin: 0;
 	}
 	.extra {
 		margin-top: 1rem;

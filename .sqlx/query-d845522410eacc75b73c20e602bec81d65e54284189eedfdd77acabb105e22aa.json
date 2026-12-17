@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT artist_credit_id FROM release_group WHERE id = 'rg1'",
+  "describe": {
+    "columns": [
+      {
+        "name": "artist_credit_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "release_group",
+            "name": "artist_credit_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "d845522410eacc75b73c20e602bec81d65e54284189eedfdd77acabb105e22aa"
+}

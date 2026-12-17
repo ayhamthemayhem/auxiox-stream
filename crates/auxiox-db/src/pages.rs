@@ -245,7 +245,10 @@ pub async fn aliases(db: &Db, artist_id: &str) -> Result<Vec<AliasRow>> {
     Ok(sqlx::query_as!(
         AliasRow,
         r#"SELECT name, sort_name, locale, is_primary AS "is_primary: bool", type AS kind FROM artist_alias
-           WHERE artist_id = ?1 ORDER BY is_primary DESC, locale IS NULL, name"#,
+           WHERE artist_id = ?1
+             -- A merged-in tag artist of the same spelling is no other name.
+             AND NOT (source = 'merge' AND name_key = (SELECT name_key FROM artist WHERE id = ?1))
+           ORDER BY is_primary DESC, locale IS NULL, name"#,
         artist_id
     )
     .fetch_all(&db.pool)

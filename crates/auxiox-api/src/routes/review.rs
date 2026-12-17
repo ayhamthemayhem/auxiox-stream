@@ -264,7 +264,7 @@ async fn result(state: &AppState, local_album_id: &str, out: Outcome) -> ApiResu
 
 /// After a decision or a refresh: orphans, counts and the search index at once (the old tag
 /// album may be gone), then the metadata lane enriches what the decision brought in.
-async fn after_decision(state: &AppState) -> ApiResult<()> {
+pub(crate) async fn after_decision(state: &AppState) -> ApiResult<()> {
     auxiox_enrich::worker::refresh(&state.metadata.enricher).await.map_err(enrich_error)?;
     if crate::metadata::queue_worker(&state.db, 0).await? {
         state.control.wake_jobs();

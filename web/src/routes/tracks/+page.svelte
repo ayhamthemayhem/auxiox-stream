@@ -5,7 +5,6 @@
 	// playlist, and Select picks rows to play or add together.
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { untrack } from 'svelte';
-	import { SvelteSet } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api, call, type Schemas } from '#lib/api/client.js';
@@ -15,11 +14,13 @@
 	import LoadFailed from '#lib/components/LoadFailed.svelte';
 	import LoadMore from '#lib/components/LoadMore.svelte';
 	import Playing from '#lib/components/Playing.svelte';
+	import SelectionBar from '#lib/components/SelectionBar.svelte';
 	import Menu from '#lib/components/Menu.svelte';
 	import TrackMenu from '#lib/components/TrackMenu.svelte';
 	import { count, duration, formatBpm, listBpm, longDuration } from '#lib/format.js';
 	import { WHEEL, wheelKey } from '#lib/keys.js';
 	import { Paged } from '#lib/paged.svelte.js';
+	import { Selection } from '#lib/selection.svelte.js';
 	import { live } from '#lib/stores/live.svelte.js';
 	import { player } from '#lib/stores/player.svelte.js';
 	import { picker } from '#lib/stores/playlists.svelte.js';
@@ -227,30 +228,9 @@
 	}
 
 	// Select: rows to play or add together. Shift+click picks a run of rows.
-	let selecting = $state(false);
-	const selected = new SvelteSet<string>();
-	let anchor: number | null = null;
-	const chosen = $derived(list.items.filter((t) => selected.has(t.id)).map(playable));
-
-	function pick(i: number, e: MouseEvent) {
-		const id = list.items[i].id;
-		const on = !selected.has(id);
-		if (e.shiftKey && anchor != null) {
-			const [a, b] = anchor < i ? [anchor, i] : [i, anchor];
-			for (const t of list.items.slice(a, b + 1)) {
-				if (on) selected.add(t.id);
-				else selected.delete(t.id);
-			}
-		} else if (on) selected.add(id);
-		else selected.delete(id);
-		anchor = i;
-	}
-
-	function stopSelecting() {
-		selecting = false;
-		selected.clear();
-		anchor = null;
-	}
+	const sel = new Selection();
+	const chosen = $derived(list.items.filter((t) => sel.has(t.id)).map(playable));
+	const order = $derived(list.items.map((t) => t.id));
 
 	/** The row last clicked: marked, so a double click is seen to be next. */
 	let marked = $state<string | null>(null);
@@ -259,8 +239,8 @@
 	 *  too, and a single click marks it. */
 	function rowTap(e: MouseEvent, i: number) {
 		if ((e.target as Element).closest('a, button, input, label, [popover]')) return;
-		if (selecting) {
-			if (e.type === 'click') pick(i, e);
+		if (sel.on) {
+			if (e.type === 'click') sel.pick(order, i, e.shiftKey);
 		} else if (e.type === 'dblclick' || matchMedia('(pointer: coarse)').matches) void play(i);
 		else marked = list.items[i]?.id ?? null;
 	}
@@ -275,12 +255,12 @@
 			<p class="spec">{spec}</p>
 		</div>
 		<div class="actions">
-			{#if !selecting}
+			{#if !sel.on}
 				<button class="btn play" onclick={() => play()} disabled={!list.items.length || starting}>
 					<Icon name="playSolid" size={16} /> Play
 				</button>
 			{/if}
-			{#if !selecting}
+			{#if !sel.on}
 				<!-- Saves the whole filtered list; while selecting, the selection bar adds the chosen ones. -->
 				<button class="btn wide" onclick={saveAll} disabled={!list.items.length || saving}>
 					<Icon name="playlistAdd" size={18} /> Save as playlist
@@ -288,13 +268,13 @@
 			{/if}
 			<button
 				class="btn ghost"
-				aria-pressed={selecting}
-				onclick={() => (selecting ? stopSelecting() : (selecting = true))}
+				aria-pressed={sel.on}
+				onclick={() => sel.toggle()}
 				disabled={!list.items.length}
 			>
-				{selecting ? 'Done' : 'Select'}
+				{sel.on ? 'Done' : 'Select'}
 			</button>
-			{#if !selecting}
+			{#if !sel.on}
 				<!-- Phones: Play and Select stay; the rest is one ⋯ away. -->
 				<span class="phone-only">
 					<Menu
@@ -444,26 +424,30 @@
 	{/if}
 
 	{#if list.items.length}
-		<div class="cols small" class:selecting class:tuned aria-hidden="true">
-			{#if selecting}<span></span>{/if}<span></span><span>Title</span><span class="key">
+		<div class="cols small" class:selecting={sel.on} class:tuned aria-hidden="true">
+			{#if sel.on}<span></span>{/if}<span></span><span>Title</span><span class="key">
 				Key
 			</span><span class="num bpm"> BPM </span><span class="num len">Time</span><span></span>
 		</div>
 	{/if}
-	<ol class="tracks" class:selecting class:tuned>
+	<ol class="tracks" class:selecting={sel.on} class:tuned>
 		{#each list.items as t, i (t.id)}
 			{@const playing = player.isCurrent(t.id)}
 			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 			<li
 				class:playing
-				class:chosen={selected.has(t.id)}
-				class:marked={marked === t.id && !selecting}
+				class:chosen={sel.has(t.id)}
+				class:marked={marked === t.id && !sel.on}
 				onclick={(e) => rowTap(e, i)}
 				ondblclick={(e) => rowTap(e, i)}
 			>
-				{#if selecting}
+				{#if sel.on}
 					<label class="tick">
-						<input type="checkbox" checked={selected.has(t.id)} onclick={(e) => pick(i, e)} />
+						<input
+							type="checkbox"
+							checked={sel.has(t.id)}
+							onclick={(e) => sel.pick(order, i, e.shiftKey)}
+						/>
 						<span class="sr-only">Select {t.title}</span>
 					</label>
 				{/if}
@@ -496,31 +480,7 @@
 		<LoadFailed what="the tracks" error={list.error} onretry={() => list.retry()} />
 	{/if}
 
-	{#if selecting && selected.size}
-		<div class="selbar" role="region" aria-label="Selected tracks">
-			<span class="count tabular">{count(selected.size, 'track')} selected</span>
-			<button class="btn play" onclick={() => player.play(chosen, 0, null)}>
-				<Icon name="playSolid" size={16} /> Play
-			</button>
-			<button class="btn wide" onclick={() => player.playNext(chosen)}>
-				<Icon name="playNext" size={18} /> Play next
-			</button>
-			<button class="btn wide" onclick={() => player.addToQueue(chosen)}>
-				<Icon name="queue" size={18} /> Add to queue
-			</button>
-			<button class="btn wide" onclick={() => picker.open(chosen, count(chosen.length, 'track'))}>
-				<Icon name="playlistAdd" size={18} /> Add to playlist
-			</button>
-			<!-- Phones: the three as one menu, named in words rather than three look-alike icons. -->
-			<span class="phone-only">
-				<TrackMenu tracks={chosen} label="{count(chosen.length, 'track')} selected" album={false} />
-			</span>
-			<button class="btn ghost" onclick={() => selected.clear()}>Clear</button>
-		</div>
-	{/if}
-	<p class="sr-only" role="status">
-		{selecting ? `${count(selected.size, 'track')} selected` : ''}
-	</p>
+	<SelectionBar selection={sel} tracks={chosen} />
 </div>
 
 <style>
@@ -633,24 +593,6 @@
 	}
 	.selecting li {
 		cursor: pointer;
-	}
-	/* The selection floats above the player: the only thing on the page with a shadow. */
-	.selbar {
-		position: sticky;
-		bottom: calc(var(--chrome-bottom, 0px) + 0.75rem);
-		z-index: 5;
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		margin-top: 1rem;
-		padding: 0.6rem 0.75rem;
-		background: var(--bg-lift);
-		border: 1px solid var(--border);
-		box-shadow: var(--shadow);
-	}
-	.selbar .count {
-		margin-right: auto;
-		font-weight: 650;
 	}
 	.phone-only {
 		display: none;
@@ -801,13 +743,8 @@
 		.phone-only {
 			display: contents;
 		}
-		.actions .btn,
-		.selbar .btn {
+		.actions .btn {
 			min-height: 44px;
-		}
-		.selbar {
-			bottom: calc(var(--chrome-bottom, 0px) + 0.5rem);
-			flex-wrap: wrap;
 		}
 	}
 </style>
