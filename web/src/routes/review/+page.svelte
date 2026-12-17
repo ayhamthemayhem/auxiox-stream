@@ -7,7 +7,7 @@
 	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
 	import Cover from '#lib/components/Cover.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import { percent, relativeTime } from '#lib/format.js';
+	import { percent, relativeTime, shortPath } from '#lib/format.js';
 	import { live } from '#lib/stores/live.svelte.js';
 	import { session } from '#lib/stores/session.svelte.js';
 
@@ -185,7 +185,7 @@
 								{it.artist ?? 'Unknown artist'}{it.year ? ` · ${it.year}` : ''} · {it.file_count}
 								files · added {relativeTime(it.added_at)}
 							</span>
-							<span class="small faint folder">{it.folder}</span>
+							<span class="small faint folder" title={it.folder}>{shortPath(it.folder)}</span>
 							{#if it.error}<span class="small error">{it.error}</span>
 							{:else if it.status === 'review'}<span class="small muted">
 									{reviewReason(it)}

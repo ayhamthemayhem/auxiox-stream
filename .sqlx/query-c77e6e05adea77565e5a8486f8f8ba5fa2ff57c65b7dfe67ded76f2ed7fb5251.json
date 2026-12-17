@@ -1,0 +1,38 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT error AS \"error!\", path AS \"path!\" FROM (\n             SELECT analysis_error AS error, path,\n                    ROW_NUMBER() OVER (PARTITION BY analysis_error ORDER BY path) AS n\n             FROM audio_file WHERE analysis_error IS NOT NULL AND deleted_at IS NULL)\n           WHERE n <= ?1 ORDER BY error, path",
+  "describe": {
+    "columns": [
+      {
+        "name": "error!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "analysis_error"
+          }
+        }
+      },
+      {
+        "name": "path!",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audio_file",
+            "name": "path"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true,
+      false
+    ]
+  },
+  "hash": "c77e6e05adea77565e5a8486f8f8ba5fa2ff57c65b7dfe67ded76f2ed7fb5251"
+}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Person page (§6.8): header, members, then Discography, Credits and Writing tabs,
 	// and collaborators.
+	import BackLink from '#lib/components/BackLink.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -46,6 +47,7 @@
 	let libraryOnly = $state(true);
 	let roleFilter = $state('');
 	let decadeFilter = $state('');
+	let groupBy = $state<'role' | 'release'>('role');
 	let playing = $state<string | null>(null);
 	let openWorks = $state<Record<string, Schemas['WorkDetail'] | 'loading'>>({});
 	// The photo id whose download failed, so the placeholder shows instead of a broken image.
@@ -234,6 +236,25 @@
 		return groups;
 	});
 
+	// The same credits by release: one row per album, its roles listed under it.
+	const releaseGroups = $derived.by(() => {
+		const groups: {
+			key: string;
+			first: Schemas['PersonCredit'];
+			items: Schemas['PersonCredit'][];
+		}[] = [];
+		for (const c of filtered) {
+			let g = groups.find((x) => x.key === c.release_id);
+			if (!g) groups.push((g = { key: c.release_id, first: c, items: [] }));
+			g.items.push(c);
+		}
+		return groups.sort(
+			(a, b) =>
+				(a.first.year ?? 9999) - (b.first.year ?? 9999) ||
+				a.first.release_title.localeCompare(b.first.release_title)
+		);
+	});
+
 	function groupCounts(items: Schemas['PersonCredit'][]) {
 		const releases = new Set(items.map((c) => c.release_id)).size;
 		const tracks = items.reduce(
@@ -335,7 +356,7 @@
 <PageTitle value={artist?.name} />
 
 <div class="page">
-	<a class="back small muted" href="/artists"><Icon name="back" size={16} /> Artists</a>
+	<BackLink href="/artists" label="Artists" />
 	{#if error}
 		<p class="muted">{error}</p>
 	{:else if artist && about}
@@ -546,6 +567,13 @@
 								{#each decades as d (d)}<option value={String(d)}>{decadeLabel(d)}</option>{/each}
 							</select>
 						</label>
+						<label class="field">
+							Group by
+							<select class="input" bind:value={groupBy}>
+								<option value="role">Role</option>
+								<option value="release">Release</option>
+							</select>
+						</label>
 						<button
 							class="btn play"
 							disabled={!!playing || !filtered.length}
@@ -563,48 +591,76 @@
 							{playing === 'save' ? 'Loading…' : 'Save as playlist'}
 						</button>
 					</div>
-					{#each creditGroups as g, gi (g.key)}
-						<section class="role-group" aria-labelledby="role-{gi}">
-							<div class="role-head">
-								<h2 id="role-{gi}">
-									{g.name} <span class="muted count">— {groupCounts(g.items)}</span>
-								</h2>
-								<button
-									class="btn small"
-									disabled={!!playing}
-									onclick={() => playCredits(g.key, g.key)}
-									aria-label="Play all {g.name} credits"
-								>
-									<Icon name="playSolid" size={13} /> Play
-								</button>
-							</div>
-							<ul class="credit-list">
-								{#each g.items as c (c.credit_id)}
-									<li>
-										<a class="rel" href="/albums/{c.album_id}?edition={c.release_id}">
-											<span class="thumb">
-												<Cover id={c.cover_image_id} title={c.release_title} size={64} />
-											</span>
-											<span class="txt">
-												<span class="t">{c.release_title}</span>
-												<span class="small muted">
-													{c.artist_credit ?? ''}{c.year ? ` · ${c.year}` : ''}
-												</span>
-											</span>
-										</a>
-										<span class="small muted what">
-											{creditTracks(c)}{c.credited_as ? ` · as ${c.credited_as}` : ''}{c.attributes
-												.length
-												? ` · ${c.attributes.join(', ')}`
-												: ''}
+					{#if groupBy === 'release'}
+						<ul class="credit-list by-release" aria-label="Credits by release">
+							{#each releaseGroups as g (g.key)}
+								{@const c = g.first}
+								<li>
+									<a class="rel" href="/albums/{c.album_id}?edition={c.release_id}">
+										<span class="thumb">
+											<Cover id={c.cover_image_id} title={c.release_title} size={64} />
 										</span>
-									</li>
-								{/each}
-							</ul>
-						</section>
+										<span class="txt">
+											<span class="t">{c.release_title}</span>
+											<span class="small muted">
+												{c.artist_credit ?? ''}{c.year ? ` · ${c.year}` : ''}
+											</span>
+										</span>
+									</a>
+									<span class="small muted what roles">
+										{#each g.items as x (x.credit_id)}
+											<span>{roleName(x)} · {creditTracks(x)}</span>
+										{/each}
+									</span>
+								</li>
+							{:else}
+								<li class="muted">No credits match these filters.</li>
+							{/each}
+						</ul>
 					{:else}
-						<p class="muted">No credits match these filters.</p>
-					{/each}
+						{#each creditGroups as g, gi (g.key)}
+							<section class="role-group" aria-labelledby="role-{gi}">
+								<div class="role-head">
+									<h2 id="role-{gi}">
+										{g.name} <span class="muted count">— {groupCounts(g.items)}</span>
+									</h2>
+									<button
+										class="btn small"
+										disabled={!!playing}
+										onclick={() => playCredits(g.key, g.key)}
+										aria-label="Play all {g.name} credits"
+									>
+										<Icon name="playSolid" size={13} /> Play
+									</button>
+								</div>
+								<ul class="credit-list">
+									{#each g.items as c (c.credit_id)}
+										<li>
+											<a class="rel" href="/albums/{c.album_id}?edition={c.release_id}">
+												<span class="thumb">
+													<Cover id={c.cover_image_id} title={c.release_title} size={64} />
+												</span>
+												<span class="txt">
+													<span class="t">{c.release_title}</span>
+													<span class="small muted">
+														{c.artist_credit ?? ''}{c.year ? ` · ${c.year}` : ''}
+													</span>
+												</span>
+											</a>
+											<span class="small muted what">
+												{creditTracks(c)}{c.credited_as ? ` · as ${c.credited_as}` : ''}{c
+													.attributes.length
+													? ` · ${c.attributes.join(', ')}`
+													: ''}
+											</span>
+										</li>
+									{/each}
+								</ul>
+							</section>
+						{:else}
+							<p class="muted">No credits match these filters.</p>
+						{/each}
+					{/if}
 				{/if}
 			{:else if tab === 'writing'}
 				{#if works === null}
@@ -712,13 +768,6 @@
 </div>
 
 <style>
-	.back {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.2rem;
-		margin-bottom: 1.25rem;
-		font-weight: 600;
-	}
 	.head {
 		display: flex;
 		align-items: flex-end;
@@ -947,6 +996,13 @@
 	.what {
 		text-align: right;
 		flex-shrink: 0;
+	}
+	.by-release {
+		margin-top: 1.5rem;
+	}
+	.roles {
+		display: grid;
+		gap: 0.1rem;
 	}
 	.works {
 		list-style: none;

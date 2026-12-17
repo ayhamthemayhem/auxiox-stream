@@ -3,6 +3,7 @@
 	// entries, which the owner (and everyone, when shared as editable) can drag or move with
 	// the arrow keys, and take out again. Entries no longer in the library keep their place,
 	// greyed, with the text they had when they were added.
+	import BackLink from '#lib/components/BackLink.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -325,7 +326,7 @@
 <PageTitle value={p?.name ?? 'Playlist'} />
 
 <div class="page">
-	<a class="back small muted" href="/playlists"><Icon name="back" size={16} /> Playlists</a>
+	<BackLink href="/playlists" label="Playlists" />
 
 	{#if error}
 		<p class="muted">{error}</p>
@@ -535,13 +536,6 @@
 </Sheet>
 
 <style>
-	.back {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.2rem;
-		margin-bottom: 1.25rem;
-		font-weight: 600;
-	}
 	.head {
 		display: grid;
 		grid-template-columns: minmax(180px, 260px) 1fr;

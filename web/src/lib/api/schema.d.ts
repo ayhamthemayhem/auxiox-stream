@@ -1179,6 +1179,8 @@ export interface components {
             error: string;
             /** Format: int64 */
             files: number;
+            /** @description The first files with this error, by path (at most 20). */
+            paths: string[];
         };
         /** @description The parts of the person page that come from the metadata sources. */
         ArtistAbout: {

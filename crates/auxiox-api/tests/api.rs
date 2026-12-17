@@ -362,10 +362,14 @@ async fn admin_sees_ffmpeg_and_failed_analyses() {
     .await
     .unwrap();
     let lib = api.get("/api/v1/admin/library").await;
-    assert_eq!(
-        lib["analysis_failures"],
-        json!([{ "error": err, "files": 3 }, { "error": "ffmpeg exited with exit status: 1", "files": 1 }])
-    );
+    let failures = lib["analysis_failures"].as_array().unwrap();
+    let summary: Vec<_> =
+        failures.iter().map(|f| (f["error"].as_str().unwrap(), f["files"].as_i64().unwrap())).collect();
+    assert_eq!(summary, [(err, 3), ("ffmpeg exited with exit status: 1", 1)]);
+    // Each error lists its files, by path.
+    let paths = names(&failures[0]["paths"], "");
+    assert_eq!(paths.len(), 3);
+    assert!(paths.is_sorted() && paths.iter().all(|p| p.ends_with(".flac")), "{paths:?}");
 }
 
 #[tokio::test]
@@ -1070,6 +1074,13 @@ async fn artists_list_filters_by_kind_and_letter() {
     assert_eq!(h, ["June Hale", "Harbor Lights", "星野アカリ"]);
     // Every name in the fixtures starts with a letter.
     assert_eq!(names_of(&api.get("/api/v1/library/artists?letter=%23").await), Vec::<String>::new());
+    // Two people named June Hale: search tells them apart by what they have in the library.
+    let res = api.get("/api/v1/search?q=june%20hale").await;
+    let artists = res["groups"].as_array().unwrap().iter().find(|g| g["type"] == "artist").unwrap();
+    let subtitles = names(&artists["hits"], "subtitle");
+    assert_eq!(subtitles.len(), 2, "{artists}");
+    assert_ne!(subtitles[0], subtitles[1]);
+
     for bad in ["ab", "1", "é"] {
         let uri = format!("/api/v1/library/artists?letter={}", urlencoding(bad));
         assert_eq!(api.status(Method::GET, &uri, None).await.0, StatusCode::BAD_REQUEST, "{bad}");

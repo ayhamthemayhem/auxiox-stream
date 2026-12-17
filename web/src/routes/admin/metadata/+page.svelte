@@ -2,6 +2,7 @@
 	// Metadata sources (§6.1, SRC-001): switches and status per source, API keys (write
 	// only: the page shows where a value comes from, never the value), unmapped roles
 	// (CR-003) and the matching runs.
+	import BackLink from '#lib/components/BackLink.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { goto } from '$app/navigation';
 	import { ApiError, api, call, type Schemas } from '#lib/api/client.js';
@@ -126,7 +127,7 @@
 <PageTitle value="Metadata sources" />
 
 <div class="page narrow">
-	<a class="back small muted" href="/admin"><Icon name="back" size={16} /> Administration</a>
+	<BackLink href="/admin" label="Administration" />
 	<div class="page-head">
 		<div>
 			<h1>Metadata sources</h1>
@@ -328,13 +329,6 @@
 <style>
 	.narrow {
 		max-width: 960px;
-	}
-	.back {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.2rem;
-		margin-bottom: 1.25rem;
-		font-weight: 600;
 	}
 	.first {
 		margin-top: 0;

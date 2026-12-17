@@ -638,6 +638,13 @@
 	.with-player .content {
 		padding-bottom: var(--player);
 	}
+	/* What covers the bottom of the page (player, phone tab bar): sticky bars sit above it. */
+	.shell {
+		--chrome-bottom: 0px;
+	}
+	.shell.with-player {
+		--chrome-bottom: var(--player);
+	}
 	.tabbar,
 	.libtabs {
 		display: none;
@@ -653,6 +660,12 @@
 		}
 		.with-player .content {
 			padding-bottom: calc(var(--tabbar) + var(--player) + env(safe-area-inset-bottom));
+		}
+		.shell {
+			--chrome-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom));
+		}
+		.shell.with-player {
+			--chrome-bottom: calc(var(--tabbar) + var(--player) + env(safe-area-inset-bottom));
 		}
 		.tabbar {
 			position: fixed;

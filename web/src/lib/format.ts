@@ -11,12 +11,20 @@ export function duration(ms: number | null | undefined): string {
 	return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }
 
-/** "47 min", "2 h 5 min" */
+/** "47 min", "2 h 5 min"; under a minute "40 s", so a short single never reads "0 min". */
 export function longDuration(ms: number): string {
+	if (ms > 0 && ms < 59_500) return `${Math.max(1, Math.round(ms / 1000))} s`;
 	const min = Math.round(ms / 60000);
 	if (min < 60) return `${min} min`;
 	const h = Math.floor(min / 60);
 	return min % 60 ? `${h} h ${min % 60} min` : `${h} h`;
+}
+
+/** The last two segments of a folder path, "…/Artist/Album": the part that tells folders
+ *  apart, kept whole on narrow screens. */
+export function shortPath(path: string): string {
+	const parts = path.split(/[/\\]/).filter(Boolean);
+	return parts.length > 2 ? `…/${parts.slice(-2).join('/')}` : path;
 }
 
 export function bytes(n: number): string {

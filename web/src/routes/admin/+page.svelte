@@ -5,7 +5,7 @@
 	import { api, call, type Schemas } from '#lib/api/client.js';
 	import Icon from '#lib/components/Icon.svelte';
 	import JobProgress from '#lib/components/JobProgress.svelte';
-	import { relativeTime } from '#lib/format.js';
+	import { relativeTime, shortPath } from '#lib/format.js';
 	import { live } from '#lib/stores/live.svelte.js';
 	import { session } from '#lib/stores/session.svelte.js';
 
@@ -300,9 +300,22 @@
 							{failed === 1 ? '1 file' : `${failed.toLocaleString()} files`} could not be analysed
 						</div>
 						<ul class="failures">
-							{#each library.analysis_failures.slice(0, 3) as f (f.error)}
+							{#each library.analysis_failures as f (f.error)}
 								<li>
-									<span class="tabular">{f.files.toLocaleString()}</span> <code>{f.error}</code>
+									<details>
+										<summary>
+											<span class="tabular">{f.files.toLocaleString()}</span>
+											<code>{f.error}</code>
+										</summary>
+										<ul class="paths">
+											{#each f.paths as path (path)}<li title={path}>{shortPath(path)}</li>{/each}
+											{#if f.files > f.paths.length}
+												<li class="faint">
+													and {(f.files - f.paths.length).toLocaleString()} more
+												</li>
+											{/if}
+										</ul>
+									</details>
 								</li>
 							{/each}
 						</ul>
@@ -520,12 +533,22 @@
 		display: grid;
 		gap: 0.25rem;
 	}
-	.failures li {
-		display: flex;
-		gap: 0.6rem;
-		align-items: baseline;
+	.failures summary {
+		cursor: pointer;
+	}
+	.paths {
+		list-style: none;
+		margin: 0.35rem 0 0.5rem 3.1rem;
+		padding: 0;
+		display: grid;
+		gap: 0.15rem;
+		font-family: var(--mono);
+		font-size: 0.75rem;
+		overflow-wrap: anywhere;
 	}
 	.failures .tabular {
+		display: inline-block;
+		margin-right: 0.4rem;
 		min-width: 2.5rem;
 		text-align: right;
 		color: var(--fg-muted);

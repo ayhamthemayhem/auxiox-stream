@@ -1,7 +1,8 @@
 <script lang="ts">
 	// A square sleeve. Album art shows as it is; a person's photo is printed in the house
-	// duotone (ink and violet), the way a label prints every artist the same. Without art
-	// the label prints its own sleeve: the title set in bold type.
+	// duotone (ink and violet) through a halftone screen, the way a label prints every artist
+	// the same. Small, in lists, it prints in plain grey: a column of violet squares would
+	// shout over the names. Without art the label prints its own sleeve: the title in bold.
 	import { imageUrl } from '#lib/api/client.js';
 
 	let {
@@ -46,6 +47,7 @@
 			decoding="async"
 			onerror={() => (failed = true)}
 		/>
+		{#if person}<span class="screen" aria-hidden="true"></span>{/if}
 	{:else}
 		<span class="sleeve" aria-hidden="true">
 			<span class="t">{title}</span>
@@ -92,9 +94,20 @@
 		letter-spacing: -0.02em;
 	}
 	/* The duotone is printed through a fine halftone screen. */
-	.person:has(img)::after {
+	.screen {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
 		background: radial-gradient(circle, rgba(13, 12, 14, 0.45) 0.8px, transparent 1.15px) 0 0 / 4px
 			4px;
+	}
+	@container (max-width: 95px) {
+		.person img {
+			filter: grayscale(1) contrast(1.08);
+		}
+		.screen {
+			display: none;
+		}
 	}
 	.t {
 		font-size: clamp(0.7rem, 12cqw, 2.4rem);

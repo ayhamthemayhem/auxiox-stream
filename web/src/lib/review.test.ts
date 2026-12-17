@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { Schemas } from './api/client';
 import {
 	assignTrack,
+	candidateFacts,
 	diffLevel,
 	diffSeconds,
 	initialAssignments,
@@ -87,5 +89,38 @@ describe('assignments', () => {
 			{ file_id: 'a', track: 1 },
 			{ file_id: 'b', track: null }
 		]);
+	});
+});
+
+describe('candidate facts', () => {
+	const cand = (over: Partial<Schemas['Candidate']>) =>
+		({
+			date: '2011-05-02',
+			country: 'GB',
+			labels: ['Driftwood'],
+			formats: ['CD'],
+			track_count: 8,
+			barcode: null,
+			status: 'official',
+			...over
+		}) as Schemas['Candidate'];
+
+	it('marks only the fields the candidates disagree on', () => {
+		const a = cand({});
+		const b = cand({ formats: ['Vinyl'], country: 'GB' });
+		const facts = candidateFacts(b, [a, b]);
+		expect(facts.filter((f) => f.differs).map((f) => f.text)).toEqual(['Vinyl']);
+		expect(facts.map((f) => f.text)).toEqual([
+			'2 May 2011',
+			'GB',
+			'Driftwood',
+			'Vinyl',
+			'8 tracks',
+			'official'
+		]);
+	});
+
+	it('marks nothing for a single candidate', () => {
+		expect(candidateFacts(cand({}), [cand({})]).some((f) => f.differs)).toBe(false);
 	});
 });

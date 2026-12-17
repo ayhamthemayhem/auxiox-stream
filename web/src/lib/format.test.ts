@@ -13,6 +13,7 @@ import {
 	partialDate,
 	percent,
 	relativeTime,
+	shortPath,
 	sourceName,
 	typeLabel,
 	yearLine
@@ -28,6 +29,10 @@ describe('format', () => {
 	it('formats album lengths', () => {
 		expect(longDuration(47 * 60_000)).toBe('47 min');
 		expect(longDuration(125 * 60_000)).toBe('2 h 5 min');
+		expect(longDuration(40_000)).toBe('40 s');
+		expect(longDuration(300)).toBe('1 s');
+		expect(longDuration(0)).toBe('0 min');
+		expect(longDuration(59_600)).toBe('1 min');
 	});
 
 	it('formats sizes', () => {
@@ -167,5 +172,13 @@ describe('tempo and key', () => {
 	it('says where a key came from', () => {
 		expect(keyTitle(file({ key: am }))).toBe('A minor (Am, Open Key 1m), detected');
 		expect(keyTitle(file({ key: { ...am, source: 'tags' } }))).toContain('from the file’s tags');
+	});
+});
+
+describe('shortPath', () => {
+	it('keeps the last two segments', () => {
+		expect(shortPath('/music/Artist/2011 - Album')).toBe('…/Artist/2011 - Album');
+		expect(shortPath('D:\\Music\\Artist\\Album\\')).toBe('…/Artist/Album');
+		expect(shortPath('Artist/Album')).toBe('Artist/Album');
 	});
 });

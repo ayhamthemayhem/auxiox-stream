@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T20:30:14+00:00",
+  "generatedAt": "2026-12-17T14:30:00+00:00",
   "title": "Design System: Auxiox",
   "extensions": {
     "colorMeta": {
@@ -263,6 +263,21 @@
         "role": "neutral",
         "displayName": "Paper Faint (light theme)",
         "canonical": "#6f6875"
+      },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "Control Border",
+        "canonical": "#6b6471",
+        "tonalRamp": [
+          "#0d0c0e",
+          "#121113",
+          "#1c1a1e",
+          "#26232a",
+          "#3a3640",
+          "#888190",
+          "#a39ca9",
+          "#f3f0f5"
+        ]
       }
     },
     "typographyMeta": {
@@ -382,9 +397,9 @@
       "name": "Default Button",
       "kind": "button",
       "refersTo": "button",
-      "description": "Hairline outline button for secondary actions.",
+      "description": "Outline button for secondary actions, its edge in the control border (3:1 on the ground).",
       "html": "<button class=\"ds-btn\">Shuffle</button>",
-      "css": ":host{--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:38px;padding:0 1rem;border-radius:0;border:1px solid var(--border);background:transparent;color:var(--fg);font:600 .9rem/1 inherit;font-family:inherit;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s;} .ds-btn:hover{background:var(--bg-hover);border-color:var(--fg-faint);} .ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px;} .ds-btn:active{background:var(--bg-lift);}"
+      "css": ":host{--control-border:#6b6471;--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:38px;padding:0 1rem;border-radius:0;border:1px solid var(--control-border);background:transparent;color:var(--fg);font:600 .9rem/1 inherit;font-family:inherit;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s;} .ds-btn:hover{background:var(--bg-hover);} .ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px;} .ds-btn:active{background:var(--bg-lift);}"
     },
     {
       "name": "Primary Button (paper stock)",
@@ -408,7 +423,7 @@
       "refersTo": "input",
       "description": "Square text field on sheet ink with a muted field label.",
       "html": "<label class=\"ds-field\">Display name<input class=\"ds-input\" placeholder=\"Your name\"></label>",
-      "css": ":host{--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-field{display:grid;gap:.35rem;font-size:.85rem;font-weight:600;color:var(--fg-muted);width:280px;} .ds-input{min-height:40px;padding:.55rem .75rem;border-radius:0;border:1px solid var(--border);background:var(--bg-elev);color:var(--fg);font:400 15px/1.45 inherit;font-family:inherit;outline:none;} .ds-input::placeholder{color:var(--fg-faint);} .ds-input:hover{border-color:var(--fg-faint);} .ds-input:focus{border-color:var(--fg-muted);} .ds-input:focus-visible{outline:2px solid var(--focus);outline-offset:1px;}"
+      "css": ":host{--control-border:#6b6471;--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-field{display:grid;gap:.35rem;font-size:.85rem;font-weight:600;color:var(--fg-muted);width:280px;} .ds-input{min-height:40px;padding:.55rem .75rem;border-radius:0;border:1px solid var(--control-border);background:var(--bg-elev);color:var(--fg);font:400 15px/1.45 inherit;font-family:inherit;outline:none;} .ds-input::placeholder{color:var(--fg-faint);}  .ds-input:focus{border-color:var(--fg-muted);} .ds-input:focus-visible{outline:2px solid var(--focus);outline-offset:1px;}"
     },
     {
       "name": "Rail Navigation",
@@ -424,7 +439,7 @@
       "refersTo": "badge",
       "description": "Square metadata marks; the outlined variant carries quality, never violet.",
       "html": "<span class=\"ds-badge\">Compilation</span> <span class=\"ds-badge ds-badge-outline\">Lossless 16/44.1</span>",
-      "css": ":host{--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-badge{display:inline-flex;align-items:center;padding:.1rem .45rem;border-radius:0;font-size:.72rem;font-weight:600;letter-spacing:.01em;background:var(--bg-lift);color:var(--fg-muted);} .ds-badge-outline{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg-faint);}"
+      "css": ":host{--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-badge{display:inline-flex;align-items:center;padding:.1rem .45rem;border-radius:0;font-size:.75rem;font-weight:600;letter-spacing:.01em;background:var(--bg-lift);color:var(--fg-muted);} .ds-badge-outline{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg-faint);}"
     },
     {
       "name": "Release Head with Spec Line",
@@ -457,6 +472,38 @@
       "description": "Placeholder sleeve when a release has no art: the title set bold on lifted ink.",
       "html": "<div class=\"ds-cover\"><span class=\"ds-t\">The Archive Years</span></div>",
       "css": ":host{--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-cover{position:relative;width:168px;aspect-ratio:1;background:var(--bg-lift);container-type:inline-size;display:flex;align-items:flex-end;padding:9cqw;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);} .ds-t{color:var(--fg-muted);font-weight:700;line-height:1.05;letter-spacing:-.02em;font-size:clamp(.7rem,12cqw,2.4rem);}"
+    },
+    {
+      "name": "Menu",
+      "kind": "menu",
+      "refersTo": "menu",
+      "description": "The ⋯ menu on rows, cards and page heads: a lifted sheet that floats (so it carries the shadow), 40px rows of icon and label.",
+      "html": "<div class=\"ds-menu\" role=\"menu\"><button role=\"menuitem\">Play next</button><button role=\"menuitem\">Add to queue</button><button role=\"menuitem\">Add to playlist…</button><hr><button role=\"menuitem\">Go to album</button></div>",
+      "css": ":host{--control-border:#6b6471;--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-menu{display:grid;min-width:220px;padding:.35rem 0;background:var(--bg-lift);box-shadow:0 8px 24px rgba(0,0,0,.45);} .ds-menu button{display:flex;align-items:center;gap:.6rem;min-height:40px;padding:0 1rem;border:0;background:transparent;color:var(--fg);font:500 .9rem/1 inherit;font-family:inherit;text-align:left;cursor:pointer;} .ds-menu button:hover,.ds-menu button:focus-visible{background:var(--bg-hover);outline:none;} .ds-menu hr{border:0;border-top:1px solid var(--border);margin:.35rem 0;}"
+    },
+    {
+      "name": "Toast",
+      "kind": "toast",
+      "refersTo": "status",
+      "description": "One short line above the player: what just happened and, when it can be taken back, Undo in paper text.",
+      "html": "<div class=\"ds-toast\" role=\"status\"><span>Added 8 tracks to Late night</span><button>Undo</button></div>",
+      "css": ":host{--control-border:#6b6471;--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-toast{display:inline-flex;align-items:center;gap:1rem;padding:.7rem 1rem;background:var(--bg-lift);box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:.9rem;} .ds-toast button{border:0;background:transparent;color:var(--fg);font:700 .9rem/1 inherit;font-family:inherit;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;}"
+    },
+    {
+      "name": "Key Cell",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "A track's Camelot key in muted tabular figures; its name sits one tap or focus away. Never violet.",
+      "html": "<button class=\"ds-key\" aria-label=\"Key 8A, A minor\">8A</button>",
+      "css": ":host{--control-border:#6b6471;--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-key{min-width:2.4rem;min-height:28px;padding:0 .3rem;border:0;background:transparent;color:var(--fg-muted);font:600 .85rem/1 inherit;font-family:inherit;font-variant-numeric:tabular-nums;cursor:help;} .ds-key:hover{color:var(--fg);background:var(--bg-hover);} .ds-key:focus-visible{outline:2px solid var(--focus);outline-offset:1px;}"
+    },
+    {
+      "name": "Playlist Card",
+      "kind": "card",
+      "refersTo": "article",
+      "description": "A playlist on the cover module: a 2×2 sleeve of its albums, the violet play square on hover, the name and a spec line.",
+      "html": "<a class=\"ds-pl\" href=\"#\"><span class=\"ds-pl-sleeve\"><i></i><i></i><i></i><i></i><b aria-label=\"Play\">▶</b></span><span class=\"ds-pl-t\">Late night</span><span class=\"ds-pl-s\">24 tracks · 1 h 38 min</span></a>",
+      "css": ":host{--control-border:#6b6471;--rail:#0d0c0e;--bg:#121113;--bg-elev:#1c1a1e;--bg-lift:#26232a;--bg-hover:rgba(243,240,245,.06);--fg:#f3f0f5;--fg-muted:#a39ca9;--fg-faint:#888190;--border:#2a272e;--rule:#1f1c22;--accent:#a020f0;--accent-hover:#9333ea;--accent-pressed:#7e22ce;--accent-ink:#c084fc;--accent-soft:rgba(160,32,240,.16);--focus:#f3f0f5;font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);} .ds-pl{display:grid;gap:.35rem;width:168px;color:var(--fg);text-decoration:none;} .ds-pl-sleeve{position:relative;display:grid;grid-template-columns:1fr 1fr;aspect-ratio:1;background:var(--bg-lift);} .ds-pl-sleeve i:nth-child(1){background:#3a3640} .ds-pl-sleeve i:nth-child(2){background:#26232a} .ds-pl-sleeve i:nth-child(3){background:#2a272e} .ds-pl-sleeve i:nth-child(4){background:#1c1a1e} .ds-pl-sleeve b{position:absolute;right:.5rem;bottom:.5rem;display:grid;place-items:center;width:40px;height:40px;background:var(--accent);color:#fff;font-size:.8rem;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transition:opacity .15s;} .ds-pl:hover .ds-pl-sleeve b{opacity:1;} .ds-pl-t{font-weight:650;} .ds-pl-s{font-size:.85rem;color:var(--fg-muted);}"
     }
   ],
   "narrative": {
@@ -468,7 +515,7 @@
       "Square corners everywhere, including slider thumbs and focus rings.",
       "Bold, tight titles; every number tabular.",
       "A spec line under every title: format, year, counts, separated by middle dots.",
-      "Person photos in the house duotone through a halftone screen; covers in full colour.",
+      "Person photos in the house duotone through a halftone screen; covers in full colour. Small, in lists, photos print in plain grey.",
       "Dark by default; a light \"paper\" print of the same sleeve is opt-in."
     ],
     "rules": [
@@ -501,6 +548,11 @@
         "name": "The One Module Rule",
         "body": "One cover module (168px, 140px on mobile) drives every grid: grids are `repeat(auto-fill, minmax(var(--module), 1fr))` with 1.75rem by 1.25rem gaps, and the player's art is a third of a module. Grids reflow by whole columns of it.",
         "section": "layout"
+      },
+      {
+        "name": "The 11px Floor",
+        "body": "No text is set below 0.75rem (11.25px at the 15px root): not badges, not tab-bar labels, not a table's source column. Smaller is not quieter, only unreadable; make it muted instead.",
+        "section": "typography"
       }
     ],
     "dos": [
@@ -510,8 +562,9 @@
       "**Do** keep every corner square (radius 0).",
       "**Do** put a spec line under every title, facts joined by middle dots, and write audio quality with `formatLine`.",
       "**Do** size grids from the cover module (168px, 140px on mobile).",
-      "**Do** run person photos through `var(--duotone)` with the halftone screen, and leave album covers in full colour.",
-      "**Do** keep dark as the default and the paper print opt-in."
+      "**Do** run person photos through `var(--duotone)` with the halftone screen from 96px up, print them in plain grey below that, and leave album covers in full colour.",
+      "**Do** keep dark as the default and the paper print opt-in.",
+      "**Do** keep every action that can be taken back undoable from its toast, and confirm only what cannot (deleting a playlist, signing out), inline or in a sheet, never with a browser prompt."
     ],
     "donts": [
       "**Don't** use violet for links, focus, selection states of tabs or nav, badges, checkboxes or decoration.",

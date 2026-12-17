@@ -50,7 +50,10 @@ pub async fn library_settings(State(state): State<AppState>, _a: Admin) -> ApiRe
         config_path: state.config.config_path.clone(),
         last_scan_at: last.and_then(|v| v.parse().ok()).map(ts),
         ffmpeg: state.control.ffmpeg(),
-        analysis_failures: failures.into_iter().map(|f| AnalysisFailure { error: f.error, files: f.files }).collect(),
+        analysis_failures: failures
+            .into_iter()
+            .map(|f| AnalysisFailure { error: f.error, files: f.files, paths: f.paths })
+            .collect(),
     }))
 }
 

@@ -331,17 +331,39 @@ pub async fn count_pending_analysis(db: &Db, due: &AnalysisDue<'_>) -> Result<i6
 pub struct AnalysisFailure {
     pub error: String,
     pub files: i64,
+    /// The first files with this error, by path (at most [`FAILURE_PATHS`]).
+    pub paths: Vec<String>,
 }
 
+/// How many paths each analysis failure lists.
+pub const FAILURE_PATHS: i64 = 20;
+
 pub async fn analysis_failures(db: &Db) -> Result<Vec<AnalysisFailure>> {
-    Ok(sqlx::query_as!(
-        AnalysisFailure,
+    let groups = sqlx::query!(
         r#"SELECT analysis_error AS "error!", COUNT(*) AS "files!: i64" FROM audio_file
            WHERE analysis_error IS NOT NULL AND deleted_at IS NULL
            GROUP BY analysis_error ORDER BY COUNT(*) DESC, analysis_error"#
     )
     .fetch_all(&db.pool)
-    .await?)
+    .await?;
+    let paths = sqlx::query!(
+        r#"SELECT error AS "error!", path AS "path!" FROM (
+             SELECT analysis_error AS error, path,
+                    ROW_NUMBER() OVER (PARTITION BY analysis_error ORDER BY path) AS n
+             FROM audio_file WHERE analysis_error IS NOT NULL AND deleted_at IS NULL)
+           WHERE n <= ?1 ORDER BY error, path"#,
+        FAILURE_PATHS
+    )
+    .fetch_all(&db.pool)
+    .await?;
+    Ok(groups
+        .into_iter()
+        .map(|g| AnalysisFailure {
+            paths: paths.iter().filter(|p| p.error == g.error).map(|p| p.path.clone()).collect(),
+            error: g.error,
+            files: g.files,
+        })
+        .collect())
 }
 
 /// What one run of the analysis pass found; `None` fields were not measurable.
@@ -505,7 +527,7 @@ mod tests {
         assert_eq!(due_paths(&db, no_ffmpeg, 1_001).await, ["/m/bad.opus"]);
         assert_eq!(
             analysis_failures(&db).await.unwrap(),
-            [AnalysisFailure { error: "cannot run ffmpeg".into(), files: 1 }]
+            [AnalysisFailure { error: "cannot run ffmpeg".into(), files: 1, paths: vec!["/m/bad.opus".into()] }]
         );
 
         // Once it succeeds, it is no longer a failure.

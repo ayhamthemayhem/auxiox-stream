@@ -76,7 +76,23 @@ pub async fn rebuild(db: &Db) -> Result<u64> {
             text.push(' ');
             text.push_str(&fold(al));
         }
-        let subtitle = a.disambiguation.clone().filter(|d| !d.is_empty()).or(a.kind.clone());
+        // Always something that tells two people of the same name apart: the disambiguation
+        // (or the kind of artist) and what of theirs is in the library.
+        let count = |n: i64, one: &str| format!("{n} {one}{}", if n == 1 { "" } else { "s" });
+        let holdings = if a.album_count > 0 {
+            Some(count(a.album_count, "album"))
+        } else if a.track_count > 0 {
+            Some(count(a.track_count, "track"))
+        } else if a.credit_count > 0 {
+            Some(count(a.credit_count, "credit"))
+        } else {
+            None
+        };
+        let about = a.disambiguation.clone().filter(|d| !d.is_empty()).or(a.kind.clone());
+        let subtitle = match (about, holdings) {
+            (Some(a), Some(h)) => Some(format!("{a} · {h}")),
+            (a, h) => a.or(h),
+        };
         docs.push(Doc {
             entity_type: "artist",
             entity_id: a.id,

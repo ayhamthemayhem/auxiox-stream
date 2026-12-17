@@ -3040,7 +3040,8 @@
         "type": "object",
         "required": [
           "error",
-          "files"
+          "files",
+          "paths"
         ],
         "properties": {
           "error": {
@@ -3049,6 +3050,13 @@
           "files": {
             "type": "integer",
             "format": "int64"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The first files with this error, by path (at most 20)."
           }
         }
       },

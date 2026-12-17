@@ -552,7 +552,7 @@
 	/* The selection floats above the player: the only thing on the page with a shadow. */
 	.selbar {
 		position: sticky;
-		bottom: 0.75rem;
+		bottom: calc(var(--chrome-bottom, 0px) + 0.75rem);
 		z-index: 5;
 		display: flex;
 		align-items: center;
@@ -567,9 +567,6 @@
 	.selbar .count {
 		margin-right: auto;
 		font-weight: 650;
-	}
-	:global(.with-player) .selbar {
-		bottom: calc(var(--player) + 0.75rem);
 	}
 	.cols {
 		max-width: 1000px;
@@ -698,14 +695,11 @@
 			min-height: 44px;
 		}
 		.selbar {
-			bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 0.5rem);
+			bottom: calc(var(--chrome-bottom, 0px) + 0.5rem);
 			flex-wrap: wrap;
 		}
 		.selbar .count {
 			flex-basis: 100%;
-		}
-		:global(.with-player) .selbar {
-			bottom: calc(var(--tabbar) + var(--player) + env(safe-area-inset-bottom) + 0.5rem);
 		}
 	}
 </style>

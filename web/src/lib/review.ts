@@ -1,6 +1,36 @@
 // Review queue helpers (§6.5): duration and title differences in the track alignment
 // view, and the user's file ↔ track pairing (REV-003).
 import type { Schemas } from './api/client';
+import { partialDate } from './format';
+
+export interface Fact {
+	text: string;
+	/** Not the same on every candidate: what tells them apart. */
+	differs: boolean;
+}
+
+/** A candidate's edition facts (date, country, label, format, tracks, barcode, status),
+ *  each marked when the candidates disagree on it. */
+export function candidateFacts(
+	c: Schemas['Candidate'],
+	all: readonly Schemas['Candidate'][]
+): Fact[] {
+	const fields: ((x: Schemas['Candidate']) => string)[] = [
+		(x) => partialDate(x.date),
+		(x) => x.country ?? '',
+		(x) => x.labels.join(', '),
+		(x) => x.formats.join(' + '),
+		(x) => `${x.track_count} tracks`,
+		(x) => (x.barcode ? `barcode ${x.barcode}` : ''),
+		(x) => x.status ?? ''
+	];
+	return fields.map((f) => ({ text: f(c), differs: differs(all, f) })).filter((fact) => fact.text);
+}
+
+/** Whether `field` takes more than one value across the candidates. */
+export function differs<T>(all: readonly T[], field: (x: T) => string | null | undefined): boolean {
+	return all.length > 1 && new Set(all.map((x) => field(x) ?? '')).size > 1;
+}
 
 /** "+2.0 s", "−1.5 s", "0 s"; empty when unknown. */
 export function diffSeconds(ms: number | null | undefined): string {

@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Album page (§6.7): header, then tracklist, about, release facts, credits, genres and
 	// tags, listener data, other editions, links and the admin actions.
+	import BackLink from '#lib/components/BackLink.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -274,7 +275,7 @@
 <PageTitle value={album?.title} />
 
 <div class="page">
-	<a class="back small muted" href="/albums"><Icon name="back" size={16} /> Albums</a>
+	<BackLink href="/albums" label="Albums" />
 
 	{#if error}
 		<p class="muted">{error}</p>
@@ -654,13 +655,6 @@
 </div>
 
 <style>
-	.back {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.2rem;
-		margin-bottom: 1.25rem;
-		font-weight: 600;
-	}
 	.head {
 		display: grid;
 		grid-template-columns: minmax(180px, 260px) 1fr;

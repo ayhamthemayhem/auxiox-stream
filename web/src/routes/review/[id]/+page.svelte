@@ -3,6 +3,7 @@
 	// releases on the right with the score explained, the track alignment of the selected
 	// candidate (drag a track onto a file, or pick it from the list), manual search and
 	// the other decisions.
+	import BackLink from '#lib/components/BackLink.svelte';
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import type { Action } from 'svelte/action';
 	import { goto } from '$app/navigation';
@@ -10,7 +11,7 @@
 	import { ApiError, api, call, reviewDetail, type Schemas } from '#lib/api/client.js';
 	import Cover from '#lib/components/Cover.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import { duration, partialDate, percent, sourceName } from '#lib/format.js';
+	import { duration, percent, sourceName } from '#lib/format.js';
 	import {
 		assignTrack,
 		diffLevel,
@@ -19,7 +20,9 @@
 		sameAssignments,
 		titleDiff,
 		toFileAssignments,
-		unassignedTracks
+		unassignedTracks,
+		candidateFacts,
+		differs
 	} from '#lib/review.js';
 	import { session } from '#lib/stores/session.svelte.js';
 
@@ -165,20 +168,6 @@
 		return p.split(/[/\\]/).filter(Boolean).pop() ?? p;
 	}
 
-	function editionFacts(c: Schemas['Candidate']) {
-		return [
-			partialDate(c.date),
-			c.country,
-			c.labels.join(', '),
-			c.formats.join(' + '),
-			`${c.track_count} tracks`,
-			c.barcode ? `barcode ${c.barcode}` : null,
-			c.status
-		]
-			.filter(Boolean)
-			.join(' · ');
-	}
-
 	function trackLabel(t: Schemas['CandidateTrack'], multiDisc: boolean) {
 		return `${multiDisc ? `${t.disc}-` : ''}${t.number}. ${t.title}`;
 	}
@@ -240,7 +229,7 @@
 <PageTitle value={title ? `Review: ${title}` : 'Review matches'} />
 
 <div class="page">
-	<a class="back small muted" href="/review"><Icon name="back" size={16} /> Review</a>
+	<BackLink href="/review" label="Review" />
 
 	{#if forbidden || (session.loaded && !session.isAdmin)}
 		<div class="card">
@@ -335,13 +324,19 @@
 							<div class="ctop">
 								<span class="cpic"><Cover url={c.cover_url} title={c.title} size={64} /></span>
 								<div class="cinfo">
-									<div class="ct">
+									<div class="ct" class:differs={differs(detail.candidates, (x) => x.title)}>
 										{c.title}{#if c.disambiguation}<span class="muted">
 												({c.disambiguation})
 											</span>{/if}
 									</div>
-									<div class="small">{c.artist ?? ''}</div>
-									<div class="small muted">{editionFacts(c)}</div>
+									<div class="small" class:differs={differs(detail.candidates, (x) => x.artist)}>
+										{c.artist ?? ''}
+									</div>
+									<div class="small muted facts">
+										{#each candidateFacts(c, detail.candidates) as fact, fi (fi)}{fi > 0
+												? ' · '
+												: ''}<span class:differs={fact.differs}>{fact.text}</span>{/each}
+									</div>
 									<div class="small faint">
 										{sourceName(c.source)} · found by {c.found_by.replace(/_/g, ' ')}
 										{#if c.url}
@@ -427,20 +422,7 @@
 
 		{#if candidate}
 			<section class="section align" aria-labelledby="h-align">
-				<div class="ahead">
-					<h2 id="h-align">Track alignment · {candidate.title}</h2>
-					<div class="abuttons">
-						{#if changed}
-							<button class="btn ghost" onclick={() => (assign = [...original])} disabled={!!busy}>
-								Undo changes
-							</button>
-						{/if}
-						<button class="btn primary" onclick={accept} disabled={!!busy}>
-							<Icon name="check" size={16} />
-							{busy === 'accept' ? 'Accepting…' : 'Accept this release'}
-						</button>
-					</div>
-				</div>
+				<h2 id="h-align">Track alignment · {candidate.title}</h2>
 				<p class="small muted">
 					Drag a track onto a file, or choose it from the list. A track given to another file swaps
 					places with it.
@@ -515,6 +497,27 @@
 					</div>
 				{/if}
 			</section>
+			<!-- Accept stays in reach from the moment a candidate is selected: pinned above the
+			     bottom edge until the page is scrolled to its place under the alignment. -->
+			<div class="acceptbar" role="region" aria-label="Selected release">
+				<span class="what">
+					<span class="strong">{candidate.title}</span>
+					<span class="small muted">
+						{[candidate.country, candidate.formats.join(' + '), `${candidate.track_count} tracks`]
+							.filter(Boolean)
+							.join(' · ')}
+					</span>
+				</span>
+				{#if changed}
+					<button class="btn ghost" onclick={() => (assign = [...original])} disabled={!!busy}>
+						Undo changes
+					</button>
+				{/if}
+				<button class="btn primary" onclick={accept} disabled={!!busy}>
+					<Icon name="check" size={16} />
+					{busy === 'accept' ? 'Accepting…' : 'Accept this release'}
+				</button>
+			</div>
 		{/if}
 	{:else}
 		<p class="muted">Loading…</p>
@@ -522,13 +525,6 @@
 </div>
 
 <style>
-	.back {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.2rem;
-		margin-bottom: 1.25rem;
-		font-weight: 600;
-	}
 	.head {
 		display: flex;
 		gap: 1.25rem;
@@ -725,19 +721,32 @@
 		border-top: 1px solid var(--border);
 		padding-top: 1.5rem;
 	}
-	.ahead {
+	.acceptbar {
+		position: sticky;
+		bottom: calc(var(--chrome-bottom, 0px) + 0.75rem);
+		z-index: 5;
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
-		gap: 1rem;
+		gap: 0.5rem 0.75rem;
 		flex-wrap: wrap;
+		margin-top: 1.5rem;
+		padding: 0.6rem 0.75rem;
+		background: var(--bg-lift);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow);
 	}
-	.ahead h2 {
-		margin: 0;
+	.acceptbar .what {
+		display: grid;
+		margin-right: auto;
+		min-width: 0;
 	}
-	.abuttons {
-		display: flex;
-		gap: 0.5rem;
+	.acceptbar .strong {
+		font-weight: 650;
+	}
+	/* What tells candidates apart: the fields they disagree on. */
+	.differs {
+		color: var(--fg);
+		font-weight: 650;
 	}
 	.alist {
 		list-style: none;

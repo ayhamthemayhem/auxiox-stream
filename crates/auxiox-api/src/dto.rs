@@ -742,6 +742,8 @@ pub struct LibrarySettings {
 pub struct AnalysisFailure {
     pub error: String,
     pub files: i64,
+    /// The first files with this error, by path (at most 20).
+    pub paths: Vec<String>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

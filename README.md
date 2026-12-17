@@ -27,6 +27,17 @@ wrote take precedence. The tracks page sorts and filters by tempo and key, can w
 to the keys that mix with it, and can match what's playing
 ([docs/spikes/tempo-key.md](docs/spikes/tempo-key.md)).
 
+Also built ahead of M3:
+
+- **Playlists**, private by default and shared per playlist, read-only or editable. Make one
+  from an album, an artist, a filtered track list, a selection or a person's credits; add to
+  one from any track's menu; reorder by dragging or with the keyboard; and "Order for mixing"
+  puts the tracks in Camelot and tempo order. Entries whose file disappears keep their place
+  and come back when the file does ([ADR 0008](docs/decisions/0008-playlists-ahead-of-m3.md)).
+- **Playing from anywhere**: search results, album and playlist cards, artist pages and a
+  person's credits play straight away; every track has Play next and Add to queue; the queue
+  panel shows what's next and where it came from; phones get a full-screen player.
+
 What M1 can do:
 
 - Scans FLAC, ALAC/AAC/MP4, MP3, Ogg Vorbis and Opus, WAV, AIFF, WavPack, APE, Musepack and
@@ -43,7 +54,8 @@ What M1 can do:
 - The PWA has albums with edition tabs, artists with "Appears on", tracks, light and dark
   themes, and an admin page for users, scans, jobs and updates.
 
-Playback comes with M3. In M1 you can browse the library but not play it.
+The player streams the original file for now. Transcoding profiles, gapless playback, loudness
+normalisation and a queue synced across devices come with M3.
 
 ## Install
 
