@@ -21,6 +21,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import ListenerStats from '#lib/components/ListenerStats.svelte';
 	import TrackMenu from '#lib/components/TrackMenu.svelte';
+	import Sheet from '#lib/components/Sheet.svelte';
 	import Tracklist from '#lib/components/Tracklist.svelte';
 	import WeightedTags from '#lib/components/WeightedTags.svelte';
 	import {
@@ -124,6 +125,8 @@
 
 	// Editions (ED-002): the ones in the library are tabs; the others are listed below.
 	const inLibrary = $derived(album?.editions.filter((e) => e.in_library) ?? []);
+	/** The "Default edition" sheet, from the hero's ⋯ (ED-003). */
+	let defaultsOpen = $state(false);
 	const elsewhere = $derived(album?.editions.filter((e) => !e.in_library) ?? []);
 
 	function pick(edition: string) {
@@ -343,6 +346,9 @@
 							tracks={queue.filter((t) => t.file_id)}
 							label={release?.title ?? album?.title ?? ''}
 							album={false}
+							extra={inLibrary.length > 1
+								? [{ label: 'Default edition…', icon: 'disc', run: () => (defaultsOpen = true) }]
+								: []}
 						/>
 					{/if}
 				</div>
@@ -366,7 +372,9 @@
 					>
 						<span class="t">
 							{editionName(e)}
-							{#if e.id === album.preferred_edition_id}<span class="badge">Preferred</span>{/if}
+							{#if e.id === album.preferred_edition_id}<span class="badge">
+									Plays by default
+								</span>{/if}
 						</span>
 						<span class="small muted">{editionFacts(e)}</span>
 						<span class="small muted">
@@ -376,44 +384,6 @@
 						</span>
 					</button>
 				{/each}
-			</div>
-			<div class="pref small">
-				<label>
-					<span class="muted">Plays by default for you</span>
-					<select
-						class="input"
-						value={album.preferred_edition_choice ?? ''}
-						disabled={!!busy}
-						onchange={(e) => setPreferred(false, e.currentTarget.value || null)}
-					>
-						<option value="">
-							{album.preferred_edition_global
-								? `Everyone’s default (${editionOption(album.preferred_edition_global)})`
-								: 'The best copy in the library'}
-						</option>
-						{#each inLibrary as e (e.id)}<option value={e.id}>{editionOption(e.id)}</option>{/each}
-					</select>
-				</label>
-				{#if admin}
-					<label>
-						<span class="muted">For everyone</span>
-						<select
-							class="input"
-							value={album.preferred_edition_global ?? ''}
-							disabled={!!busy}
-							onchange={(e) => setPreferred(true, e.currentTarget.value || null)}
-						>
-							<option value="">The best copy in the library</option>
-							{#each inLibrary as e (e.id)}<option value={e.id}>
-									{editionOption(e.id)}
-								</option>{/each}
-						</select>
-					</label>
-				{/if}
-				<p class="muted hint">
-					The edition this page opens on and that plays from album cards, search and artist pages.
-					Picking one above only changes what this page shows.
-				</p>
 			</div>
 		{/if}
 
@@ -456,11 +426,17 @@
 			</section>
 		{/if}
 
-		<!-- 2. About -->
-		{#if album.about.descriptions.length}
+		<!-- 2. About, with the listener numbers (global; personal statistics come with playback) -->
+		{#if album.about.descriptions.length || listeners.length}
 			<section class="section" aria-labelledby="h-about">
 				<h2 id="h-about">About</h2>
-				<About descriptions={album.about.descriptions} />
+				{#if album.about.descriptions.length}<About descriptions={album.about.descriptions} />{/if}
+				{#if listeners.length}
+					<div class="listeners">
+						<h3 class="small muted">Listeners</h3>
+						<ListenerStats stats={listeners} />
+					</div>
+				{/if}
 			</section>
 		{/if}
 
@@ -559,15 +535,7 @@
 			</section>
 		{/if}
 
-		<!-- 6. Listener data (global numbers; personal statistics come with playback) -->
-		{#if listeners.length}
-			<section class="section" aria-labelledby="h-listeners">
-				<h2 id="h-listeners">Listener data</h2>
-				<ListenerStats stats={listeners} />
-			</section>
-		{/if}
-
-		<!-- 7. Other editions and more by this artist -->
+		<!-- 6. Other editions and more by this artist -->
 		{#if elsewhere.length}
 			<section class="section" aria-labelledby="h-editions">
 				<h2 id="h-editions">Other editions</h2>
@@ -585,7 +553,9 @@
 						{#each elsewhere as e (e.id)}
 							<li class="other">
 								<div>
-									<div class="t">{editionName(e)}</div>
+									<div class="t">
+										{editionName(e)}<span class="badge">Not in your library</span>
+									</div>
 									<div class="small">
 										{editionFacts(e)}{e.track_count ? ` · ${count(e.track_count, 'track')}` : ''}
 									</div>
@@ -615,7 +585,7 @@
 			</section>
 		{/if}
 
-		<!-- 8. Links -->
+		<!-- 7. Links -->
 		{#if links.length}
 			<section class="section" aria-labelledby="h-links">
 				<h2 id="h-links">Links</h2>
@@ -623,7 +593,7 @@
 			</section>
 		{/if}
 
-		<!-- 9. Admin actions: folded away, so the album ends with the album. -->
+		<!-- 8. Admin actions: folded away, so the album ends with the album. -->
 		{#if admin && release}
 			<section class="section" aria-labelledby="h-admin">
 				<details class="admin-box">
@@ -680,6 +650,49 @@
 		<PageLoading label="Loading the album" />
 	{/if}
 </div>
+
+{#if album && inLibrary.length > 1}
+	<Sheet bind:open={defaultsOpen} label="Default edition">
+		<div class="defaults">
+			<p class="small muted">
+				The edition this album opens on, and the one that plays from album cards, search and artist
+				pages. Picking a tab on the page only changes what it shows.
+			</p>
+			<label class="def">
+				<span>For you</span>
+				<select
+					class="input"
+					value={album.preferred_edition_choice ?? ''}
+					disabled={!!busy}
+					onchange={(e) => setPreferred(false, e.currentTarget.value || null)}
+				>
+					<option value="">
+						{album.preferred_edition_global
+							? `Everyone’s default (${editionOption(album.preferred_edition_global)})`
+							: 'The best copy in the library'}
+					</option>
+					{#each inLibrary as e (e.id)}<option value={e.id}>{editionOption(e.id)}</option>{/each}
+				</select>
+			</label>
+			{#if admin}
+				<label class="def">
+					<span>For everyone</span>
+					<select
+						class="input"
+						value={album.preferred_edition_global ?? ''}
+						disabled={!!busy}
+						onchange={(e) => setPreferred(true, e.currentTarget.value || null)}
+					>
+						<option value="">The best copy in the library</option>
+						{#each inLibrary as e (e.id)}<option value={e.id}>{editionOption(e.id)}</option>{/each}
+					</select>
+					<span class="small muted">Anyone who hasn’t picked their own gets this one.</span>
+				</label>
+			{/if}
+			{#if message}<p class="small" role="status">{message}</p>{/if}
+		</div>
+	</Sheet>
+{/if}
 
 <style>
 	.head {
@@ -765,41 +778,30 @@
 		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 	}
-	.pref {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 1.25rem;
-		margin-top: 0.6rem;
+	.defaults {
+		display: grid;
+		gap: 1rem;
 	}
-	.pref label {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		min-width: 0;
-	}
-	.pref .hint {
-		flex-basis: 100%;
+	.defaults p {
 		margin: 0;
 	}
-	.pref select {
-		width: auto;
-		max-width: min(26rem, 100%);
-		min-height: 34px;
-		padding-block: 0.3rem;
+	.def {
+		display: grid;
+		gap: 0.35rem;
+		font-weight: 600;
 	}
-	/* Phones: each label over its own full-width select. */
-	@media (max-width: 760px) {
-		.pref label {
-			flex: 1 1 100%;
-			flex-direction: column;
-			align-items: stretch;
-			gap: 0.3rem;
-		}
-		.pref select {
-			max-width: none;
-			width: 100%;
-			min-height: 44px;
-		}
+	.def select {
+		min-height: 44px;
+	}
+	.listeners h3 {
+		margin: 0 0 0.5rem;
+		font-weight: 600;
+	}
+	.listeners {
+		margin-top: 1.25rem;
+	}
+	h2 + .listeners {
+		margin-top: 0;
 	}
 	.note {
 		margin: 1rem 0 0;
@@ -849,20 +851,25 @@
 		margin: 0.75rem 0 0;
 		padding: 0;
 		display: grid;
-		gap: 0.4rem;
+		max-width: 52rem;
 	}
+	/* Editions elsewhere: a plain rule between them and a badge, like any other list. */
 	.other {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
 		gap: 1rem;
-		padding: 0.55rem 0.8rem;
-		border: 1px dashed var(--border);
-		border-radius: var(--radius-sm);
-		color: var(--fg-faint);
+		padding: 0.6rem 0;
+		border-bottom: 1px solid var(--border);
+		color: var(--fg-muted);
 	}
 	.other .t {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.3rem 0.6rem;
 		font-weight: 650;
+		color: var(--fg);
 	}
 	.admin-box summary {
 		display: flex;

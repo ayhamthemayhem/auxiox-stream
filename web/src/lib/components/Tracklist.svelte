@@ -7,7 +7,7 @@
 	// and Add to playlist.
 	import type { Schemas } from '#lib/api/client.js';
 	import { creditDetails, creditHref, fullTrackCredits, groupByRole } from '#lib/credits.js';
-	import { duration, formatBpm, formatLine } from '#lib/format.js';
+	import { duration, formatLine, listBpm } from '#lib/format.js';
 	import { canPlay } from '#lib/playable.js';
 	import { roving } from '#lib/roving.js';
 	import { player } from '#lib/stores/player.svelte.js';
@@ -138,7 +138,7 @@
 							</span>
 							<span class="mix bpm tabular muted">
 								{#if t.files[0]?.tempo?.bpm}<span class="sr-only">Tempo</span>{/if}
-								{formatBpm(t.files[0]?.tempo?.bpm)}
+								{listBpm(t.files[0]?.tempo?.bpm)}
 								{#if t.files[0]?.tempo?.bpm}<span class="sr-only">BPM</span>{/if}
 							</span>
 						{/if}

@@ -24,7 +24,7 @@
 	import {
 		count,
 		duration,
-		formatBpm,
+		listBpm,
 		formatLine,
 		longDuration,
 		mixLine,
@@ -83,6 +83,11 @@
 	const canPlay = $derived(queue.some((t) => canPlayTrack(t)));
 	const canEdit = $derived(!!p?.can_edit);
 	const hasMix = $derived(items.some((e) => e.track?.file?.key || e.track?.file?.tempo));
+	/** The Format column only when the files differ; when they all agree, one badge says it. */
+	const formats = $derived([
+		...new Set(items.flatMap((e) => (e.track?.file ? [formatLine(e.track.file)] : [])))
+	]);
+	const hasFmt = $derived(formats.length > 1);
 	const mixable = $derived(
 		items.filter((e) => e.track?.file?.key || e.track?.file?.tempo).length >= 3
 	);
@@ -362,9 +367,12 @@
 				</p>
 				<h1>{p.name}</h1>
 				{#if p.description}<p class="desc muted">{p.description}</p>{/if}
-				<p class="spec tabular">
-					{playlistSpec(p, count, longDuration)} · changed {relativeTime(p.updated_at)}
-				</p>
+				<div class="meta">
+					<p class="spec tabular">
+						{playlistSpec(p, count, longDuration)} · changed {relativeTime(p.updated_at)}
+					</p>
+					{#if formats.length === 1}<span class="badge accent">{formats[0]}</span>{/if}
+				</div>
 				<div class="actions">
 					<PlayButton
 						href={context?.href}
@@ -398,16 +406,22 @@
 					</p>
 				</div>
 			{:else}
-				<div class="cols small" class:edit={canEdit} class:nomix={!hasMix} aria-hidden="true">
+				<div
+					class="cols small"
+					class:edit={canEdit}
+					class:nomix={!hasMix}
+					class:nofmt={!hasFmt}
+					aria-hidden="true"
+				>
 					{#if canEdit}<span></span>{/if}<span class="c-no">#</span><span>Title</span><span
 						class="album"
 					>
 						Album
-					</span>{#if hasMix}<span class="mix">Key</span><span class="mix bpm">BPM</span>{/if}<span
-						class="fmt"
-					>
-						Format
-					</span><span class="len">Time</span><span></span>
+					</span>{#if hasMix}<span class="mix">Key</span><span class="mix bpm">
+							BPM
+						</span>{/if}{#if hasFmt}<span class="fmt"> Format </span>{/if}<span class="len">
+						Time
+					</span><span></span>
 				</div>
 				<ol
 					class="tracklist"
@@ -424,6 +438,7 @@
 								class="row"
 								class:edit={canEdit}
 								class:nomix={!hasMix}
+								class:nofmt={!hasFmt}
 								class:can-play={playable}
 								onclick={(ev) => playable && rowPlay(ev, i)}
 								ondblclick={(ev) => playable && rowPlay(ev, i)}
@@ -480,9 +495,11 @@
 								</span>
 								{#if hasMix}
 									<span class="mix key muted"><KeyCell file={t?.file} /></span>
-									<span class="mix bpm tabular muted">{formatBpm(t?.file?.tempo?.bpm)}</span>
+									<span class="mix bpm tabular muted">{listBpm(t?.file?.tempo?.bpm)}</span>
 								{/if}
-								<span class="fmt small faint">{t?.file ? formatLine(t.file) : ''}</span>
+								{#if hasFmt}
+									<span class="fmt small faint">{t?.file ? formatLine(t.file) : ''}</span>
+								{/if}
 								<span class="len tabular muted">{duration(t?.length_ms ?? e.length_ms)}</span>
 								{#if t}
 									<TrackMenu tracks={[t]} label={e.title} extra={rowMenu(e, i)} />
@@ -586,6 +603,16 @@
 		max-width: 40rem;
 		white-space: pre-line;
 	}
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 0.9rem;
+		align-items: center;
+		margin-top: 0.8rem;
+	}
+	.head .meta .spec {
+		margin: 0;
+	}
 	.head .spec {
 		margin: 0.8rem 0 0;
 	}
@@ -649,6 +676,25 @@
 	.cols.edit.nomix,
 	.row.edit.nomix {
 		grid-template-columns: 2rem 2.5rem minmax(0, 1fr) minmax(0, 0.6fr) 11.5rem 3.5rem auto;
+	}
+	/* Every file the same: no Format column (the hero's badge says it once). */
+	@media (min-width: 1101px) {
+		.cols.nofmt,
+		.row.nofmt {
+			grid-template-columns: 2.5rem minmax(0, 1fr) minmax(0, 0.6fr) 2.5rem 3rem 3.5rem auto;
+		}
+		.cols.nomix.nofmt,
+		.row.nomix.nofmt {
+			grid-template-columns: 2.5rem minmax(0, 1fr) minmax(0, 0.6fr) 3.5rem auto;
+		}
+		.cols.edit.nofmt,
+		.row.edit.nofmt {
+			grid-template-columns: 2rem 2.5rem minmax(0, 1fr) minmax(0, 0.6fr) 2.5rem 3rem 3.5rem auto;
+		}
+		.cols.edit.nomix.nofmt,
+		.row.edit.nomix.nofmt {
+			grid-template-columns: 2rem 2.5rem minmax(0, 1fr) minmax(0, 0.6fr) 3.5rem auto;
+		}
 	}
 	.cols {
 		padding: 0 0.5rem 0.45rem;

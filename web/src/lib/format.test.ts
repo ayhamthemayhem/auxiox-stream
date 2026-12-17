@@ -5,6 +5,7 @@ import {
 	creditText,
 	duration,
 	formatBpm,
+	listBpm,
 	formatLine,
 	keyTitle,
 	lifeSpan,
@@ -158,6 +159,9 @@ describe('tempo and key', () => {
 		expect(formatBpm(123.45)).toBe('123.5');
 		expect(formatBpm(null)).toBe('');
 		expect(formatBpm(0)).toBe('');
+		expect(listBpm(118.5)).toBe('119');
+		expect(listBpm(124)).toBe('124');
+		expect(listBpm(null)).toBe('');
 	});
 
 	it('joins key and tempo for mixing', () => {

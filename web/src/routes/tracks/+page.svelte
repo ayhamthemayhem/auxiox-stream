@@ -16,7 +16,7 @@
 	import LoadMore from '#lib/components/LoadMore.svelte';
 	import Playing from '#lib/components/Playing.svelte';
 	import TrackMenu from '#lib/components/TrackMenu.svelte';
-	import { count, duration, formatBpm, longDuration } from '#lib/format.js';
+	import { count, duration, formatBpm, listBpm, longDuration } from '#lib/format.js';
 	import { WHEEL, wheelKey } from '#lib/keys.js';
 	import { Paged } from '#lib/paged.svelte.js';
 	import { live } from '#lib/stores/live.svelte.js';
@@ -444,7 +444,7 @@
 					</div>
 				</div>
 				<span class="key"><KeyCell file={t.file} /></span>
-				<span class="num tabular muted bpm">{formatBpm(t.file.tempo?.bpm)}</span>
+				<span class="num tabular muted bpm">{listBpm(t.file.tempo?.bpm)}</span>
 				<span class="num small muted tabular len">{duration(t.length_ms)}</span>
 				<TrackMenu tracks={[playable(t)]} label={t.title} />
 			</li>

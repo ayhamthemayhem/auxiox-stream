@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Genres first (MusicBrainz, then Discogs styles and file tags), then Last.fm and
-	// ListenBrainz tags, each with its weight and source (§6.7 section 5).
+	// ListenBrainz tags, each with its source (§6.7 section 5). The weight shows as the
+	// strength of the ink, not as a vote count nobody asked about.
 	import type { Schemas } from '#lib/api/client.js';
 	import { sourceName } from '#lib/format.js';
 
@@ -21,7 +22,6 @@
 		...bySource(tags).map((g) => ({ ...g, kind: 'Tags' }))
 	]);
 	const max = (list: Schemas['WeightedTag'][]) => Math.max(1, ...list.map((t) => t.weight));
-	const weight = (w: number) => (Number.isInteger(w) ? String(w) : w.toFixed(2));
 </script>
 
 <dl class="tags">
@@ -32,8 +32,7 @@
 			<ul>
 				{#each row.tags as t (t.name)}
 					<li class="tag" style:--w={0.35 + (0.65 * t.weight) / top}>
-						<span>{t.name}</span>
-						<span class="w tabular" title="Weight">{weight(t.weight)}</span>
+						{t.name}
 					</li>
 				{/each}
 			</ul>
@@ -63,19 +62,11 @@
 	.tag {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
-		padding: 0.2rem 0.4rem 0.2rem 0.7rem;
+		padding: 0.2rem 0.7rem;
 		border-radius: 0;
 		font-size: 0.85rem;
 		font-weight: 600;
 		background: color-mix(in srgb, var(--fg) calc(var(--w) * 14%), var(--bg-elev));
-	}
-	.w {
-		font-size: 0.75rem;
-		color: var(--fg-muted);
-		background: var(--bg-elev);
-		border-radius: 0;
-		padding: 0 0.4rem;
 	}
 	@media (max-width: 760px) {
 		.tags {

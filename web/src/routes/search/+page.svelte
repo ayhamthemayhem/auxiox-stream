@@ -4,6 +4,7 @@
 	// (`artist:`, `year:1970..1979`, `role:producer`, …) are parsed by the server.
 	import PageTitle from '#lib/components/PageTitle.svelte';
 	import { tick, untrack } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { searchLibrary, type Schemas } from '#lib/api/client.js';
@@ -83,14 +84,20 @@
 	// ready to type over.
 	const FILTERS = [
 		'artist:',
-		'album:',
 		'year:1970..1979',
-		'label:',
 		'role:producer',
+		'album:',
+		'label:',
 		'genre:',
 		'format:dsd',
 		'quality:hires'
 	];
+	/** Three filters to start; "More filters" shows the rest. Phones fold them all into one
+	 *  button once there is something typed, so the results come up the screen. */
+	let allFilters = $state(false);
+	const phone = new MediaQuery('max-width: 760px');
+	const folded = $derived(phone.current && !!q.trim() && !allFilters);
+	const chips = $derived(folded ? [] : allFilters ? FILTERS : FILTERS.slice(0, 3));
 
 	function addFilter(token: string) {
 		const base = q.trimEnd();
@@ -129,10 +136,18 @@
 		/>
 	</form>
 	<div class="small muted hint" role="group" aria-label="Add a filter">
-		<span aria-hidden="true">Filters:</span>
-		{#each FILTERS as f (f)}
+		{#if !folded}<span aria-hidden="true">Filters:</span>{/if}
+		{#each chips as f (f)}
 			<button type="button" class="chip" onclick={() => addFilter(f)}>{f}</button>
 		{/each}
+		<button
+			type="button"
+			class="more"
+			aria-expanded={allFilters}
+			onclick={() => (allFilters = !allFilters)}
+		>
+			{allFilters ? 'Fewer filters' : folded ? 'Filters' : 'More filters'}
+		</button>
 	</div>
 
 	{#if error}
@@ -225,7 +240,7 @@
 		max-width: 640px;
 	}
 	.hint {
-		margin: 0.6rem 0 0;
+		margin: 0.6rem 0 1rem;
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.35rem;
@@ -245,8 +260,24 @@
 		color: var(--fg);
 		border-color: var(--control-border);
 	}
+	.more {
+		background: none;
+		border: 0;
+		padding: 0.15rem 0.3rem;
+		color: var(--fg-muted);
+		font-size: 0.78rem;
+		font-weight: 600;
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+		text-underline-offset: 0.2em;
+		cursor: pointer;
+	}
+	.more:hover {
+		color: var(--fg);
+	}
 	@media (pointer: coarse) {
-		.chip {
+		.chip,
+		.more {
 			min-height: 2.75rem;
 			padding-inline: 0.7rem;
 		}

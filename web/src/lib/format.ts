@@ -209,6 +209,13 @@ export function formatBpm(bpm: number | null | undefined): string {
 	return Number.isInteger(r) ? String(r) : r.toFixed(1);
 }
 
+/** A tempo in a list column: whole beats ("119"), so the column reads as one kind of number.
+ *  The exact tempo shows where one track is looked at (the player, its key popover). */
+export function listBpm(bpm: number | null | undefined): string {
+	if (bpm == null || !Number.isFinite(bpm) || bpm <= 0) return '';
+	return String(Math.round(bpm));
+}
+
 /** A file's key and tempo for mixing: "8A · 124 BPM". Empty when neither is known. */
 export function mixLine(file: Schemas['FileInfo'] | null | undefined): string {
 	const parts: string[] = [];

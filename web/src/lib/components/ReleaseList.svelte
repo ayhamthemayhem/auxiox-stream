@@ -23,7 +23,7 @@
 			<span class="small muted what">
 				{#if r.catalog_number}<span class="cat tabular">{r.catalog_number}</span>{/if}
 				{#if r.roles.length}{r.roles.join(', ')}{/if}
-				{#if !r.in_library}<span class="badge">not in library</span>{/if}
+				{#if !r.in_library}<span class="badge">Not in your library</span>{/if}
 			</span>
 		</li>
 	{:else}
@@ -32,12 +32,14 @@
 </ul>
 
 <style>
+	/* Capped, so a catalogue number stays near its title on a wide screen. */
 	.releases {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 		display: grid;
 		gap: 0.25rem;
+		max-width: 52rem;
 	}
 	li {
 		display: flex;
